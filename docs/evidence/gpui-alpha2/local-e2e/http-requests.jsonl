@@ -1,0 +1,10 @@
+{"at": 1797832494.711293, "method": "GET", "path": "/releases", "status": 200}
+{"at": 1797832494.7190435, "method": "GET", "path": "/redirect/releases/download/v0.1.0-alpha.2/latest.json", "status": 302}
+{"at": 1797832494.720879, "method": "GET", "path": "/releases/download/v0.1.0-alpha.2/latest.json", "status": 200}
+{"at": 1797832495.2270246, "method": "GET", "path": "/redirect/releases/download/v0.1.0-alpha.2/rustshell-gpui.exe", "status": 302}
+{"at": 1797832495.2369206, "method": "GET", "path": "/releases/download/v0.1.0-alpha.2/rustshell-gpui.exe", "status": 200}
+{"at": 1797832558.2615535, "method": "GET", "path": "/releases", "status": 200}
+{"at": 1797832558.2695475, "method": "GET", "path": "/redirect/releases/download/v0.1.0-alpha.2/latest.json", "status": 302}
+{"at": 1797832558.2704916, "method": "GET", "path": "/releases/download/v0.1.0-alpha.2/latest.json", "status": 200}
+{"at": 1797832558.9273655, "method": "GET", "path": "/redirect/releases/download/v0.1.0-alpha.2/rustshell-gpui.exe", "status": 302}
+{"at": 1797832558.9357808, "method": "GET", "path": "/releases/download/v0.1.0-alpha.2/rustshell-gpui.exe", "status": 200}

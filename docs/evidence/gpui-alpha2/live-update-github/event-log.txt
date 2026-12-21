@@ -1,0 +1,11 @@
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=14248 size=80x24
+[rustshell:gpui] layout cols=107 rows=26 cell_width=10.200 line_height=23.630
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] update check_started current=0.1.0-alpha.1
+[rustshell:gpui:event] update available version=0.1.0-alpha.2 size=9402368
+[rustshell:gpui:event] update download_started version=0.1.0-alpha.2
+[rustshell:gpui:event] update helper_started version=0.1.0-alpha.2 path=E:\RustShell\target\gpui-live-update-e2e\localappdata\RustShell\updates\rustshell-installer-22720.exe
+[rustshell:gpui:event] update restart_close_queued version=0.1.0-alpha.2
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=19480 size=80x24
+[rustshell:gpui] layout cols=107 rows=26 cell_width=10.200 line_height=23.630
+[rustshell:gpui:event] settings open rows=10

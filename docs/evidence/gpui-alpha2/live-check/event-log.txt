@@ -1,0 +1,5 @@
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=372 size=80x24
+[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.100
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] update check_started current=0.1.0-alpha.2
+[rustshell:gpui:event] update up_to_date current=0.1.0-alpha.2
