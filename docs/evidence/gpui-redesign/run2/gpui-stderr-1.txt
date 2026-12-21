@@ -1,0 +1,21 @@
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=9648 size=80x24
+[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.100
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings menu_toggle row=3 label=光标样式 open=true
+[rustshell:gpui:event] settings choose row=3 label=光标样式 value=下划线 saved=true
+[rustshell:gpui:event] settings activate row=4 label=选中即复制 value=开 saved=true
+[rustshell:gpui:event] settings menu_toggle row=7 label=字体族 open=true
+[rustshell:gpui:event] settings choose row=7 label=字体族 value=Consolas saved=true
+[rustshell:gpui] layout cols=133 rows=31 cell_width=8.247 line_height=20.100
+[rustshell:gpui:event] settings menu_toggle row=8 label=配色 open=true
+[rustshell:gpui:event] settings choose row=8 label=配色 value=高对比 saved=true
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings adjust row=6 label=回滚缓冲 value=9,000 行 saved=true
+[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true
+[rustshell:gpui] layout cols=125 rows=29 cell_width=8.797 line_height=21.440
+[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true
+[rustshell:gpui] layout cols=117 rows=27 cell_width=9.347 line_height=22.780
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] window control=drag native_queued=true
+[rustshell:gpui:event] window control=close

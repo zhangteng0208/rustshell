@@ -23,6 +23,10 @@ fn packed(color: RgbColor) -> u32 {
     (u32::from(color.r) << 16) | (u32::from(color.g) << 8) | u32::from(color.b)
 }
 
+pub fn packed_color(color: RgbColor) -> u32 {
+    packed(color)
+}
+
 fn dim_color(foreground: u32, background: u32) -> u32 {
     fn channel(fg: u32, bg: u32, shift: u32) -> u32 {
         let f = (fg >> shift) & 0xff;

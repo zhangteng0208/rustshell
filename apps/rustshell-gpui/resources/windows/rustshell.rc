@@ -1,0 +1,3 @@
+// GPUI loads the window class icon from resource ID 1 in the running module.
+// Keep this ID aligned with GPUI's Windows backend.
+1 ICON "../../assets/windows/rustshell.ico"

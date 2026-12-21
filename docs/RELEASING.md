@@ -1,12 +1,21 @@
 # 发布与更新源
 
-公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`，对应 workspace 版本 `0.1.0-alpha.1`。
+公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；当前版本是 `v0.1.0-alpha.2`，对应 workspace 版本 `0.1.0-alpha.2`。
 
 ## 当前状态
 
 - GitHub Release 是公开、免登录的发行渠道，包含可直接运行的 `rustshell-gpui.exe`、便携 ZIP、校验和及机器可读更新清单。
-- 当前可执行文件**尚未内置自动下载器/替换器**。它不会在后台自行升级；本次先固定版本、产物校验与更新源契约，避免后续实现被资产命名或元数据阻塞。
+- 从 `0.1.0-alpha.2` 起，GPUI 主线的设置面板内置软件更新：用户打开设置时后台查询 Releases，显示检查中、可安装、下载中、已是最新或错误状态；点击“安装”后下载、校验并由独立 helper 在旧进程退出后替换、重启。检查失败不影响终端启动或设置。
 - 发布二进制未做 Authenticode 签名。ZIP 和 `SHA256SUMS.txt` 可检测下载损坏，但不能替代发布者签名。
+
+## 应用内更新（0.1.0-alpha.2）
+
+- 入口位于设置弹窗底部的 `SOFTWARE UPDATE / 软件更新`。查询和下载运行在 worker 线程，不阻塞 PTY、终端绘制或模态编辑；`Ctrl+,` 打开面板时自动检查。
+- 仅查询固定的 `https://api.github.com/repos/zhangteng0208/rustshell/releases`。忽略草稿；预发布版本可以升级到更高的预发布版本，稳定版本接受更高的稳定版本。按 SemVer 降序尝试；某个较新候选的清单或产物不可用时可回落到下一个较低的有效候选。用户点击安装前不会下载或替换可执行文件。
+- 更新器要求严格更高的版本、`schema=1`、应用名、版本与标签一致、Windows x64、低大小写 64 位 SHA-256、允许的字节数及 `MZ` 头；下载地址必须位于此仓库的 GitHub Releases。不允许 HTTPS 降级重定向；大小与摘要均核对。失败保留当前 exe，错误显示在设置面板。
+- 成功后把候选保存到 `%LOCALAPPDATA%\RustShell\updates`，并复制同一可执行文件为 helper 模式运行。helper 等待旧进程退出，保留原目标为 `.previous.exe`，原子替换主 exe，再以原始参数重启。配置文件不属于更新资产，升级不重置外观、终端行为或 profile。只替换已安装的独立 exe；从 ZIP 直接解压的便携副本在自身目录内使用同一流程。
+- 下载内容来自公开 Release；当前未做密码学发布签名，SHA-256 只能防止损坏及与清单不一致，不能替代独立验证发布者身份。自动检查需要网络；离线、速率限制或 GitHub 不可达时显示原因并可重试。
+- `Cargo.toml` 的版本必须与 Git 标签和 `latest.json` 一致。debug 构建支持仅回环 HTTP 的 `RUSTSHELL_UPDATE_DIAGNOSTIC_URL` 用于故障与端到端夹具，正式 release 不编译此诊断入口。
 
 ## 自动发布
 

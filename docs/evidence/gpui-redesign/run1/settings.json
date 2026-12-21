@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "default_profile": "gpui-sample",
+  "auto_discover_profiles": false,
+  "appearance": {
+    "font_family": "Consolas",
+    "font_size": 17.0,
+    "line_height": 1.34,
+    "padding": 10.0,
+    "theme": {
+      "name": "rustshell-contrast",
+      "foreground": "#ffffff",
+      "background": "#000000",
+      "cursor": "#ffff55",
+      "selection": "#004f8a",
+      "palette": [
+        "#b0b0b0",
+        "#ff6b6b",
+        "#65ff7a",
+        "#ffff55",
+        "#7fb3ff",
+        "#ff7aff",
+        "#55ffff",
+        "#ffffff",
+        "#d0d0d0",
+        "#ff9999",
+        "#99ff99",
+        "#ffff99",
+        "#a6ccff",
+        "#ffa6ff",
+        "#a6ffff",
+        "#ffffff"
+      ]
+    }
+  },
+  "terminal": {
+    "scrollback": 9000,
+    "cursor_style": "underline",
+    "cursor_blink": false,
+    "copy_on_select": true,
+    "right_click_paste": false
+  },
+  "profiles": [
+    {
+      "id": "gpui-sample",
+      "name": "GPUI Fixture",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-File",
+        "E:\\RustShell\\target\\gpui-redesign-final-1\\gpui-sample.ps1"
+      ],
+      "cwd": "E:\\RustShell\\target\\gpui-redesign-final-1",
+      "env": {}
+    }
+  ]
+}

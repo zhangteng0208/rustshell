@@ -4,6 +4,7 @@ version.workspace = true
 edition = "2024"
 license.workspace = true
 rust-version.workspace = true
+build = "build.rs"
 
 [[bin]]
 name = "rustshell-gpui"
@@ -11,11 +12,25 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+semver = "1.0"
+url = "2.5"
 rustshell-pty-windows = { path = "../../crates/pty-windows" }
 rustshell-settings = { path = "../../crates/settings" }
 rustshell-term-core = { path = "../../crates/term-core" }
 gpui = { version = "=0.2.2", default-features = false, features = ["windows-manifest"] }
 raw-window-handle = "0.6.2"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "=3.0.12"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Networking_WinHttp",
+    "Win32_System_Threading",
+] }
 
 [dev-dependencies]
 tempfile = "3"

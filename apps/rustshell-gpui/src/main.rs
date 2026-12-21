@@ -1,13 +1,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cursor;
 mod design;
 mod settings_dialog;
 mod terminal_view;
+mod updater;
 
 use std::{
     borrow::Cow,
     path::PathBuf,
-    sync::mpsc::{Receiver, TryRecvError},
+    sync::mpsc::{Receiver, TryRecvError, channel},
     time::Duration,
 };
 
@@ -19,20 +21,29 @@ use gpui::{
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use rustshell_pty_windows::{PtyConfig, PtyEvent, PtySession};
-use rustshell_settings::{Profile, Settings, default_settings_path};
+use rustshell_settings::{
+    CursorStyle as ConfiguredCursor, Profile, Settings, default_settings_path,
+};
 use rustshell_term_core::Terminal;
 
+use crate::cursor::CursorBlinkState;
 use crate::design::{
-    CANVAS_COOL, CANVAS_LIGHT, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, FONT_DISPLAY, HAIRLINE_ON_DARK,
-    HAIRLINE_ON_LIGHT, INK, INK_MUTE, ON_PRIMARY, ON_PRIMARY_MUTE, SETTINGS_CONTROL_SIZE,
-    SETTINGS_ROW_HEIGHT, settings_display_size, settings_sheet_width,
+    CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CONTROL_OUTLINE, FONT_DISPLAY, HAIRLINE_ON_DARK,
+    HAIRLINE_SUBTLE, INK, NIGHT_CONTROL, NIGHT_CONTROL_ACTIVE, NIGHT_CONTROL_HOVER, NIGHT_MENU,
+    NIGHT_PANEL, NIGHT_ROW_SELECTED, ON_DARK_SECONDARY, ON_PRIMARY, ON_PRIMARY_MUTE,
+    SETTINGS_CARD_PADDING, SETTINGS_COLUMN_GAP, SETTINGS_CONTROL_SIZE,
+    SETTINGS_GROUP_HEADER_HEIGHT, SETTINGS_MENU_OPTION_HEIGHT, SETTINGS_ROW_HEIGHT,
+    SETTINGS_UPDATE_GAP, SETTINGS_UPDATE_HEIGHT, SWITCH_OFF, settings_display_size,
+    settings_header_height, settings_menu_placement, settings_sheet_width,
 };
 use crate::settings_dialog::{
-    SETTINGS_ROW_COUNT, SettingsDialog, monospace_candidates_shape, setting_label, setting_value,
+    SETTINGS_ROW_COUNT, SETTINGS_VISUAL_ORDER, SettingsDialog, SettingsMenu, is_select_row,
+    is_stepper_row, is_toggle_row, monospace_candidates_shape, setting_description, setting_label,
+    setting_options, setting_value,
 };
 use crate::terminal_view::{
-    GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_grid, paste_bytes,
-    shape_frame,
+    GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_grid, packed_color,
+    paste_bytes, shape_frame,
 };
 
 const HELP: &str = "RustShell GPUI — experimental native GPUI front end\n\n\
@@ -55,6 +66,114 @@ struct Startup {
     config_path: PathBuf,
     settings: Settings,
     profile: Profile,
+    relaunch_args: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum UpdateStatus {
+    Idle,
+    Checking,
+    UpToDate,
+    Available,
+    Downloading,
+    Installing,
+    Failed(String),
+}
+
+struct UpdateUi {
+    status: UpdateStatus,
+    candidate: Option<updater::ReleaseInfo>,
+}
+
+impl Default for UpdateUi {
+    fn default() -> Self {
+        Self {
+            status: UpdateStatus::Idle,
+            candidate: None,
+        }
+    }
+}
+
+impl UpdateUi {
+    fn busy(&self) -> bool {
+        matches!(
+            self.status,
+            UpdateStatus::Checking | UpdateStatus::Downloading | UpdateStatus::Installing
+        )
+    }
+
+    fn button_label(&self) -> String {
+        match &self.status {
+            UpdateStatus::Idle => "检查更新".to_owned(),
+            UpdateStatus::Checking => "正在检查…".to_owned(),
+            UpdateStatus::UpToDate => "再次检查".to_owned(),
+            UpdateStatus::Available => self.candidate.as_ref().map_or_else(
+                || "下载并安装".to_owned(),
+                |r| format!("安装 v{}", r.version),
+            ),
+            UpdateStatus::Downloading => "下载中…".to_owned(),
+            UpdateStatus::Installing => "正在重启…".to_owned(),
+            UpdateStatus::Failed(_) if self.candidate.is_some() => "重试安装".to_owned(),
+            UpdateStatus::Failed(_) => "重试检查".to_owned(),
+        }
+    }
+
+    fn summary(&self) -> String {
+        match &self.status {
+            UpdateStatus::Idle => format!(
+                "当前版本 v{} · 可检查并安装 GitHub 上的新版本",
+                updater::CURRENT_VERSION
+            ),
+            UpdateStatus::Checking => "正在连接 GitHub Releases…".to_owned(),
+            UpdateStatus::UpToDate => "已是最新版本".to_owned(),
+            UpdateStatus::Available => self.candidate.as_ref().map_or_else(String::new, |r| {
+                format!(
+                    "发现新版本 v{}（约 {:.1} MB）",
+                    r.version,
+                    r.size as f64 / 1_048_576.0
+                )
+            }),
+            UpdateStatus::Downloading => self.candidate.as_ref().map_or_else(
+                || "正在下载更新…".to_owned(),
+                |r| format!("正在下载 v{} …", r.version),
+            ),
+            UpdateStatus::Installing => self.candidate.as_ref().map_or_else(
+                || "更新助手已启动，正在重启…".to_owned(),
+                |r| format!("正在重启以完成 v{} 更新…", r.version),
+            ),
+            UpdateStatus::Failed(error) => format!("更新未完成：{error}"),
+        }
+    }
+
+    fn detail(&self) -> String {
+        match &self.status {
+            UpdateStatus::Idle => {
+                "下载前校验版本与 SHA-256，重启窗口后自动替换；不会中断当前终端会话".to_owned()
+            }
+            UpdateStatus::Checking => "正在查询 GitHub Releases 与更新清单…".to_owned(),
+            UpdateStatus::UpToDate => format!(
+                "当前 v{} · 发布通道 GitHub Releases / Windows x64",
+                updater::CURRENT_VERSION
+            ),
+            UpdateStatus::Available => format!(
+                "当前 v{} · 点击右侧安装，校验 SHA-256 后自动重启",
+                updater::CURRENT_VERSION
+            ),
+            UpdateStatus::Downloading => "正在校验文件大小、SHA-256 与新版本自报版本…".to_owned(),
+            UpdateStatus::Installing => {
+                "更新助手已启动，正在等待旧窗口关闭并替换可执行文件…".to_owned()
+            }
+            UpdateStatus::Failed(_) if self.candidate.is_some() => {
+                "可点击右侧重试安装；现有版本没有被修改".to_owned()
+            }
+            UpdateStatus::Failed(_) => "请点击右侧重试；现有版本与终端会话未受影响".to_owned(),
+        }
+    }
+}
+
+enum UpdateEvent {
+    Checked(Result<Option<updater::ReleaseInfo>, String>),
+    Installed(Result<PathBuf, String>),
 }
 
 fn parse_launch(args: impl Iterator<Item = String>) -> Result<Option<Launch>> {
@@ -85,6 +204,10 @@ fn parse_launch(args: impl Iterator<Item = String>) -> Result<Option<Launch>> {
 }
 
 fn main() -> Result<()> {
+    let raw_args: Vec<String> = std::env::args().collect();
+    if raw_args.get(1).map(String::as_str) == Some("--apply-update") {
+        std::process::exit(updater::run_apply_helper(&raw_args[1..]));
+    }
     match run() {
         Ok(()) => Ok(()),
         Err(error) => {
@@ -95,9 +218,11 @@ fn main() -> Result<()> {
 }
 
 fn run() -> Result<()> {
-    let Some(launch) = parse_launch(std::env::args())? else {
+    let raw_args: Vec<String> = std::env::args().collect();
+    let Some(launch) = parse_launch(raw_args.iter().cloned())? else {
         return Ok(());
     };
+    let relaunch_args = raw_args.into_iter().skip(1).collect();
     let config_path = launch.config_path.unwrap_or_else(default_settings_path);
     let settings = Settings::ensure_file(&config_path)
         .with_context(|| format!("load settings {}", config_path.display()))?;
@@ -118,6 +243,7 @@ fn run() -> Result<()> {
         config_path,
         settings,
         profile,
+        relaunch_args,
     };
     Application::new().run(move |cx: &mut App| {
         cx.text_system()
@@ -217,6 +343,57 @@ fn restore_or_maximize_window(window: &mut Window) -> bool {
     unsafe { ShowWindowAsync(win32.hwnd.get() as *mut core::ffi::c_void, command) != 0 }
 }
 
+fn native_window_handle(window: &mut Window) -> Option<isize> {
+    let handle = window.window_handle().ok()?;
+    match handle.as_raw() {
+        #[cfg(target_os = "windows")]
+        RawWindowHandle::Win32(win32) => Some(win32.hwnd.get()),
+        _ => None,
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn native_window_is_active(hwnd: Option<isize>) -> bool {
+    let Some(hwnd) = hwnd else {
+        return false;
+    };
+    unsafe extern "system" {
+        fn GetForegroundWindow() -> *mut core::ffi::c_void;
+    }
+    // SAFETY: both values are process-lifetime window handles, never dereferenced.
+    unsafe { GetForegroundWindow() == hwnd as *mut core::ffi::c_void }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn native_window_is_active(_hwnd: Option<isize>) -> bool {
+    true
+}
+
+#[cfg(target_os = "windows")]
+fn request_window_close(hwnd: Option<isize>) -> bool {
+    const WM_CLOSE: u32 = 0x0010;
+    let Some(hwnd) = hwnd else {
+        return false;
+    };
+    unsafe extern "system" {
+        fn PostMessageW(
+            hwnd: *mut core::ffi::c_void,
+            msg: u32,
+            wparam: usize,
+            lparam: isize,
+        ) -> i32;
+    }
+    // SAFETY: this is the HWND captured from this live GPUI window at startup.
+    // Queueing WM_CLOSE lets GPUI finish its current dispatch before shutdown,
+    // exactly as the title-bar close button and native window smoke tests do.
+    unsafe { PostMessageW(hwnd as *mut core::ffi::c_void, WM_CLOSE, 0, 0) != 0 }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn request_window_close(_hwnd: Option<isize>) -> bool {
+    false
+}
+
 // GPUI 0.2.2's Windows backend maps `WindowControlArea::Drag` from the last
 // client-side hit test. That state can be stale when the pointer crosses the
 // custom title bar, so clicks can stay in the client area instead of beginning
@@ -277,6 +454,12 @@ struct Root {
     geometry_columns: usize,
     geometry_rows: usize,
     wheel: WheelAccumulator,
+    cursor_blink: CursorBlinkState,
+    update_ui: UpdateUi,
+    update_events: Option<Receiver<UpdateEvent>>,
+    update_dir: PathBuf,
+    relaunch_args: Vec<String>,
+    window_hwnd: Option<isize>,
 }
 
 impl Root {
@@ -351,6 +534,12 @@ impl Root {
             geometry_columns: STARTUP_COLUMNS,
             geometry_rows: STARTUP_ROWS,
             wheel: WheelAccumulator::default(),
+            cursor_blink: CursorBlinkState::default(),
+            update_ui: UpdateUi::default(),
+            update_events: None,
+            update_dir: updater::update_directory(),
+            relaunch_args: startup.relaunch_args,
+            window_hwnd: native_window_handle(window),
         };
         if root.events.is_some() {
             let task = cx.spawn(async move |this, cx| {
@@ -371,6 +560,44 @@ impl Root {
             });
             task.detach();
         }
+        let caret_timer = cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(40))
+                    .await;
+                let keep_going = this.update(cx, |root, cx| {
+                    let blink_enabled = root.settings.terminal.cursor_blink;
+                    let terminal_visible = !root.dialog.open;
+                    let window_active = native_window_is_active(root.window_hwnd);
+                    if root
+                        .cursor_blink
+                        .refresh(blink_enabled, terminal_visible, window_active)
+                    {
+                        cx.notify();
+                    }
+                });
+                if keep_going.is_err() {
+                    break;
+                }
+            }
+        });
+        caret_timer.detach();
+        let update_timer = cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(100))
+                    .await;
+                let keep_going = this.update(cx, |root, cx| {
+                    if root.poll_update_events() {
+                        cx.notify();
+                    }
+                });
+                if keep_going.is_err() {
+                    break;
+                }
+            }
+        });
+        update_timer.detach();
         root
     }
 
@@ -407,16 +634,24 @@ impl Root {
             changed = true;
             eprintln!("[rustshell:gpui] pty_closed code={code:?}");
         }
+        if changed {
+            self.cursor_blink.wake();
+        }
         changed
     }
 
-    fn write_pty(&self, bytes: &[u8]) -> bool {
+    fn write_pty(&mut self, bytes: &[u8]) -> bool {
         if self.exit_status.is_some() || bytes.is_empty() {
             return false;
         }
-        self.pty
+        let written = self
+            .pty
             .as_ref()
-            .is_some_and(|pty| pty.write(bytes).is_ok())
+            .is_some_and(|pty| pty.write(bytes).is_ok());
+        if written {
+            self.cursor_blink.wake();
+        }
+        written
     }
 
     fn font_metrics(&self, cx: &mut Context<Self>) -> (f32, f32, f32) {
@@ -465,12 +700,14 @@ impl Root {
         self.terminal.set_theme(theme);
         self.terminal
             .set_scrollback(self.settings.terminal.scrollback);
+        self.cursor_blink.wake();
     }
 
     fn adjust_dialog_row(&mut self, row: usize, direction: i8, cx: &mut Context<Self>) {
         if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
             return;
         }
+        self.dialog.close_menu();
         let result = self.dialog.adjust(
             &mut self.settings,
             row,
@@ -499,6 +736,15 @@ impl Root {
         if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
             return;
         }
+        if is_select_row(row) {
+            let opened = self.dialog.open_menu(&self.settings, row, &self.families);
+            eprintln!(
+                "[rustshell:gpui:event] settings menu_toggle row={row} label={} open={opened}",
+                setting_label(row)
+            );
+            cx.notify();
+            return;
+        }
         let result =
             self.dialog
                 .activate(&mut self.settings, row, &self.families, &self.settings_path);
@@ -517,6 +763,172 @@ impl Root {
             ),
         }
         cx.notify();
+    }
+
+    fn choose_dialog_option(&mut self, row: usize, index: usize, cx: &mut Context<Self>) {
+        if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
+            return;
+        }
+        let result = self.dialog.choose(
+            &mut self.settings,
+            row,
+            index,
+            &self.families,
+            &self.settings_path,
+        );
+        match result {
+            Ok(true) => {
+                self.apply_live_settings();
+                eprintln!(
+                    "[rustshell:gpui:event] settings choose row={row} label={} value={} saved=true",
+                    setting_label(row),
+                    setting_value(&self.settings, row, &self.families)
+                );
+            }
+            Ok(false) => {}
+            Err(error) => eprintln!(
+                "[rustshell:gpui:event] settings save_failed row={row} rolled_back=true error={error}"
+            ),
+        }
+        cx.notify();
+    }
+
+    fn on_update_action(&mut self, cx: &mut Context<Self>) {
+        if self.update_ui.busy() {
+            return;
+        }
+        let has_install = self.update_ui.candidate.is_some()
+            && matches!(
+                self.update_ui.status,
+                UpdateStatus::Available | UpdateStatus::Failed(_)
+            );
+        if has_install {
+            self.start_update_install(cx);
+        } else {
+            self.start_update_check(cx);
+        }
+    }
+
+    fn start_update_check(&mut self, cx: &mut Context<Self>) {
+        if self.update_ui.busy() {
+            return;
+        }
+        let (sender, receiver) = channel();
+        self.update_events = Some(receiver);
+        self.update_ui.candidate = None;
+        self.update_ui.status = UpdateStatus::Checking;
+        let current = updater::CURRENT_VERSION;
+        eprintln!("[rustshell:gpui:event] update check_started current={current}");
+        let spawned = std::thread::Builder::new()
+            .name("rustshell-update-check".into())
+            .spawn(move || {
+                let _ = sender.send(UpdateEvent::Checked(updater::check_releases(current)));
+            });
+        if let Err(error) = spawned {
+            self.update_events = None;
+            self.update_ui.status = UpdateStatus::Failed(format!("无法启动更新检查：{error}"));
+            eprintln!("[rustshell:gpui:event] update check_worker_failed error={error}");
+        }
+        cx.notify();
+    }
+
+    fn start_update_install(&mut self, cx: &mut Context<Self>) {
+        let Some(release) = self.update_ui.candidate.clone() else {
+            return;
+        };
+        let (sender, receiver) = channel();
+        self.update_events = Some(receiver);
+        self.update_ui.status = UpdateStatus::Downloading;
+        let update_dir = self.update_dir.clone();
+        let relaunch_args = self.relaunch_args.clone();
+        let version = release.version.clone();
+        eprintln!("[rustshell:gpui:event] update download_started version={version}");
+        let spawned = std::thread::Builder::new()
+            .name("rustshell-update-install".into())
+            .spawn(move || {
+                let transport = updater::HttpsTransport;
+                let result = updater::download_verified(&transport, &release, &update_dir)
+                    .and_then(|staged| {
+                        updater::launch_installer(&staged, &release, &update_dir, &relaunch_args)
+                    });
+                let _ = sender.send(UpdateEvent::Installed(result));
+            });
+        if let Err(error) = spawned {
+            self.update_events = None;
+            self.update_ui.status = UpdateStatus::Failed(format!("无法启动下载任务：{error}"));
+            eprintln!("[rustshell:gpui:event] update download_worker_failed error={error}");
+        }
+        cx.notify();
+    }
+
+    fn poll_update_events(&mut self) -> bool {
+        let Some(events) = self.update_events.take() else {
+            return false;
+        };
+        let event = match events.try_recv() {
+            Ok(event) => event,
+            Err(TryRecvError::Empty) => {
+                self.update_events = Some(events);
+                return false;
+            }
+            Err(TryRecvError::Disconnected) => {
+                self.update_ui.status =
+                    UpdateStatus::Failed("更新后台任务意外结束，请重试".to_owned());
+                eprintln!("[rustshell:gpui:event] update worker_disconnected");
+                return true;
+            }
+        };
+        match event {
+            UpdateEvent::Checked(Ok(Some(release))) => {
+                eprintln!(
+                    "[rustshell:gpui:event] update available version={} size={}",
+                    release.version, release.size
+                );
+                self.update_ui.candidate = Some(release);
+                self.update_ui.status = UpdateStatus::Available;
+            }
+            UpdateEvent::Checked(Ok(None)) => {
+                eprintln!(
+                    "[rustshell:gpui:event] update up_to_date current={}",
+                    updater::CURRENT_VERSION
+                );
+                self.update_ui.candidate = None;
+                self.update_ui.status = UpdateStatus::UpToDate;
+            }
+            UpdateEvent::Checked(Err(error)) => {
+                eprintln!("[rustshell:gpui:event] update check_failed error={error}");
+                self.update_ui.candidate = None;
+                self.update_ui.status = UpdateStatus::Failed(error);
+            }
+            UpdateEvent::Installed(Ok(helper)) => {
+                let version = self
+                    .update_ui
+                    .candidate
+                    .as_ref()
+                    .map_or("unknown", |release| release.version.as_str());
+                eprintln!(
+                    "[rustshell:gpui:event] update helper_started version={version} path={}",
+                    helper.display()
+                );
+                if request_window_close(self.window_hwnd) {
+                    self.update_ui.status = UpdateStatus::Installing;
+                    eprintln!(
+                        "[rustshell:gpui:event] update restart_close_queued version={version}"
+                    );
+                } else {
+                    let error = "更新助手已启动，但窗口未能自动关闭；请手动关闭 RustShell 完成安装";
+                    eprintln!(
+                        "[rustshell:gpui:event] update restart_close_failed version={version}"
+                    );
+                    self.update_ui.status = UpdateStatus::Failed(error.to_owned());
+                }
+            }
+            UpdateEvent::Installed(Err(error)) => {
+                eprintln!("[rustshell:gpui:event] update install_failed error={error}");
+                self.update_ui.status = UpdateStatus::Failed(error);
+            }
+        }
+        true
     }
 
     fn toggle_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -628,6 +1040,47 @@ impl Root {
             return;
         }
         if self.dialog.open {
+            if let Some(menu) = self.dialog.menu {
+                match key.as_str() {
+                    "escape" if !ctrl && !alt => {
+                        self.dialog.close_menu();
+                        eprintln!(
+                            "[rustshell:gpui:event] settings menu_close row={} reason=escape",
+                            menu.row
+                        );
+                    }
+                    "up" if !ctrl && !alt => {
+                        self.dialog
+                            .move_menu_highlight(&self.settings, &self.families, -1);
+                    }
+                    "down" if !ctrl && !alt => {
+                        self.dialog
+                            .move_menu_highlight(&self.settings, &self.families, 1);
+                    }
+                    "home" if !ctrl && !alt => {
+                        self.dialog
+                            .select_menu_option(&self.settings, &self.families, 0);
+                    }
+                    "end" if !ctrl && !alt => {
+                        let count = setting_options(&self.settings, menu.row, &self.families).len();
+                        if count > 0 {
+                            self.dialog.select_menu_option(
+                                &self.settings,
+                                &self.families,
+                                count - 1,
+                            );
+                        }
+                    }
+                    "enter" | "space" if !ctrl && !alt => {
+                        if let Some(open) = self.dialog.menu {
+                            self.choose_dialog_option(open.row, open.highlight, cx);
+                        }
+                    }
+                    _ => {}
+                }
+                cx.notify();
+                return;
+            }
             match key.as_str() {
                 "escape" if !ctrl && !alt => self.close_dialog(window, cx),
                 "up" if !ctrl && !alt => {
@@ -699,6 +1152,9 @@ impl Root {
         cx: &mut Context<Self>,
     ) {
         if self.dialog.open {
+            if event.button == MouseButton::Left && self.dialog.menu.take().is_some() {
+                cx.notify();
+            }
             self.focus_handle.focus(window);
             return;
         }
@@ -737,190 +1193,626 @@ impl Root {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let card_width = settings_sheet_width(viewport_width);
+        let card_left = (viewport_width - card_width) / 2.0;
         let compact = viewport_height < 700.0;
         let display_size = settings_display_size(viewport_height);
+        let header_height = settings_header_height(viewport_height);
+        let column_width = (card_width - 2.0 * SETTINGS_CARD_PADDING - SETTINGS_COLUMN_GAP) / 2.0;
+        let roomy = column_width >= 360.0;
+        let select_width = if roomy { 204.0 } else { 144.0 };
+        let menu_width = if roomy { 256.0 } else { 220.0 };
+        const PANEL_PADDING: f32 = 4.0;
+        const ROW_GAP: f32 = 2.0;
+        const PANEL_BORDER: f32 = 1.0;
+        let panel_height = 2.0 * (PANEL_PADDING + PANEL_BORDER)
+            + SETTINGS_GROUP_HEADER_HEIGHT
+            + 5.0 * SETTINGS_ROW_HEIGHT
+            + 5.0 * ROW_GAP;
         let footer_detail = if self.dialog.failed {
             format!("{}  ·  {}", self.dialog.status, self.profile.name)
         } else {
             self.dialog.status.clone()
         };
-        let mut rows = Vec::with_capacity(SETTINGS_ROW_COUNT);
-        for row in 0..SETTINGS_ROW_COUNT {
-            let selected = row == self.dialog.selected;
-            let foreground = if selected { INK } else { ON_PRIMARY };
-            let quiet = if selected { INK_MUTE } else { ON_PRIMARY_MUTE };
-            let outline = if selected { INK } else { ON_PRIMARY_MUTE };
-            let value = setting_value(&self.settings, row, &self.families).to_ascii_uppercase();
-            let label = div()
-                .id(("setting-label", row))
-                .flex()
-                .flex_row()
-                .items_center()
-                .flex_1()
-                .h_full()
-                .gap(px(12.0))
-                .child(
-                    div()
-                        .flex_none()
-                        .w(px(20.0))
-                        .text_size(px(11.0))
-                        .line_height(px(16.0))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(quiet))
-                        .child(format!("{:02}", row + 1)),
-                )
-                .child(
-                    div()
-                        .text_size(px(15.0))
-                        .line_height(px(20.0))
-                        .font_weight(if selected {
-                            FontWeight::BOLD
-                        } else {
-                            FontWeight::MEDIUM
-                        })
-                        .text_color(rgb(foreground))
-                        .child(setting_label(row)),
-                );
-            let minus = div()
-                .id(("setting-minus", row))
-                .flex()
-                .flex_none()
-                .items_center()
-                .justify_center()
-                .w(px(SETTINGS_CONTROL_SIZE))
-                .h(px(SETTINGS_CONTROL_SIZE))
-                .rounded(px(999.0))
-                .border_1()
-                .border_color(rgb(outline))
-                .bg(rgb(if selected {
-                    CANVAS_COOL
-                } else {
-                    CANVAS_NIGHT_SOFT
-                }))
-                .text_size(px(19.0))
-                .line_height(px(22.0))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(foreground))
-                .cursor_pointer()
-                .hover(move |style| {
-                    if selected {
-                        style
-                            .bg(rgb(CANVAS_LIGHT))
-                            .border_color(rgb(CANVAS_LIGHT))
-                            .text_color(rgb(INK))
-                    } else {
-                        style
-                            .bg(rgb(CANVAS_COOL))
-                            .border_color(rgb(CANVAS_COOL))
-                            .text_color(rgb(INK))
-                    }
-                })
-                .active(move |style| {
-                    style
-                        .bg(rgb(HAIRLINE_ON_LIGHT))
-                        .border_color(rgb(HAIRLINE_ON_LIGHT))
-                        .text_color(rgb(INK))
-                })
-                .child("−")
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(
-                        move |root: &mut Root,
-                              _: &MouseDownEvent,
-                              _: &mut Window,
-                              cx: &mut Context<Self>| {
-                            cx.stop_propagation();
-                            root.dialog.selected = row;
-                            root.adjust_dialog_row(row, -1, cx);
-                        },
-                    ),
-                );
-            let plus = div()
-                .id(("setting-plus", row))
-                .flex()
-                .flex_none()
-                .items_center()
-                .justify_center()
-                .w(px(SETTINGS_CONTROL_SIZE))
-                .h(px(SETTINGS_CONTROL_SIZE))
-                .rounded(px(999.0))
-                .border_1()
-                .border_color(rgb(outline))
-                .bg(rgb(if selected {
-                    CANVAS_COOL
-                } else {
-                    CANVAS_NIGHT_SOFT
-                }))
-                .text_size(px(19.0))
-                .line_height(px(22.0))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(foreground))
-                .cursor_pointer()
-                .hover(move |style| {
-                    if selected {
-                        style
-                            .bg(rgb(CANVAS_LIGHT))
-                            .border_color(rgb(CANVAS_LIGHT))
-                            .text_color(rgb(INK))
-                    } else {
-                        style
-                            .bg(rgb(CANVAS_COOL))
-                            .border_color(rgb(CANVAS_COOL))
-                            .text_color(rgb(INK))
-                    }
-                })
-                .active(move |style| {
-                    style
-                        .bg(rgb(HAIRLINE_ON_LIGHT))
-                        .border_color(rgb(HAIRLINE_ON_LIGHT))
-                        .text_color(rgb(INK))
-                })
-                .child("+")
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(
-                        move |root: &mut Root,
-                              _: &MouseDownEvent,
-                              _: &mut Window,
-                              cx: &mut Context<Self>| {
-                            cx.stop_propagation();
-                            root.dialog.selected = row;
-                            root.adjust_dialog_row(row, 1, cx);
-                        },
-                    ),
-                );
-            let row_element = div()
-                .id(("setting-row", row))
+
+        let mut panels = Vec::with_capacity(2);
+        for column in 0..2 {
+            let heading = if column == 0 {
+                ("外观", "APPEARANCE")
+            } else {
+                ("终端", "TERMINAL")
+            };
+            let group_header = div()
                 .flex()
                 .flex_row()
                 .items_center()
                 .justify_between()
                 .flex_none()
                 .w_full()
-                .h(px(SETTINGS_ROW_HEIGHT))
-                .pl(px(14.0))
-                .pr(px(8.0))
-                .rounded(px(8.0))
-                .border_b_1()
-                .border_color(rgb(if selected {
-                    HAIRLINE_ON_LIGHT
-                } else {
-                    HAIRLINE_ON_DARK
-                }))
-                .bg(rgb(if selected {
-                    CANVAS_COOL
-                } else {
-                    CANVAS_NIGHT_SOFT
-                }))
-                .cursor_pointer()
-                .hover(move |style| {
-                    if selected {
-                        style.bg(rgb(CANVAS_COOL))
+                .h(px(SETTINGS_GROUP_HEADER_HEIGHT))
+                .px(px(12.0))
+                .child(
+                    div()
+                        .text_size(px(15.0))
+                        .line_height(px(20.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(rgb(ON_PRIMARY))
+                        .child(heading.0),
+                )
+                .child(
+                    div()
+                        .text_size(px(10.0))
+                        .line_height(px(14.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(rgb(ON_DARK_SECONDARY))
+                        .child(heading.1),
+                );
+            let mut panel_rows = Vec::with_capacity(5);
+            for offset in 0..5 {
+                let row = SETTINGS_VISUAL_ORDER[column * 5 + offset];
+                let selected = row == self.dialog.selected;
+                let foreground = ON_PRIMARY;
+                let quiet = ON_DARK_SECONDARY;
+                let value = setting_value(&self.settings, row, &self.families).to_ascii_uppercase();
+
+                let mut label = div()
+                    .id(("setting-label", row))
+                    .flex()
+                    .flex_col()
+                    .justify_center()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .gap(px(1.0))
+                    .child(
+                        div()
+                            .text_size(px(14.0))
+                            .line_height(px(18.0))
+                            .font_weight(if selected {
+                                FontWeight::BOLD
+                            } else {
+                                FontWeight::MEDIUM
+                            })
+                            .text_color(rgb(foreground))
+                            .child(setting_label(row)),
+                    );
+                if roomy {
+                    label = label.child(
+                        div()
+                            .text_size(px(11.0))
+                            .line_height(px(14.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(rgb(quiet))
+                            .whitespace_nowrap()
+                            .child(setting_description(row)),
+                    );
+                }
+
+                let control: AnyElement = if is_stepper_row(row) {
+                    let value_width = if row == 6 {
+                        if roomy { 104.0 } else { 84.0 }
                     } else {
-                        style.bg(rgb(0x15151a))
+                        64.0
+                    };
+                    let mut stepper = div()
+                        .flex()
+                        .flex_row()
+                        .flex_none()
+                        .items_center()
+                        .gap(px(8.0))
+                        .child(
+                            div()
+                                .flex_none()
+                                .w(px(value_width))
+                                .text_right()
+                                .text_size(px(14.0))
+                                .line_height(px(20.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(rgb(foreground))
+                                .child(value.clone()),
+                        );
+                    for (kind, glyph, direction) in
+                        [("setting-minus", "−", -1_i8), ("setting-plus", "+", 1_i8)]
+                    {
+                        let button = div()
+                            .id((kind, row))
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .justify_center()
+                            .w(px(SETTINGS_CONTROL_SIZE))
+                            .h(px(SETTINGS_CONTROL_SIZE))
+                            .rounded(px(8.0))
+                            .border_1()
+                            .border_color(rgb(CONTROL_OUTLINE))
+                            .bg(rgb(NIGHT_CONTROL))
+                            .text_size(px(19.0))
+                            .line_height(px(22.0))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(ON_PRIMARY))
+                            .cursor_pointer()
+                            .hover(|style| {
+                                style
+                                    .bg(rgb(NIGHT_CONTROL_HOVER))
+                                    .border_color(rgb(CANVAS_COOL))
+                                    .text_color(rgb(ON_PRIMARY))
+                            })
+                            .active(|style| {
+                                style
+                                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                                    .border_color(rgb(ON_PRIMARY))
+                                    .text_color(rgb(ON_PRIMARY))
+                            })
+                            .child(glyph)
+                            .on_mouse_down(
+                                MouseButton::Left,
+                                cx.listener(
+                                    move |root: &mut Root,
+                                          _: &MouseDownEvent,
+                                          _: &mut Window,
+                                          cx: &mut Context<Self>| {
+                                        cx.stop_propagation();
+                                        root.dialog.selected = row;
+                                        root.adjust_dialog_row(row, direction, cx);
+                                    },
+                                ),
+                            );
+                        stepper = stepper.child(button);
                     }
-                })
-                .on_mouse_down(
+                    stepper.into_any_element()
+                } else if is_toggle_row(row) {
+                    let enabled = match row {
+                        4 => self.settings.terminal.copy_on_select,
+                        5 => self.settings.terminal.cursor_blink,
+                        _ => self.settings.terminal.right_click_paste,
+                    };
+                    let track = div()
+                        .id(("setting-switch", row))
+                        .relative()
+                        .flex_none()
+                        .w(px(46.0))
+                        .h(px(26.0))
+                        .rounded(px(999.0))
+                        .border_1()
+                        .border_color(rgb(if enabled {
+                            CANVAS_COOL
+                        } else {
+                            CONTROL_OUTLINE
+                        }))
+                        .bg(rgb(if enabled { CANVAS_COOL } else { SWITCH_OFF }))
+                        .child(
+                            div()
+                                .absolute()
+                                .left(px(if enabled { 24.0 } else { 2.0 }))
+                                .top(px(3.0))
+                                .w(px(18.0))
+                                .h(px(18.0))
+                                .rounded(px(999.0))
+                                .bg(rgb(if enabled { INK } else { ON_PRIMARY_MUTE })),
+                        );
+                    div()
+                        .id(("setting-switch-control", row))
+                        .flex()
+                        .flex_row()
+                        .flex_none()
+                        .items_center()
+                        .justify_end()
+                        .gap(px(10.0))
+                        .h(px(SETTINGS_CONTROL_SIZE))
+                        .cursor_pointer()
+                        .child(
+                            div()
+                                .flex_none()
+                                .w(px(42.0))
+                                .text_right()
+                                .text_size(px(12.0))
+                                .line_height(px(16.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(rgb(if enabled {
+                                    ON_PRIMARY
+                                } else {
+                                    ON_DARK_SECONDARY
+                                }))
+                                .child(if enabled { "已开启" } else { "已关闭" }),
+                        )
+                        .child(track)
+                        .on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(
+                                move |root: &mut Root,
+                                      _: &MouseDownEvent,
+                                      _: &mut Window,
+                                      cx: &mut Context<Self>| {
+                                    cx.stop_propagation();
+                                    root.dialog.selected = row;
+                                    root.dialog.close_menu();
+                                    root.activate_dialog_row(row, cx);
+                                },
+                            ),
+                        )
+                        .into_any_element()
+                } else {
+                    let expanded = self.dialog.menu.is_some_and(|menu| menu.row == row);
+                    div()
+                        .id(("setting-select", row))
+                        .flex()
+                        .flex_row()
+                        .flex_none()
+                        .items_center()
+                        .justify_between()
+                        .w(px(select_width))
+                        .h(px(SETTINGS_CONTROL_SIZE))
+                        .px(px(12.0))
+                        .rounded(px(8.0))
+                        .border_1()
+                        .border_color(rgb(if expanded {
+                            CANVAS_COOL
+                        } else {
+                            CONTROL_OUTLINE
+                        }))
+                        .bg(rgb(if expanded {
+                            NIGHT_ROW_SELECTED
+                        } else {
+                            NIGHT_CONTROL
+                        }))
+                        .text_size(px(13.0))
+                        .line_height(px(18.0))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(if expanded {
+                            ON_PRIMARY
+                        } else {
+                            ON_PRIMARY_MUTE
+                        }))
+                        .cursor_pointer()
+                        .child(
+                            div()
+                                .flex_1()
+                                .overflow_hidden()
+                                .whitespace_nowrap()
+                                .child(value.clone()),
+                        )
+                        .child(div().flex_none().ml(px(8.0)).child(if expanded {
+                            "▴"
+                        } else {
+                            "▾"
+                        }))
+                        .hover(|style| {
+                            style
+                                .bg(rgb(NIGHT_CONTROL_HOVER))
+                                .border_color(rgb(CANVAS_COOL))
+                                .text_color(rgb(ON_PRIMARY))
+                        })
+                        .active(|style| {
+                            style
+                                .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                                .border_color(rgb(ON_PRIMARY))
+                                .text_color(rgb(ON_PRIMARY))
+                        })
+                        .on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(
+                                move |root: &mut Root,
+                                      _: &MouseDownEvent,
+                                      _: &mut Window,
+                                      cx: &mut Context<Self>| {
+                                    cx.stop_propagation();
+                                    root.dialog.selected = row;
+                                    root.activate_dialog_row(row, cx);
+                                },
+                            ),
+                        )
+                        .into_any_element()
+                };
+
+                let row_element = div()
+                    .id(("setting-row", row))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .flex_none()
+                    .w_full()
+                    .h(px(SETTINGS_ROW_HEIGHT))
+                    .px(px(12.0))
+                    .rounded(px(8.0))
+                    .border_1()
+                    .border_color(rgb(if selected { CANVAS_COOL } else { NIGHT_PANEL }))
+                    .bg(rgb(if selected {
+                        NIGHT_ROW_SELECTED
+                    } else {
+                        NIGHT_PANEL
+                    }))
+                    .cursor_pointer()
+                    .hover(move |style| {
+                        if selected {
+                            style.bg(rgb(0x282832))
+                        } else {
+                            style.bg(rgb(NIGHT_CONTROL))
+                        }
+                    })
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(
+                            move |root: &mut Root,
+                                  _: &MouseDownEvent,
+                                  _: &mut Window,
+                                  cx: &mut Context<Self>| {
+                                cx.stop_propagation();
+                                let had_menu = root.dialog.menu.take().is_some();
+                                if root.dialog.selected != row || had_menu {
+                                    root.dialog.selected = row;
+                                    cx.notify();
+                                }
+                            },
+                        ),
+                    )
+                    .child(label)
+                    .child(control);
+                panel_rows.push(row_element);
+            }
+            panels.push(
+                div()
+                    .id(("settings-group", column))
+                    .flex()
+                    .flex_col()
+                    .flex_none()
+                    .w(px(column_width))
+                    .h(px(panel_height))
+                    .p(px(PANEL_PADDING))
+                    .gap(px(ROW_GAP))
+                    .rounded(px(12.0))
+                    .border_1()
+                    .border_color(rgb(HAIRLINE_SUBTLE))
+                    .bg(rgb(NIGHT_PANEL))
+                    .child(group_header)
+                    .children(panel_rows),
+            );
+        }
+        let update_available = self.update_ui.status == UpdateStatus::Available;
+        let update_failed = matches!(self.update_ui.status, UpdateStatus::Failed(_));
+        let update_busy = self.update_ui.busy();
+        let update_dot = if update_failed {
+            0xf08a8a
+        } else if update_available {
+            ON_PRIMARY
+        } else {
+            ON_DARK_SECONDARY
+        };
+        let update_action = div()
+            .id("update-action")
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .h(px(SETTINGS_CONTROL_SIZE))
+            .px(px(18.0))
+            .rounded_full()
+            .border_1()
+            .border_color(rgb(if update_available {
+                CANVAS_COOL
+            } else {
+                CONTROL_OUTLINE
+            }))
+            .bg(rgb(if update_available {
+                NIGHT_ROW_SELECTED
+            } else {
+                NIGHT_CONTROL
+            }))
+            .text_size(px(13.0))
+            .line_height(px(18.0))
+            .font_weight(FontWeight::BOLD)
+            .text_color(rgb(if update_busy {
+                ON_DARK_SECONDARY
+            } else {
+                ON_PRIMARY
+            }))
+            .cursor_pointer()
+            .hover(|style| {
+                style
+                    .bg(rgb(NIGHT_CONTROL_HOVER))
+                    .border_color(rgb(CANVAS_COOL))
+                    .text_color(rgb(ON_PRIMARY))
+            })
+            .active(|style| {
+                style
+                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                    .border_color(rgb(ON_PRIMARY))
+                    .text_color(rgb(ON_PRIMARY))
+            })
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(
+                    |root: &mut Root,
+                     _: &MouseDownEvent,
+                     _: &mut Window,
+                     cx: &mut Context<Self>| {
+                        cx.stop_propagation();
+                        root.on_update_action(cx);
+                    },
+                ),
+            )
+            .child(self.update_ui.button_label());
+        let update_panel = div()
+            .id("update-panel")
+            .flex()
+            .flex_row()
+            .flex_none()
+            .items_center()
+            .w_full()
+            .h(px(SETTINGS_UPDATE_HEIGHT))
+            .px(px(16.0))
+            .gap(px(16.0))
+            .rounded(px(10.0))
+            .border_1()
+            .border_color(rgb(if update_available {
+                CANVAS_COOL
+            } else {
+                HAIRLINE_ON_DARK
+            }))
+            .bg(rgb(if update_available {
+                NIGHT_ROW_SELECTED
+            } else {
+                NIGHT_PANEL
+            }))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .gap(px(3.0))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(7.0))
+                            .text_size(px(10.0))
+                            .line_height(px(13.0))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(rgb(ON_DARK_SECONDARY))
+                            .child(
+                                div()
+                                    .flex_none()
+                                    .size(px(5.0))
+                                    .rounded_full()
+                                    .bg(rgb(update_dot)),
+                            )
+                            .child("SOFTWARE UPDATE  /  软件更新"),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_size(px(13.0))
+                            .line_height(px(18.0))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(if update_failed { 0xf08a8a } else { ON_PRIMARY }))
+                            .child(self.update_ui.summary()),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_size(px(11.0))
+                            .line_height(px(15.0))
+                            .text_color(rgb(ON_DARK_SECONDARY))
+                            .child(self.update_ui.detail()),
+                    ),
+            )
+            .child(update_action);
+        let body = div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .w_full()
+            .gap(px(SETTINGS_UPDATE_GAP))
+            .px(px(SETTINGS_CARD_PADDING))
+            .pb(px(if compact { 8.0 } else { 16.0 }))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .flex_none()
+                    .w_full()
+                    .gap(px(SETTINGS_COLUMN_GAP))
+                    .children(panels),
+            )
+            .child(update_panel);
+
+        // A dropdown is painted by the scrim above the clipped sheet. It flips
+        // near the footer and its visible window follows the keyboard highlight.
+        let menu_overlay: Option<AnyElement> = self.dialog.menu.and_then(|menu: SettingsMenu| {
+            let options = setting_options(&self.settings, menu.row, &self.families);
+            if options.is_empty() {
+                return None;
+            }
+            let visual_position = SETTINGS_VISUAL_ORDER
+                .iter()
+                .position(|row| *row == menu.row)
+                .unwrap_or(0);
+            let column = visual_position / 5;
+            let offset = visual_position % 5;
+            let group_x = SETTINGS_CARD_PADDING
+                + if column == 1 {
+                    column_width + SETTINGS_COLUMN_GAP
+                } else {
+                    0.0
+                };
+            let row_top = PANEL_PADDING
+                + PANEL_BORDER
+                + SETTINGS_GROUP_HEADER_HEIGHT
+                + ROW_GAP
+                + offset as f32 * (SETTINGS_ROW_HEIGHT + ROW_GAP);
+            let trigger_top = (SETTINGS_ROW_HEIGHT - SETTINGS_CONTROL_SIZE) / 2.0;
+            let menu_top = header_height + row_top + trigger_top + SETTINGS_CONTROL_SIZE + 8.0;
+            let trigger_right = group_x + column_width - PANEL_PADDING - PANEL_BORDER - 12.0;
+            let menu_left = (trigger_right - menu_width).max(8.0);
+            let placement = settings_menu_placement(viewport_height, menu_top, options.len());
+            let visible = placement.visible;
+            let start = if menu.highlight >= visible {
+                menu.highlight + 1 - visible
+            } else {
+                0
+            };
+            let mut items = Vec::with_capacity(visible);
+            for (index, option) in options.iter().enumerate().skip(start).take(visible) {
+                let highlighted = index == menu.highlight;
+                let current = option.is_current(&self.settings);
+                let mut item = div()
+                    .id(("setting-option", index))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .flex_none()
+                    .w_full()
+                    .h(px(SETTINGS_MENU_OPTION_HEIGHT))
+                    .px(px(10.0))
+                    .rounded(px(6.0))
+                    .bg(rgb(if highlighted {
+                        NIGHT_CONTROL_HOVER
+                    } else {
+                        NIGHT_MENU
+                    }))
+                    .border_1()
+                    .border_color(rgb(if highlighted { CANVAS_COOL } else { NIGHT_MENU }))
+                    .text_size(px(13.0))
+                    .line_height(px(18.0))
+                    .font_weight(if highlighted {
+                        FontWeight::BOLD
+                    } else {
+                        FontWeight::MEDIUM
+                    })
+                    .text_color(rgb(ON_PRIMARY))
+                    .cursor_pointer()
+                    .hover(move |style| {
+                        if highlighted {
+                            style
+                                .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                                .border_color(rgb(ON_PRIMARY))
+                                .text_color(rgb(ON_PRIMARY))
+                        } else {
+                            style
+                                .bg(rgb(NIGHT_CONTROL))
+                                .border_color(rgb(CONTROL_OUTLINE))
+                                .text_color(rgb(ON_PRIMARY))
+                        }
+                    })
+                    .child(div().child(option.label().to_owned()));
+                if current {
+                    item = item.child(
+                        div()
+                            .flex_none()
+                            .ml(px(12.0))
+                            .text_size(px(10.0))
+                            .line_height(px(14.0))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(rgb(ON_DARK_SECONDARY))
+                            .child("当前"),
+                    );
+                }
+                let item = item.on_mouse_down(
                     MouseButton::Left,
                     cx.listener(
                         move |root: &mut Root,
@@ -928,36 +1820,61 @@ impl Root {
                               _: &mut Window,
                               cx: &mut Context<Self>| {
                             cx.stop_propagation();
-                            if root.dialog.selected != row {
-                                root.dialog.selected = row;
-                                cx.notify();
-                            }
+                            root.choose_dialog_option(menu.row, index, cx);
+                        },
+                    ),
+                );
+                items.push(item);
+            }
+            let menu_element = div()
+                .id("settings-menu")
+                .absolute()
+                .left(px(card_left + menu_left))
+                .top(px(placement.top))
+                .flex()
+                .flex_col()
+                .w(px(menu_width))
+                .p(px(4.0))
+                .rounded(px(10.0))
+                .border_1()
+                .border_color(rgb(CONTROL_OUTLINE))
+                .bg(rgb(NIGHT_MENU))
+                .font_family(FONT_DISPLAY)
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(
+                        |_: &mut Root,
+                         _: &MouseDownEvent,
+                         _: &mut Window,
+                         cx: &mut Context<Self>| {
+                            cx.stop_propagation();
                         },
                     ),
                 )
-                .child(label)
                 .child(
                     div()
                         .flex()
                         .flex_row()
-                        .flex_none()
                         .items_center()
-                        .gap(px(10.0))
-                        .child(
-                            div()
-                                .min_w(px(204.0))
-                                .text_right()
-                                .text_size(px(14.0))
-                                .line_height(px(20.0))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(foreground))
-                                .child(value),
-                        )
-                        .child(minus)
-                        .child(plus),
-                );
-            rows.push(row_element);
-        }
+                        .justify_between()
+                        .flex_none()
+                        .w_full()
+                        .h(px(30.0))
+                        .px(px(10.0))
+                        .text_size(px(10.0))
+                        .line_height(px(14.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(rgb(ON_DARK_SECONDARY))
+                        .child(format!("选择 · {}", setting_label(menu.row)))
+                        .child(format!("{} / {}", menu.highlight + 1, options.len())),
+                )
+                .children(items);
+            if menu.highlight < start || menu.highlight >= start + visible {
+                return None;
+            }
+            Some(menu_element.into_any_element())
+        });
+
         let close = div()
             .id("settings-close")
             .flex()
@@ -977,15 +1894,15 @@ impl Root {
             .cursor_pointer()
             .hover(|style| {
                 style
-                    .bg(rgb(CANVAS_COOL))
+                    .bg(rgb(NIGHT_CONTROL_HOVER))
                     .border_color(rgb(CANVAS_COOL))
-                    .text_color(rgb(INK))
+                    .text_color(rgb(ON_PRIMARY))
             })
             .active(|style| {
                 style
-                    .bg(rgb(CANVAS_LIGHT))
-                    .border_color(rgb(CANVAS_LIGHT))
-                    .text_color(rgb(INK))
+                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                    .border_color(rgb(ON_PRIMARY))
+                    .text_color(rgb(ON_PRIMARY))
             })
             .child("CLOSE   ·   ESC")
             .on_mouse_down(
@@ -1012,6 +1929,11 @@ impl Root {
             } else {
                 ON_PRIMARY
             }));
+        let hint = if self.dialog.menu.is_some() {
+            "↑↓  浏览选项     ENTER  确认     ESC  收起菜单"
+        } else {
+            "↑↓  选择     ←→  调整     ENTER  打开或切换     ESC  关闭     CTRL+,  开关"
+        };
         let footer = div()
             .flex()
             .flex_col()
@@ -1021,9 +1943,9 @@ impl Root {
             .bg(rgb(CANVAS_NIGHT))
             .border_t_1()
             .border_color(rgb(HAIRLINE_ON_DARK))
-            .px(px(32.0))
+            .px(px(SETTINGS_CARD_PADDING))
             .pt(px(if compact { 10.0 } else { 14.0 }))
-            .pb(px(if compact { 14.0 } else { 18.0 }))
+            .pb(px(if compact { 12.0 } else { 18.0 }))
             .child(
                 div()
                     .flex()
@@ -1051,7 +1973,8 @@ impl Root {
                     .line_height(px(16.0))
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(rgb(ON_PRIMARY_MUTE))
-                    .child("↑↓  选择     ←→  调整     ENTER  切换     CTRL+,  开关     ESC  关闭"),
+                    .whitespace_nowrap()
+                    .child(hint),
             );
         let header = div()
             .flex()
@@ -1060,15 +1983,14 @@ impl Root {
             .justify_between()
             .flex_none()
             .w_full()
-            .px(px(32.0))
-            .pt(px(if compact { 16.0 } else { 24.0 }))
-            .pb(px(if compact { 14.0 } else { 18.0 }))
+            .h(px(header_height))
+            .px(px(SETTINGS_CARD_PADDING))
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .flex_1()
-                    .gap(px(if compact { 4.0 } else { 6.0 }))
+                    .gap(px(if compact { 2.0 } else { 4.0 }))
                     .child(
                         div()
                             .text_size(px(11.0))
@@ -1101,6 +2023,7 @@ impl Root {
             .child(close);
         let card = div()
             .id("settings-card")
+            .relative()
             .flex()
             .flex_col()
             .w(px(card_width))
@@ -1110,17 +2033,9 @@ impl Root {
             .bg(rgb(CANVAS_NIGHT_SOFT))
             .border_1()
             .border_color(rgb(HAIRLINE_ON_DARK))
-            .rounded(px(4.0))
+            .rounded(px(12.0))
             .child(header)
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_none()
-                    .px(px(32.0))
-                    .pb(px(if compact { 10.0 } else { 14.0 }))
-                    .children(rows),
-            )
+            .child(body)
             .child(footer);
         div()
             .id("settings-scrim")
@@ -1134,6 +2049,9 @@ impl Root {
             .justify_center()
             .bg(rgba(0x000000e6))
             .child(card)
+            // The popover is a sibling of the clipped sheet. Windowed or
+            // flipped choices therefore remain visible above the footer.
+            .children(menu_overlay)
     }
 }
 
@@ -1350,15 +2268,15 @@ impl Render for Root {
             .text_color(rgb(ON_PRIMARY))
             .hover(|style| {
                 style
-                    .bg(rgb(CANVAS_COOL))
+                    .bg(rgb(NIGHT_CONTROL_HOVER))
                     .border_color(rgb(CANVAS_COOL))
-                    .text_color(rgb(INK))
+                    .text_color(rgb(ON_PRIMARY))
             })
             .active(|style| {
                 style
-                    .bg(rgb(CANVAS_LIGHT))
-                    .border_color(rgb(CANVAS_LIGHT))
-                    .text_color(rgb(INK))
+                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                    .border_color(rgb(ON_PRIMARY))
+                    .text_color(rgb(ON_PRIMARY))
             })
             .child("SETTINGS")
             .child(
@@ -1532,6 +2450,49 @@ impl Render for Root {
             .child(drag_surface)
             .child(settings_button)
             .child(window_controls);
+        let cursor_layer: Option<AnyElement> = snapshot
+            .cursor
+            .as_ref()
+            .filter(|_| {
+                !self.dialog.open && self.exit_status.is_none() && self.cursor_blink.visible()
+            })
+            .map(|cursor| {
+                let ink = rgb(packed_color(theme.cursor));
+                let x = geometry.padding + cursor.column as f32 * geometry.cell_width;
+                let y = geometry.padding + cursor.row as f32 * geometry.line_height;
+                match self.settings.terminal.cursor_style {
+                    ConfiguredCursor::Block => div()
+                        .absolute()
+                        .left(px(x))
+                        .top(px(y))
+                        .w(px(geometry.cell_width))
+                        .h(px(geometry.line_height))
+                        .bg(ink)
+                        .into_any_element(),
+                    ConfiguredCursor::Beam => {
+                        let thickness = (geometry.cell_width * 0.18).clamp(1.5, 3.0);
+                        div()
+                            .absolute()
+                            .left(px(x))
+                            .top(px(y))
+                            .w(px(thickness))
+                            .h(px(geometry.line_height))
+                            .bg(ink)
+                            .into_any_element()
+                    }
+                    ConfiguredCursor::Underline => {
+                        let thickness = (geometry.cell_width * 0.18).clamp(1.5, 3.0);
+                        div()
+                            .absolute()
+                            .left(px(x))
+                            .top(px(y + geometry.line_height - thickness))
+                            .w(px(geometry.cell_width))
+                            .h(px(thickness))
+                            .bg(ink)
+                            .into_any_element()
+                    }
+                }
+            });
         let terminal_area = div()
             .relative()
             .flex()
@@ -1543,7 +2504,8 @@ impl Render for Root {
             .bg(rgb((u32::from(background.r) << 16)
                 | (u32::from(background.g) << 8)
                 | u32::from(background.b)))
-            .child(screen);
+            .child(screen)
+            .children(cursor_layer);
         let overlay: Option<AnyElement> = if self.dialog.open {
             Some(self.render_dialog(width, height, cx).into_any_element())
         } else {
@@ -1598,7 +2560,7 @@ impl Render for Root {
 
 #[cfg(test)]
 mod tests {
-    use super::is_settings_chord;
+    use super::{UpdateStatus, UpdateUi, is_settings_chord, updater};
 
     #[test]
     fn settings_chord_accepts_comma_keys_and_excludes_altgr_and_super() {
@@ -1611,5 +2573,50 @@ mod tests {
         assert!(!is_settings_chord(",", Some(","), true, false, true));
         assert!(!is_settings_chord("z", Some("z"), true, false, false));
         assert!(!is_settings_chord(".", Some("."), true, false, false));
+    }
+
+    fn release_fixture() -> updater::ReleaseInfo {
+        updater::ReleaseInfo {
+            version: "0.1.0-alpha.2".to_owned(),
+            tag: "v0.1.0-alpha.2".to_owned(),
+            notes_url: "https://github.com/zhangteng0208/rustshell/releases".to_owned(),
+            download_url: "https://github.com/zhangteng0208/rustshell/releases/download/v0.1.0-alpha.2/rustshell-gpui.exe".to_owned(),
+            size: 9_000_000,
+            sha256: "a".repeat(64),
+        }
+    }
+
+    #[test]
+    fn update_ui_keeps_progress_honest_and_only_offers_retry_when_safe() {
+        let mut ui = UpdateUi::default();
+        assert_eq!(ui.button_label(), "检查更新");
+        assert!(!ui.busy());
+        assert!(ui.summary().contains(updater::CURRENT_VERSION));
+        ui.candidate = Some(release_fixture());
+        ui.status = UpdateStatus::Available;
+        assert_eq!(ui.button_label(), "安装 v0.1.0-alpha.2");
+        assert!(ui.summary().contains("发现新版本"));
+        assert!(ui.detail().contains("SHA-256"));
+        for busy in [
+            UpdateStatus::Checking,
+            UpdateStatus::Downloading,
+            UpdateStatus::Installing,
+        ] {
+            ui.status = busy;
+            assert!(ui.busy());
+            assert!(!ui.button_label().contains("安装"));
+        }
+        ui.status = UpdateStatus::Failed("校验失败".to_owned());
+        assert!(!ui.busy());
+        assert_eq!(ui.button_label(), "重试安装");
+        assert!(ui.summary().contains("校验失败"));
+        // A failed check has no verified candidate and must never offer install.
+        ui.candidate = None;
+        assert_eq!(ui.button_label(), "重试检查");
+        assert!(ui.detail().contains("终端会话未受影响"));
+        ui.candidate = Some(release_fixture());
+        ui.status = UpdateStatus::UpToDate;
+        assert_eq!(ui.button_label(), "再次检查");
+        assert!(ui.summary().contains("最新"));
     }
 }

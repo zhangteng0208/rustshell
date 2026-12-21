@@ -13,12 +13,109 @@ pub const SETTINGS_ROW_COUNT: usize = 10;
 pub const SCROLLBACK_STEP_LINES: usize = 1_000;
 pub const SETTINGS_DEFAULT_STATUS: &str = "更改即时保存";
 
+/// Physical setting row indices in their top-to-bottom visual order. The two
+/// columns are read left first; keyboard navigation follows the same order.
+pub const SETTINGS_VISUAL_ORDER: [usize; SETTINGS_ROW_COUNT] = [0, 1, 2, 7, 8, 3, 4, 5, 9, 6];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SettingsMenu {
+    pub row: usize,
+    pub highlight: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SettingOption {
+    Cursor(CursorStyle),
+    FontFamily(String),
+    Theme(ThemePreset),
+}
+
+impl SettingOption {
+    pub fn label(&self) -> &str {
+        match self {
+            Self::Cursor(CursorStyle::Block) => "块",
+            Self::Cursor(CursorStyle::Beam) => "细线",
+            Self::Cursor(CursorStyle::Underline) => "下划线",
+            Self::FontFamily(family) => family,
+            Self::Theme(ThemePreset::Dark) => "暗色",
+            Self::Theme(ThemePreset::Light) => "亮色",
+            Self::Theme(ThemePreset::HighContrast) => "高对比",
+        }
+    }
+
+    pub fn is_current(&self, settings: &Settings) -> bool {
+        match self {
+            Self::Cursor(style) => settings.terminal.cursor_style == *style,
+            Self::FontFamily(family) => settings.appearance.font_family == *family,
+            Self::Theme(preset) => settings.appearance.theme.preset() == Some(*preset),
+        }
+    }
+}
+
+pub fn is_toggle_row(row: usize) -> bool {
+    matches!(row, 4 | 5 | 9)
+}
+
+pub fn is_select_row(row: usize) -> bool {
+    matches!(row, 3 | 7 | 8)
+}
+
+pub fn is_stepper_row(row: usize) -> bool {
+    matches!(row, 0 | 1 | 2 | 6)
+}
+
+pub fn setting_description(row: usize) -> &'static str {
+    match row {
+        0 => "终端文字的基础尺寸",
+        1 => "调整行与行之间的留白",
+        2 => "内容与窗口边缘的距离",
+        3 => "选择终端光标的外观",
+        4 => "高亮文本后立即写入剪贴板",
+        5 => "让活动光标以稳定节奏闪烁",
+        6 => "保留可向上翻阅的历史输出",
+        7 => "选择适合编程的等宽字体",
+        8 => "切换终端的完整配色方案",
+        9 => "在终端空白处单击右键粘贴",
+        _ => "",
+    }
+}
+
+/// Concrete choices for the three dropdowns. Font rows receive the already
+/// filtered installed-face list; no free-form value can be written to disk.
+pub fn setting_options(settings: &Settings, row: usize, families: &[String]) -> Vec<SettingOption> {
+    match row {
+        3 => vec![
+            SettingOption::Cursor(CursorStyle::Block),
+            SettingOption::Cursor(CursorStyle::Beam),
+            SettingOption::Cursor(CursorStyle::Underline),
+        ],
+        7 => {
+            let mut options: Vec<SettingOption> = families
+                .iter()
+                .cloned()
+                .map(SettingOption::FontFamily)
+                .collect();
+            let current = &settings.appearance.font_family;
+            if !current.is_empty() && !options.iter().any(|item| item.label() == current) {
+                options.insert(0, SettingOption::FontFamily(current.clone()));
+            }
+            options
+        }
+        8 => ThemePreset::ALL
+            .into_iter()
+            .map(SettingOption::Theme)
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
 #[derive(Debug)]
 pub struct SettingsDialog {
     pub open: bool,
     pub selected: usize,
     pub status: String,
     pub failed: bool,
+    pub menu: Option<SettingsMenu>,
 }
 
 impl Default for SettingsDialog {
@@ -28,6 +125,7 @@ impl Default for SettingsDialog {
             selected: 0,
             status: SETTINGS_DEFAULT_STATUS.to_owned(),
             failed: false,
+            menu: None,
         }
     }
 }
@@ -35,6 +133,7 @@ impl Default for SettingsDialog {
 impl SettingsDialog {
     pub fn open(&mut self) {
         self.open = true;
+        self.menu = None;
         self.selected = self.selected.min(SETTINGS_ROW_COUNT - 1);
         self.status = SETTINGS_DEFAULT_STATUS.to_owned();
         self.failed = false;
@@ -42,19 +141,133 @@ impl SettingsDialog {
 
     pub fn close(&mut self) {
         self.open = false;
+        self.menu = None;
     }
 
     pub fn move_selection(&mut self, delta: i32) {
-        self.selected =
-            (self.selected as i32 + delta).rem_euclid(SETTINGS_ROW_COUNT as i32) as usize;
+        if self.menu.is_some() {
+            return;
+        }
+        let position = SETTINGS_VISUAL_ORDER
+            .iter()
+            .position(|row| *row == self.selected)
+            .unwrap_or(0);
+        self.selected = SETTINGS_VISUAL_ORDER
+            [(position as i32 + delta).rem_euclid(SETTINGS_ROW_COUNT as i32) as usize];
     }
 
     pub fn select_first(&mut self) {
-        self.selected = 0;
+        if self.menu.is_none() {
+            self.selected = SETTINGS_VISUAL_ORDER[0];
+        }
     }
 
     pub fn select_last(&mut self) {
-        self.selected = SETTINGS_ROW_COUNT - 1;
+        if self.menu.is_none() {
+            self.selected = SETTINGS_VISUAL_ORDER[SETTINGS_ROW_COUNT - 1];
+        }
+    }
+
+    /// Open a dropdown on its current value. Clicking the already-open
+    /// trigger closes it; numeric and toggle rows never acquire a menu.
+    pub fn open_menu(&mut self, settings: &Settings, row: usize, families: &[String]) -> bool {
+        if !is_select_row(row) {
+            return false;
+        }
+        if self.menu.is_some_and(|menu| menu.row == row) {
+            self.menu = None;
+            return false;
+        }
+        let options = setting_options(settings, row, families);
+        if options.is_empty() {
+            self.menu = None;
+            return false;
+        }
+        let highlight = options
+            .iter()
+            .position(|option| option.is_current(settings))
+            .unwrap_or(0);
+        self.selected = row;
+        self.menu = Some(SettingsMenu { row, highlight });
+        true
+    }
+
+    pub fn close_menu(&mut self) {
+        self.menu = None;
+    }
+
+    /// Move the dropdown's keyboard highlight without changing the saved
+    /// value. Enter/Space commits through `choose`; Escape only closes the
+    /// menu and leaves the sheet open.
+    pub fn move_menu_highlight(
+        &mut self,
+        settings: &Settings,
+        families: &[String],
+        delta: i32,
+    ) -> bool {
+        let Some(mut menu) = self.menu else {
+            return false;
+        };
+        let count = setting_options(settings, menu.row, families).len();
+        if count == 0 {
+            self.menu = None;
+            return false;
+        }
+        menu.highlight = (menu.highlight as i32 + delta).rem_euclid(count as i32) as usize;
+        self.menu = Some(menu);
+        true
+    }
+
+    pub fn select_menu_option(
+        &mut self,
+        settings: &Settings,
+        families: &[String],
+        index: usize,
+    ) -> bool {
+        let Some(mut menu) = self.menu else {
+            return false;
+        };
+        let count = setting_options(settings, menu.row, families).len();
+        if index >= count {
+            return false;
+        }
+        menu.highlight = index;
+        self.menu = Some(menu);
+        true
+    }
+
+    /// Commit one concrete dropdown choice. Like every other settings edit,
+    /// this writes the whole validated document atomically and restores the
+    /// complete previous value if persistence fails.
+    pub fn choose(
+        &mut self,
+        settings: &mut Settings,
+        row: usize,
+        index: usize,
+        families: &[String],
+        path: &Path,
+    ) -> Result<bool, String> {
+        let Some(option) = setting_options(settings, row, families)
+            .into_iter()
+            .nth(index)
+        else {
+            self.menu = None;
+            return Ok(false);
+        };
+        let changed =
+            match edit_and_save(settings, path, |candidate| apply_option(candidate, &option)) {
+                Ok(changed) => changed,
+                Err(error) => {
+                    self.menu = None;
+                    self.set_error(&error);
+                    return Err(error);
+                }
+            };
+        self.menu = None;
+        if changed {
+            self.set_saved();
+        }
+        Ok(changed)
     }
 
     fn set_saved(&mut self) {
@@ -254,6 +467,32 @@ pub fn adjust_setting(
     }
 }
 
+fn apply_option(settings: &mut Settings, option: &SettingOption) -> bool {
+    match option {
+        SettingOption::Cursor(style) => {
+            if settings.terminal.cursor_style == *style {
+                return false;
+            }
+            settings.terminal.cursor_style = *style;
+            true
+        }
+        SettingOption::FontFamily(family) => {
+            if family.is_empty() || settings.appearance.font_family == *family {
+                return false;
+            }
+            settings.appearance.font_family.clone_from(family);
+            true
+        }
+        SettingOption::Theme(preset) => {
+            if settings.appearance.theme.preset() == Some(*preset) {
+                return false;
+            }
+            settings.appearance.theme = preset.config();
+            true
+        }
+    }
+}
+
 pub fn activate_setting(settings: &mut Settings, row: usize, families: &[String]) -> bool {
     match row {
         3..=5 | 9 => adjust_setting(settings, row, 1, families),
@@ -323,6 +562,12 @@ pub fn monospace_candidates(all: &[String], current: &str) -> Vec<String> {
     let mut candidates: Vec<String> = all
         .iter()
         .filter(|name| {
+            // Font collections also expose private dot-prefixed aliases and
+            // vertical-layout '@' faces. They are not useful terminal families;
+            // an explicitly configured current face is still kept below.
+            if name.starts_with('.') || name.starts_with('@') {
+                return name.as_str() == current;
+            }
             let lower = name.to_ascii_lowercase();
             ["mono", "consolas", "courier", "fixed", "terminal", "code"]
                 .iter()
@@ -430,22 +675,91 @@ mod tests {
         dialog.open();
         assert!(dialog.open);
         dialog.move_selection(-1);
-        assert_eq!(dialog.selected, 9);
+        assert_eq!(dialog.selected, 6);
         dialog.move_selection(1);
         assert_eq!(dialog.selected, 0);
         dialog.select_last();
-        assert_eq!(dialog.selected, 9);
+        assert_eq!(dialog.selected, 6);
         dialog.select_first();
         assert_eq!(dialog.selected, 0);
         dialog.select_last();
         dialog.status = "旧错误".to_owned();
         dialog.failed = true;
         dialog.open();
-        assert_eq!(dialog.selected, 9);
+        assert_eq!(dialog.selected, 6);
         assert_eq!(dialog.status, SETTINGS_DEFAULT_STATUS);
         assert!(!dialog.failed);
         dialog.close();
         assert!(!dialog.open);
+    }
+
+    #[test]
+    fn dropdowns_list_concrete_choices_commit_and_rollback_as_one_value() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let fonts = families();
+        let mut settings = Settings::default();
+        let mut dialog = SettingsDialog::default();
+        dialog.open();
+
+        assert!(!dialog.open_menu(&settings, 0, &fonts));
+        assert!(dialog.menu.is_none());
+        assert!(dialog.open_menu(&settings, 3, &fonts));
+        assert_eq!(
+            dialog.menu,
+            Some(SettingsMenu {
+                row: 3,
+                highlight: 0
+            })
+        );
+        assert!(dialog.move_menu_highlight(&settings, &fonts, -1));
+        assert_eq!(dialog.menu.unwrap().highlight, 2);
+        let along = dialog.selected;
+        dialog.move_selection(1);
+        assert_eq!(dialog.selected, along);
+        assert!(dialog.choose(&mut settings, 3, 2, &fonts, &path).unwrap());
+        assert_eq!(settings.terminal.cursor_style, CursorStyle::Underline);
+        assert!(dialog.menu.is_none());
+        assert_eq!(dialog.status, "已保存");
+
+        assert!(dialog.open_menu(&settings, 3, &fonts));
+        let current = setting_options(&settings, 3, &fonts)
+            .iter()
+            .position(|option| option.is_current(&settings))
+            .unwrap();
+        assert_eq!(dialog.menu.unwrap().highlight, current);
+        assert!(!dialog.open_menu(&settings, 3, &fonts));
+        assert!(Settings::load(&path).unwrap().terminal.cursor_style == CursorStyle::Underline);
+
+        assert!(dialog.open_menu(&settings, 8, &fonts));
+        assert_eq!(
+            setting_options(&settings, 8, &fonts)
+                .iter()
+                .map(SettingOption::label)
+                .collect::<Vec<_>>(),
+            ["暗色", "亮色", "高对比"]
+        );
+        assert!(dialog.choose(&mut settings, 8, 1, &fonts, &path).unwrap());
+        assert_eq!(settings.appearance.theme.preset(), Some(ThemePreset::Light));
+
+        let blocker = dir.path().join("not-a-directory");
+        std::fs::write(&blocker, b"occupied").unwrap();
+        let bad_path = blocker.join("settings.json");
+        let before = settings.clone();
+        assert!(dialog.open_menu(&before.clone(), 8, &fonts));
+        dialog.close_menu();
+        dialog.menu = Some(SettingsMenu {
+            row: 8,
+            highlight: 2,
+        });
+        let error = dialog
+            .choose(&mut settings, 8, 2, &fonts, &bad_path)
+            .unwrap_err();
+        assert!(!error.is_empty());
+        assert!(dialog.failed);
+        assert!(dialog.menu.is_none());
+        assert_eq!(settings, before);
+        assert_eq!(std::fs::read(&blocker).unwrap(), b"occupied");
     }
 
     #[test]
@@ -534,6 +848,8 @@ mod tests {
     fn font_menu_filters_names_deterministically_and_keeps_current() {
         let all = vec![
             "Segoe UI".to_owned(),
+            ".ZedMono".to_owned(),
+            "@Cascadia Mono".to_owned(),
             "Courier New".to_owned(),
             "Cascadia Mono".to_owned(),
             "consolas".to_owned(),
