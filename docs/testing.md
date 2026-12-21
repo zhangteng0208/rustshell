@@ -19,7 +19,7 @@
 cargo test --workspace --offline
 ```
 
-结果（v0.1.0-alpha.4）：**148 项默认测试通过，0 失败**；另有 1 项显式资源压力测试默认标记为 ignored。新 GPUI 前端贡献 31 项模型/视图/设计令牌/更新器与内嵌品牌资源测试（含更新器 9 项）；旧壳的 117 项保持通过。`cargo fmt --all -- --check` 与工作区全目标 Clippy `-D warnings` 同时通过。
+结果（v0.1.0-alpha.5）：**149 项默认测试通过，0 失败**；另有 1 项显式资源压力测试默认标记为 ignored。新 GPUI 前端贡献 32 项模型/视图/设计令牌/更新器、键盘编码与内嵌品牌资源测试（含更新器 9 项）；旧壳的 117 项保持通过。`cargo fmt --all -- --check` 与工作区全目标 Clippy `-D warnings` 同时通过。
 
 | 套件 | 数量 | 覆盖内容 |
 | --- | --- | --- |
@@ -1107,6 +1107,15 @@ run1 四实例（按时间）真实 shell PID 为 `4580`、`22684`、`13196`、`
 - **最终 release 的真实窗口。** 从最终可执行文件启动隔离配置、真实 `pwsh` 样例，等待输出并实拍 1136×729 的 `PrintWindow` 图；随后真实 `Ctrl+,` 打开设置。可见 38 px 图标与两行品牌字标、配置/状态、设置入口、自绘窗控、样例与提示符；[事件记录](evidence/gpui-alpha4/event-log.txt) 含 `started`、`layout` 与 `settings open rows=10`。保存 [标题栏实拍](evidence/gpui-alpha4/titlebar.png)（19,140 字节，SHA-256 `D5D0A24EE6D19A969C1D1A71A59D8CD2C1FD75E251E46F245F59349FA72E1400`）。对 alpha.3 旧图与本次实拍使用同一列范围量测非黑像素：Logo 可见纵向范围由标题栏内 33 px 增至 34 px，与两行文字可见组合高度 34 px 一致；布局盒高度由常量测试核对为 38 px，区分字形/位图边距与 CSS 尺寸。字符、子像素抗锯齿按渲染器实际结果保留，不把这种测量写成字形或屏幕阅读器验收。
 
 **alpha.4 边界。** 本次只对标题栏 Logo 做高度与对齐修正，保留 alpha.3 的品牌源、窗口和交互实现。验证限于最终 release 的单个受控 Windows 桌面、默认尺寸、隔离启动/截图/设置入口，不断言全 DPI、多显示器或逐张主观审美验收。此前 alpha.2 的更新/悬停/闪烁和 alpha.3 的证据保持各自构建哈希，不与本版混同；M0 仍进行中。
+
+### 2.39 alpha.5：真实 PowerShell 空格输入与双空格保留
+
+- **根因与修复。** 用户的真实输入反馈是键入空格不出现。用 `SendInput` 向隔离运行的 alpha.4 真实窗口逐键发送 `ls ab cd` 与 Enter，shell 写回为 `READBACK=[lsabcd]`，[Enter 前实拍](evidence/gpui-alpha5/repro-before-enter.png)可读到无空格的 `lsabcd`。Windows 后端的 GPUI 0.2.2 将虚拟键 `VK_SPACE` 解析为命名键 `space`，该路径没有 `key_char`；原 [`KeyChord::printable`](../apps/rustshell-gpui/src/terminal_view.rs)只接受单字符名称，随后 `encode_key` 丢弃它。修复先保留非空 `key_char`，再把 `space`（ASCII 不区分大小写）显式映射为 `" "`，最后才走原有单字符回退。因此裸空格与 Shift+空格成为真实 `0x20`；Ctrl+Space 仍由控制分支发送 NUL，Alt+Space 为 ESC 后加空格，Ctrl+Alt（AltGr）非空字符仍优先。新增 [`space_sends_ascii_space_and_keeps_control_modifiers`](../apps/rustshell-gpui/src/terminal_view.rs)，原有可打印与控制键测试保留。
+- **修复候选的真实键盘验证。** debug `0.1.0-alpha.5` 上的独立临时复测把 `ls ab cd` 写回为 `READBACK=[ls ab cd]`；其截图只作诊断，正式证据使用下面的最终 release。持久脚本 [`smoke-gpui-space.ps1`](../scripts/smoke-gpui-space.ps1)发送真实 `VK_A` 到 `VK_Z`、`VK_SPACE` 与 `VK_RETURN`，受控真实 `pwsh` 回执经 UTF-8 文件读取，另在 Enter 前后抓取 `PrintWindow`。期望串是 `alpha beta  gamma delta`：23 个字符、4 个空格，其中 `beta` 与 `gamma` 之间为两个相邻空格；核对所有键事件已发、前台归属、回执精确相等、截图非空、应用与受控样例正常退出和 stdout 空。
+- **最终 release 两轮。** `target/release/rustshell-gpui.exe` **10,843,136 字节**，SHA-256 `0729d608d27dd6ff7c7b718debcd762ab89eedf47f2c60050b5bcd442e34acd8`；隔离启动 `--version` 为 `RustShell GPUI 0.1.0-alpha.5`。两轮均 `status=ok`、`passed=true`、**11/11**，实际 client `1120×720`，打印图 `1136×729`，真实布局 `114×29`；每轮的 `sent_line` 与 `acknowledged_line` 都逐字符等于期望串，`sent_char_count=23`、`sent_space_count=4`、`ack_exact_match=true`。真实应用 child PID `23628` / `17180`、受控 shell PID `22312` / `13072` 均正常退出并回收；stdout 均为 0 字节，stderr 仅两行 started/layout 诊断。证据 [run1 结果](evidence/gpui-alpha5/run1/result.json)、[run2 结果](evidence/gpui-alpha5/run2/result.json)；各存 Enter 前、后图，两轮对应 PNG 哈希相同。视觉核对 Enter 前真实回显已有单词间单空格与 `beta  gamma` 双空格，Enter 后回显与 `READBACK=[alpha beta  gamma delta]` 同样保留；不只依赖 OCR 对空白宽度的判断。
+- **构建与质量门。** `cargo fmt --all -- --check`、工作区全目标 `clippy --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet`、`cargo build --release -p rustshell-gpui --locked --offline` 通过；默认 **149 通过、0 失败、1 ignored**（旧壳 117、GPUI 32）。
+
+**alpha.5 边界。** 修复与界面证据只针对 GPUI 文本编码和最终 Windows x64 release 的单窗口、默认尺寸、真实 pwsh 英文样例；其它键盘布局、IME、长按、更复杂组合及各 shell 的全部语义不由该样例外推。alpha.4 的 Logo、alpha.2 的更新/悬停/光标等仍是各自构建证据；本次未重新运行那些完整矩阵，也不声称 M0 或全量迁移完成。
 
 ## 3. 终端核心微基准
 

@@ -4720,7 +4720,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-desktop"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4739,7 +4739,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-gpui"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "anyhow",
  "embed-resource",
@@ -4758,7 +4758,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-pty-windows"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "thiserror 2.0.21",
  "windows-sys 0.59.0",
@@ -4766,7 +4766,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-settings"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "rustshell-term-core",
  "serde",
@@ -4777,7 +4777,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-term-core"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "alacritty_terminal",
  "pretty_assertions",

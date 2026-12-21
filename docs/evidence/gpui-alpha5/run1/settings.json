@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "default_profile": "gpui-sample",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "gpui-sample",
+      "name": "GPUI Fixture",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-File",
+        "E:\\RustShell\\target\\gpui-space-final-1\\gpui-sample.ps1"
+      ],
+      "cwd": "E:\\RustShell\\target\\gpui-space-final-1",
+      "env": {}
+    }
+  ],
+  "appearance": {
+    "font_family": "JetBrains Mono",
+    "font_size": 16.0,
+    "line_height": 1.35,
+    "padding": 12.0
+  }
+}

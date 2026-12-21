@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "name": "rustshell-gpui-space-input",
+  "started_at": "2026-12-21T16:28:33.8660729+08:00",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-gpui.exe",
+  "executable_bytes": 10843136,
+  "executable_sha256": "0729d608d27dd6ff7c7b718debcd762ab89eedf47f2c60050b5bcd442e34acd8",
+  "isolated_config": "E:\\RustShell\\target\\gpui-space-final-1\\settings.json",
+  "expected_line": "alpha beta  gamma delta",
+  "input_method": "SendInput: VK_A..VK_Z and VK_SPACE keydown/keyup; VK_RETURN",
+  "checks": {
+    "version_is_alpha5": true,
+    "real_powershell_started": true,
+    "real_layout_measured": true,
+    "input_goes_to_owned_foreground_window": true,
+    "before_enter_screenshot_nonempty": true,
+    "foreground_still_owned": true,
+    "all_real_key_events_sent": true,
+    "shell_reads_exact_spaces": true,
+    "echo_and_readback_screenshots_nonempty": true,
+    "normal_application_exit": true,
+    "stdout_empty": true
+  },
+  "status": "ok",
+  "passed": true,
+  "version": "RustShell GPUI 0.1.0-alpha.5",
+  "instance": {
+    "child_pid": 23628,
+    "shell_pid": 22312,
+    "window_handle": 12191024,
+    "window_title": "RustShell GPUI",
+    "foreground_is_owned_window": true,
+    "exit_code": 0,
+    "exited_normally": true,
+    "child_gone": true
+  },
+  "client_rect": {
+    "Left": 400,
+    "Top": 201,
+    "Right": 1520,
+    "Bottom": 921,
+    "Width": 1120,
+    "Height": 720
+  },
+  "sent_line": "alpha beta  gamma delta",
+  "acknowledged_line": "alpha beta  gamma delta",
+  "sent_char_count": 23,
+  "sent_space_count": 4,
+  "ack_exact_match": true,
+  "screenshots": {
+    "before_enter": {
+      "file": "space-before-enter.png",
+      "bytes": 18691,
+      "sha256": "1ca2f2166e93ad89ad34d2c9e6cb978b54ffbe79de13024e76fde0854d47995e"
+    },
+    "after_enter": {
+      "file": "space-after-enter.png",
+      "bytes": 20886,
+      "sha256": "9ac448a8ae278278589f20ee8c5b367eff7dcbc0941d4915f63ca8e5df7072dc"
+    }
+  },
+  "stdout_bytes": 0,
+  "stderr_bytes": 254,
+  "stderr_sha256": "734965927c51692357b149f518487950e83de92c97a5b4dc22f1eaa6c744e90c",
+  "event_log": [
+    "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=22312 size=80x24",
+    "[rustshell:gpui] layout cols=114 rows=29 cell_width=9.600 line_height=21.600"
+  ],
+  "completed_at": "2026-12-21T16:28:41.7145802+08:00",
+  "checks_true": 11,
+  "checks_total": 11
+}

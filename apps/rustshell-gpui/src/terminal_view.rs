@@ -167,6 +167,15 @@ impl KeyChord {
     }
 
     fn printable(&self) -> Option<String> {
+        if let Some(character) = self.key_char.as_ref().filter(|text| !text.is_empty()) {
+            return Some(character.clone());
+        }
+        // GPUI's Windows backend reports VK_SPACE as the named key "space"
+        // with no key_char. It has no text of its own, so map it explicitly
+        // to the ASCII space that a shell expects.
+        if self.key.eq_ignore_ascii_case("space") {
+            return Some(" ".to_owned());
+        }
         self.key_char.clone().or_else(|| {
             let mut chars = self.key.chars();
             let first = chars.next()?;
@@ -466,6 +475,15 @@ mod tests {
             encode_key(&plain("中", Some("中")), false),
             Some("中".as_bytes().to_vec())
         );
+        assert_eq!(encode_key(&plain("space", None), false), Some(vec![b' ']));
+        assert_eq!(
+            encode_key(&plain("space", Some(" ")), false),
+            Some(vec![b' '])
+        );
+        assert_eq!(
+            encode_key(&plain("space", Some("")), false),
+            Some(vec![b' '])
+        );
     }
 
     #[test]
@@ -488,6 +506,17 @@ mod tests {
         chord.key = "up".to_owned();
         assert_eq!(encode_key(&chord, false), None);
         assert_eq!(encode_key(&KeyChord::default(), false), None);
+    }
+
+    #[test]
+    fn space_sends_ascii_space_and_keeps_control_modifiers() {
+        let mut space = KeyChord::plain("space");
+        assert_eq!(encode_key(&space, false), Some(vec![b' ']));
+        space.ctrl = true;
+        assert_eq!(encode_key(&space, false), Some(vec![0]));
+        space.ctrl = false;
+        space.alt = true;
+        assert_eq!(encode_key(&space, false), Some(vec![0x1b, b' ']));
     }
 
     #[test]
