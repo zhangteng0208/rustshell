@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "default_profile": "test",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "test",
+      "name": "Error Matrix",
+      "program": "C:\\Windows\\System32\\cmd.exe",
+      "args": [
+        "/D",
+        "/Q",
+        "/C",
+        "exit /b 42"
+      ],
+      "cwd": null,
+      "env": {}
+    }
+  ]
+}

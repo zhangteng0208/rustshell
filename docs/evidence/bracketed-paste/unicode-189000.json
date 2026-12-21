@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-17T16:38:25.9948450+08:00",
+  "fixture": "E:\\RustShell\\target\\bracketed-paste-fixture.bin",
+  "clipboard_text_bytes": 198000,
+  "expected_normalized_bytes": 189000,
+  "expected_fnv1a": "daf2c732d969164d",
+  "method": "SendInput Ctrl+V into focused release app; probe raw ConPTY input",
+  "liveness_pings": 1,
+  "liveness_failures": 0,
+  "liveness_max_ms": 0.448,
+  "app_working_set_before_paste_mib": 144.6,
+  "dispatch_to_report_ms": 373.806,
+  "app_exited": false,
+  "report": "PROBE_OK_BRACKETED 189000 daf2c732d969164d elapsed_ms=334.381",
+  "app_working_set_mib": 150.1,
+  "app_peak_working_set_mib": 150.1,
+  "app_working_set_settled_mib": 150.1,
+  "stderr": "",
+  "received_bytes": 189000,
+  "received_fnv1a": "daf2c732d969164d",
+  "probe_elapsed_ms": 334.381,
+  "status": "ok"
+}

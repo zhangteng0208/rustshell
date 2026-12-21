@@ -1,0 +1,537 @@
+{
+  "timestamp": "2026-12-19T15:38:26.9665199+08:00",
+  "method": "RustShell GPUI release + isolated real pwsh fixture + native SendInput and real mouse clicks + PrintWindow and on-screen capture; two independent rounds",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-gpui.exe",
+  "executable_sha256": "6F6CFAD3270F78E1B8CFEB8377FBA8F20F6207F570B7ECE3AB4333A3F4AC9C54",
+  "isolated_config": "E:\\RustShell\\target\\gpui-chrome-final-1\\settings.json",
+  "screenshots": {
+    "r1-baseline-printwindow": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-01-terminal-dark-titlebar.png",
+    "r1-baseline-onscreen": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-01a-terminal-onscreen.png",
+    "r1-hotkey-open": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-02-settings-open-by-hotkey.png",
+    "r1-mouse-open": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-03-settings-open-by-mouse.png",
+    "r1-font-adjusted-from-mouse-open": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-04-settings-font-adjusted-after-mouse-open.png",
+    "r1-maximized": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-05-window-maximized.png",
+    "r1-maximized-onscreen": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-05a-maximized-onscreen.png",
+    "r1-restored-from-maximize": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-06-window-restored-from-maximize.png",
+    "r1-restored-from-minimize": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-07-window-restored-from-minimize.png",
+    "r1-mouse-open-after-restore": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-08-settings-open-by-mouse-after-restore.png",
+    "r1-after-settings-close": "E:\\RustShell\\target\\gpui-chrome-final-1\\r1-09-terminal-after-settings-close.png",
+    "r2-baseline-printwindow": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-01-terminal-dark-titlebar.png",
+    "r2-baseline-onscreen": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-01a-terminal-onscreen.png",
+    "r2-hotkey-open": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-02-settings-open-by-hotkey.png",
+    "r2-mouse-open": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-03-settings-open-by-mouse.png",
+    "r2-font-adjusted-from-mouse-open": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-04-settings-font-adjusted-after-mouse-open.png",
+    "r2-maximized": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-05-window-maximized.png",
+    "r2-maximized-onscreen": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-05a-maximized-onscreen.png",
+    "r2-restored-from-maximize": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-06-window-restored-from-maximize.png",
+    "r2-restored-from-minimize": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-07-window-restored-from-minimize.png",
+    "r2-mouse-open-after-restore": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-08-settings-open-by-mouse-after-restore.png",
+    "r2-after-settings-close": "E:\\RustShell\\target\\gpui-chrome-final-1\\r2-09-terminal-after-settings-close.png"
+  },
+  "checks": {
+    "r1_gpui_starts_real_pty_child": true,
+    "r1_single_fixture_child": true,
+    "r1_terminal_renders_text_and_six_ansi_colors": true,
+    "r1_custom_titlebar_is_dark_and_separated_from_terminal": true,
+    "r1_actual_top_row_has_no_light_caption": true,
+    "r1_actual_titlebar_begins_at_first_row_without_native_caption": true,
+    "r1_hotkey_opens_settings_without_content_focus": true,
+    "r1_titlebar_settings_click_opens_real_modal": true,
+    "r1_mouse_opened_modal_receives_keyboard_and_persists": true,
+    "r1_titlebar_maximize_button_maximizes_real_window": true,
+    "r1_maximize_button_toggles_back_to_same_normal_bounds": true,
+    "r1_titlebar_minimize_button_minimizes_real_window": true,
+    "r1_minimized_window_restores_and_repaints_custom_chrome": true,
+    "r1_settings_mouse_button_still_works_after_windows_restore": true,
+    "r1_each_of_three_opens_closed_cleanly": true,
+    "r1_close_button_exits_zero_and_reaps_fixture": true,
+    "r2_gpui_starts_real_pty_child": true,
+    "r2_single_fixture_child": true,
+    "r2_terminal_renders_text_and_six_ansi_colors": true,
+    "r2_custom_titlebar_is_dark_and_separated_from_terminal": true,
+    "r2_actual_top_row_has_no_light_caption": true,
+    "r2_actual_titlebar_begins_at_first_row_without_native_caption": true,
+    "r2_hotkey_opens_settings_without_content_focus": true,
+    "r2_titlebar_settings_click_opens_real_modal": true,
+    "r2_mouse_opened_modal_receives_keyboard_and_persists": true,
+    "r2_titlebar_maximize_button_maximizes_real_window": true,
+    "r2_maximize_button_toggles_back_to_same_normal_bounds": true,
+    "r2_titlebar_minimize_button_minimizes_real_window": true,
+    "r2_minimized_window_restores_and_repaints_custom_chrome": true,
+    "r2_settings_mouse_button_still_works_after_windows_restore": true,
+    "r2_each_of_three_opens_closed_cleanly": true,
+    "r2_close_button_exits_zero_and_reaps_fixture": true
+  },
+  "rounds": [
+    {
+      "pid": 16600,
+      "title": "GPUI Fixture — RustShell GPUI",
+      "child_pid": 21316,
+      "baseline_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "baseline_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#000000": 770533,
+          "#f0f0fa": 955,
+          "#e06c75": 1400,
+          "#98c379": 1400,
+          "#e5c07b": 1400,
+          "#61afef": 1400,
+          "#c678dd": 1400,
+          "#56b6c2": 1420,
+          "#111821": 39638,
+          "#223041": 1120
+        }
+      },
+      "onscreen_samples": {
+        "500,0": "#2f2f2f",
+        "700,4": "#111821",
+        "700,20": "#111821",
+        "700,38": "#111821",
+        "700,40": "#223041",
+        "700,41": "#000000"
+      },
+      "foreground_without_internal_click": true,
+      "font_size_after_mouse_open_right": 16.0,
+      "max_click_hit_test": 1,
+      "maximized": true,
+      "maximized_rect": {
+        "x": -8,
+        "y": 16,
+        "width": 1904,
+        "height": 1072
+      },
+      "maximized_client_rect": {
+        "x": 0,
+        "y": 24,
+        "width": 1888,
+        "height": 1056
+      },
+      "restore_click_hit_test": 0,
+      "restore_click_at": [
+        1819,
+        45
+      ],
+      "after_restore_click_rect": {
+        "L": 392,
+        "T": 200,
+        "R": 1528,
+        "B": 929
+      },
+      "restored_after_maximize": true,
+      "restored_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "minimized": true,
+      "restored_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#111821": 37856,
+          "#e06c75": 1650,
+          "#98c379": 1650,
+          "#e5c07b": 1650,
+          "#61afef": 1650,
+          "#c678dd": 1650,
+          "#56b6c2": 1650
+        }
+      },
+      "settings_open_events": 3,
+      "settings_close_events": 3,
+      "exit_code": 0,
+      "child_gone": true,
+      "stdout_bytes": 0,
+      "trace_lines": [
+        "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21316 size=80x24",
+        "[rustshell:gpui] layout cols=125 rows=32 cell_width=8.789 line_height=20.100",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true",
+        "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+        "[rustshell:gpui] layout cols=199 rows=46 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+        "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] window control=minimize",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=close"
+      ]
+    },
+    {
+      "pid": 1336,
+      "title": "GPUI Fixture — RustShell GPUI",
+      "child_pid": 18204,
+      "baseline_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "baseline_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#000000": 768697,
+          "#f0f0fa": 1101,
+          "#e06c75": 1650,
+          "#98c379": 1650,
+          "#e5c07b": 1650,
+          "#61afef": 1650,
+          "#c678dd": 1650,
+          "#56b6c2": 1650,
+          "#111821": 39639,
+          "#223041": 1120
+        }
+      },
+      "onscreen_samples": {
+        "500,0": "#2f2f2f",
+        "700,4": "#111821",
+        "700,20": "#111821",
+        "700,38": "#111821",
+        "700,40": "#223041",
+        "700,41": "#000000"
+      },
+      "foreground_without_internal_click": true,
+      "font_size_after_mouse_open_right": 17.0,
+      "max_click_hit_test": 1,
+      "maximized": true,
+      "maximized_rect": {
+        "x": -8,
+        "y": 16,
+        "width": 1904,
+        "height": 1072
+      },
+      "maximized_client_rect": {
+        "x": 0,
+        "y": 24,
+        "width": 1888,
+        "height": 1056
+      },
+      "restore_click_hit_test": 0,
+      "restore_click_at": [
+        1819,
+        45
+      ],
+      "after_restore_click_rect": {
+        "L": 392,
+        "T": 200,
+        "R": 1528,
+        "B": 929
+      },
+      "restored_after_maximize": true,
+      "restored_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "minimized": true,
+      "restored_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#111821": 37838,
+          "#e06c75": 1840,
+          "#98c379": 1817,
+          "#e5c07b": 1840,
+          "#61afef": 1840,
+          "#c678dd": 1840,
+          "#56b6c2": 1840
+        }
+      },
+      "settings_open_events": 3,
+      "settings_close_events": 3,
+      "exit_code": 0,
+      "child_gone": true,
+      "stdout_bytes": 0,
+      "trace_lines": [
+        "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=18204 size=80x24",
+        "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true",
+        "[rustshell:gpui] layout cols=110 rows=28 cell_width=9.961 line_height=22.780",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+        "[rustshell:gpui] layout cols=187 rows=43 cell_width=9.961 line_height=22.780",
+        "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+        "[rustshell:gpui] layout cols=110 rows=28 cell_width=9.961 line_height=22.780",
+        "[rustshell:gpui:event] window control=minimize",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=close"
+      ]
+    }
+  ],
+  "logs": {
+    "round1": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21316 size=80x24",
+      "[rustshell:gpui] layout cols=125 rows=32 cell_width=8.789 line_height=20.100",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true",
+      "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+      "[rustshell:gpui] layout cols=199 rows=46 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+      "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] window control=minimize",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=close"
+    ],
+    "round2": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=18204 size=80x24",
+      "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true",
+      "[rustshell:gpui] layout cols=110 rows=28 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+      "[rustshell:gpui] layout cols=187 rows=43 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+      "[rustshell:gpui] layout cols=110 rows=28 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] window control=minimize",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=close"
+    ]
+  },
+  "pixels_baseline": {
+    "width": 1136,
+    "height": 729,
+    "colors": {
+      "#000000": 768697,
+      "#f0f0fa": 1101,
+      "#e06c75": 1650,
+      "#98c379": 1650,
+      "#e5c07b": 1650,
+      "#61afef": 1650,
+      "#c678dd": 1650,
+      "#56b6c2": 1650,
+      "#111821": 39639,
+      "#223041": 1120
+    }
+  },
+  "debug_max_hit_test": 1,
+  "debug_after_max_click": {
+    "zoomed": true,
+    "iconic": false
+  },
+  "debug_round": {
+    "pid": 1336,
+    "title": "GPUI Fixture — RustShell GPUI",
+    "child_pid": 18204,
+    "baseline_rect": {
+      "x": 392,
+      "y": 200,
+      "width": 1136,
+      "height": 729
+    },
+    "baseline_pixels": {
+      "width": 1136,
+      "height": 729,
+      "colors": {
+        "#000000": 768697,
+        "#f0f0fa": 1101,
+        "#e06c75": 1650,
+        "#98c379": 1650,
+        "#e5c07b": 1650,
+        "#61afef": 1650,
+        "#c678dd": 1650,
+        "#56b6c2": 1650,
+        "#111821": 39639,
+        "#223041": 1120
+      }
+    },
+    "onscreen_samples": {
+      "500,0": "#2f2f2f",
+      "700,4": "#111821",
+      "700,20": "#111821",
+      "700,38": "#111821",
+      "700,40": "#223041",
+      "700,41": "#000000"
+    },
+    "foreground_without_internal_click": true,
+    "font_size_after_mouse_open_right": 17.0,
+    "max_click_hit_test": 1,
+    "maximized": true,
+    "maximized_rect": {
+      "x": -8,
+      "y": 16,
+      "width": 1904,
+      "height": 1072
+    },
+    "maximized_client_rect": {
+      "x": 0,
+      "y": 24,
+      "width": 1888,
+      "height": 1056
+    },
+    "restore_click_hit_test": 0,
+    "restore_click_at": [
+      1819,
+      45
+    ],
+    "after_restore_click_rect": {
+      "L": 392,
+      "T": 200,
+      "R": 1528,
+      "B": 929
+    },
+    "restored_after_maximize": true,
+    "restored_rect": {
+      "x": 392,
+      "y": 200,
+      "width": 1136,
+      "height": 729
+    },
+    "minimized": true,
+    "restored_pixels": {
+      "width": 1136,
+      "height": 729,
+      "colors": {
+        "#111821": 37838,
+        "#e06c75": 1840,
+        "#98c379": 1817,
+        "#e5c07b": 1840,
+        "#61afef": 1840,
+        "#c678dd": 1840,
+        "#56b6c2": 1840
+      }
+    },
+    "settings_open_events": 3,
+    "settings_close_events": 3,
+    "exit_code": 0,
+    "child_gone": true,
+    "stdout_bytes": 0,
+    "trace_lines": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=18204 size=80x24",
+      "[rustshell:gpui] layout cols=117 rows=30 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true",
+      "[rustshell:gpui] layout cols=110 rows=28 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+      "[rustshell:gpui] layout cols=187 rows=43 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+      "[rustshell:gpui] layout cols=110 rows=28 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] window control=minimize",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=close"
+    ]
+  },
+  "status": "ok",
+  "passed": true,
+  "completed_at": "2026-12-19T15:39:30.9435937+08:00",
+  "screenshot_hashes": {
+    "r1-01-terminal-dark-titlebar.png": {
+      "bytes": 13427,
+      "sha256": "2A382C38C37563DC8F6E59AD760787AEB23E15265D5B1E3E0BE88C06F01D509E"
+    },
+    "r1-01a-terminal-onscreen.png": {
+      "bytes": 17559,
+      "sha256": "02ED23C0988AA88A4B7475AC6B46AC76E1B43A8CA2F30E5938417B44CF6647F4"
+    },
+    "r1-02-settings-open-by-hotkey.png": {
+      "bytes": 37698,
+      "sha256": "8C9A81ECCC4D0AB4485667014B00043C6169489A0C761D2950700A113916E7C4"
+    },
+    "r1-03-settings-open-by-mouse.png": {
+      "bytes": 37698,
+      "sha256": "8C9A81ECCC4D0AB4485667014B00043C6169489A0C761D2950700A113916E7C4"
+    },
+    "r1-04-settings-font-adjusted-after-mouse-open.png": {
+      "bytes": 37504,
+      "sha256": "5791D08D532DA78D692CE7805FEB8BD4C3887B81EB1325B346C704391EBCE997"
+    },
+    "r1-05-window-maximized.png": {
+      "bytes": 19286,
+      "sha256": "639E1350C508A4E701D33B2FA3E0BDF927C091F790F2B7323AA31449DE5458FB"
+    },
+    "r1-05a-maximized-onscreen.png": {
+      "bytes": 40546,
+      "sha256": "26560372A564A84FAF16709544FC5C136CEBDF8B586FF95EE7BB864211F41F61"
+    },
+    "r1-06-window-restored-from-maximize.png": {
+      "bytes": 13622,
+      "sha256": "5518431FEB3E739ED47E0D3B4E233194C02BC90B1DADC4102E25EF02A8A0A1F6"
+    },
+    "r1-07-window-restored-from-minimize.png": {
+      "bytes": 13820,
+      "sha256": "E422427CD1B7C978494AC561853F486FC7DD6FF6B10E62751286A64858600458"
+    },
+    "r1-08-settings-open-by-mouse-after-restore.png": {
+      "bytes": 37751,
+      "sha256": "06FEC52E1393A3CE4D1931207364EA3BBC2067E872FD2CEBFFB3B994DF64AD03"
+    },
+    "r1-09-terminal-after-settings-close.png": {
+      "bytes": 13622,
+      "sha256": "5518431FEB3E739ED47E0D3B4E233194C02BC90B1DADC4102E25EF02A8A0A1F6"
+    },
+    "r2-01-terminal-dark-titlebar.png": {
+      "bytes": 13622,
+      "sha256": "5518431FEB3E739ED47E0D3B4E233194C02BC90B1DADC4102E25EF02A8A0A1F6"
+    },
+    "r2-01a-terminal-onscreen.png": {
+      "bytes": 17725,
+      "sha256": "84EE9AD4D8F7A5BD0E02A1F79CD27C82678739A630C11CC4ADE14F640F8BFF3D"
+    },
+    "r2-02-settings-open-by-hotkey.png": {
+      "bytes": 37751,
+      "sha256": "06FEC52E1393A3CE4D1931207364EA3BBC2067E872FD2CEBFFB3B994DF64AD03"
+    },
+    "r2-03-settings-open-by-mouse.png": {
+      "bytes": 37751,
+      "sha256": "06FEC52E1393A3CE4D1931207364EA3BBC2067E872FD2CEBFFB3B994DF64AD03"
+    },
+    "r2-04-settings-font-adjusted-after-mouse-open.png": {
+      "bytes": 38000,
+      "sha256": "6E01E9845D53DC3049516A0722E4DBFFF96D776AE07D745638BF1452BCC9E891"
+    },
+    "r2-05-window-maximized.png": {
+      "bytes": 19954,
+      "sha256": "345DF005E9E42BD6C2415CD367B4C7CF921BF66BC71203A78E8494F87B897D77"
+    },
+    "r2-05a-maximized-onscreen.png": {
+      "bytes": 41222,
+      "sha256": "6A4D42225AC8563225305CE7AB7F0A5983593443B046902816EFCDFA57EBCD07"
+    },
+    "r2-06-window-restored-from-maximize.png": {
+      "bytes": 14313,
+      "sha256": "1F4FF6CF23F0D457F587141A717B4CFE35E5F8A55EAB8D7685384783D1F69F5D"
+    },
+    "r2-07-window-restored-from-minimize.png": {
+      "bytes": 14517,
+      "sha256": "14216A8DA4F5B5D4B0DF34F0AD4EDFDFE51447A2B278941A22A955810048C3D8"
+    },
+    "r2-08-settings-open-by-mouse-after-restore.png": {
+      "bytes": 38243,
+      "sha256": "DCB5DB41A366D6DC4CAAE5621DBCE0D863BC322EF33D0DE30AA6F6A37E92C9CE"
+    },
+    "r2-09-terminal-after-settings-close.png": {
+      "bytes": 14313,
+      "sha256": "1F4FF6CF23F0D457F587141A717B4CFE35E5F8A55EAB8D7685384783D1F69F5D"
+    }
+  }
+}

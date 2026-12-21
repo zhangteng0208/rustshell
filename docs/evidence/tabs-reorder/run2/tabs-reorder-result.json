@@ -1,0 +1,82 @@
+{
+  "timestamp": "2026-12-18T13:51:26.6244124+08:00",
+  "status": "ok",
+  "error": "",
+  "method": "real SendInput pointer drags/clicks and clipboard shortcuts -> release RustShell -> three independent interactive pwsh processes",
+  "executable_sha256": "4EA402206C5272D47BC79C607AB8402159CBA11357D9F31E78E5E57F2076098A",
+  "dpi": 0,
+  "checks": {
+    "alpha_started_in_slot_0": true,
+    "three_tabs_own_distinct_shells": true,
+    "rightward_drag_crossed_both_slots": true,
+    "rightward_drag_order_is_bravo_charlie_alpha": true,
+    "dragged_active_tab_keeps_same_shell": true,
+    "leftward_drag_moves_previously_parked_tab": true,
+    "leftward_drag_order_is_charlie_bravo_alpha": true,
+    "activated_parked_tab_keeps_same_shell_after_drag": true,
+    "middle_slot_now_selects_bravo_shell": true,
+    "right_slot_now_selects_alpha_shell": true,
+    "clicks_do_not_reorder": true,
+    "native_close_confirmation_shown": true,
+    "window_exit_code_zero": true,
+    "all_three_shell_children_reaped": true
+  },
+  "pids": {
+    "ALPHA": 8336,
+    "BRAVO": 7256,
+    "CHARLIE": 5532
+  },
+  "tab_ids_in_creation_order": {
+    "ALPHA": 1,
+    "BRAVO": 2,
+    "CHARLIE": 3
+  },
+  "reorder_trace": [
+    {
+      "id": 1,
+      "from": 0,
+      "to": 1,
+      "order": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "id": 1,
+      "from": 1,
+      "to": 2,
+      "order": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "from": 1,
+      "to": 0,
+      "order": [
+        3,
+        2,
+        1
+      ]
+    }
+  ],
+  "shell_reports": [
+    "TAB=ALPHA pid=8336",
+    "TAB=BRAVO pid=7256",
+    "TAB=CHARLIE pid=5532",
+    "ACTIVE=ALPHA pid=8336",
+    "ACTIVE=CHARLIE pid=5532",
+    "CLICK=BRAVO pid=7256",
+    "CLICK=ALPHA pid=8336"
+  ],
+  "stderr_path": "desktop-stderr.txt",
+  "stdout_path": "desktop-stdout.txt",
+  "unexpected_stderr": [],
+  "stdout": "",
+  "desktop_exit_code": 0,
+  "normal_exit": true,
+  "forced_close": false
+}

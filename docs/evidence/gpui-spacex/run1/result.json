@@ -1,0 +1,504 @@
+{
+  "timestamp": "2026-12-19T16:38:06.7268656+08:00",
+  "method": "RustShell GPUI release + isolated real pwsh fixture + native SendInput, mouse and PrintWindow; two independent rounds after the SpaceX-inspired redesign",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-gpui.exe",
+  "executable_sha256": "152E2BF1F69FBF171568607A1D212871DFA13C73EDE37FCD8262FB8DF86560B4",
+  "isolated_config": "E:\\RustShell\\target\\spacex-final-1\\settings.json",
+  "screenshots": {
+    "r1-baseline-printwindow": "E:\\RustShell\\target\\spacex-final-1\\r1-01-terminal-black-editorial-chrome.png",
+    "r1-baseline-onscreen": "E:\\RustShell\\target\\spacex-final-1\\r1-01a-terminal-onscreen.png",
+    "r1-hotkey-open": "E:\\RustShell\\target\\spacex-final-1\\r1-02-settings-open-by-hotkey.png",
+    "r1-font-adjusted": "E:\\RustShell\\target\\spacex-final-1\\r1-04-settings-font-adjusted.png",
+    "r1-mouse-open": "E:\\RustShell\\target\\spacex-final-1\\r1-03-settings-open-by-mouse.png",
+    "r1-settings-open-by-mouse-onscreen": "E:\\RustShell\\target\\spacex-final-1\\r1-03a-settings-open-by-mouse-onscreen.png",
+    "r1-maximized": "E:\\RustShell\\target\\spacex-final-1\\r1-05-window-maximized.png",
+    "r1-maximized-onscreen": "E:\\RustShell\\target\\spacex-final-1\\r1-05a-maximized-onscreen.png",
+    "r1-restored-from-maximize": "E:\\RustShell\\target\\spacex-final-1\\r1-06-window-restored.png",
+    "r1-restored-from-minimize": "E:\\RustShell\\target\\spacex-final-1\\r1-07-window-restored-from-minimize.png",
+    "r1-mouse-open-after-restore": "E:\\RustShell\\target\\spacex-final-1\\r1-08-settings-after-restore.png",
+    "r1-after-settings-close": "E:\\RustShell\\target\\spacex-final-1\\r1-09-terminal-after-close.png",
+    "r2-baseline-printwindow": "E:\\RustShell\\target\\spacex-final-1\\r2-01-terminal-black-editorial-chrome.png",
+    "r2-baseline-onscreen": "E:\\RustShell\\target\\spacex-final-1\\r2-01a-terminal-onscreen.png",
+    "r2-hotkey-open": "E:\\RustShell\\target\\spacex-final-1\\r2-02-settings-open-by-hotkey.png",
+    "r2-font-adjusted": "E:\\RustShell\\target\\spacex-final-1\\r2-04-settings-font-adjusted.png",
+    "r2-mouse-open": "E:\\RustShell\\target\\spacex-final-1\\r2-03-settings-open-by-mouse.png",
+    "r2-settings-open-by-mouse-onscreen": "E:\\RustShell\\target\\spacex-final-1\\r2-03a-settings-open-by-mouse-onscreen.png",
+    "r2-maximized": "E:\\RustShell\\target\\spacex-final-1\\r2-05-window-maximized.png",
+    "r2-maximized-onscreen": "E:\\RustShell\\target\\spacex-final-1\\r2-05a-maximized-onscreen.png",
+    "r2-restored-from-maximize": "E:\\RustShell\\target\\spacex-final-1\\r2-06-window-restored.png",
+    "r2-restored-from-minimize": "E:\\RustShell\\target\\spacex-final-1\\r2-07-window-restored-from-minimize.png",
+    "r2-mouse-open-after-restore": "E:\\RustShell\\target\\spacex-final-1\\r2-08-settings-after-restore.png",
+    "r2-after-settings-close": "E:\\RustShell\\target\\spacex-final-1\\r2-09-terminal-after-close.png"
+  },
+  "checks": {
+    "r1_gpui_starts_real_pty_child": true,
+    "r1_single_fixture_child": true,
+    "r1_terminal_renders_text_and_six_ansi_colors": true,
+    "r1_old_colored_chrome_is_gone": true,
+    "r1_black_heading_band_uses_white_and_cool_type_with_hairline": true,
+    "r1_actual_top_row_has_no_light_caption": true,
+    "r1_hotkey_opens_settings_without_content_focus": true,
+    "r1_flat_monochrome_settings_modal_is_visible": true,
+    "r1_hotkey_opened_modal_receives_keyboard_and_persists": true,
+    "r1_titlebar_outlined_settings_button_opens_real_modal": true,
+    "r1_titlebar_maximize_button_maximizes_real_window": true,
+    "r1_maximize_button_toggles_back_to_same_normal_bounds": true,
+    "r1_titlebar_minimize_button_minimizes_real_window": true,
+    "r1_minimized_window_restores_and_repaints_monochrome_chrome": true,
+    "r1_settings_mouse_button_works_after_windows_restore": true,
+    "r1_each_of_three_opens_closed_cleanly": true,
+    "r1_close_button_exits_zero_and_reaps_fixture": true,
+    "r2_gpui_starts_real_pty_child": true,
+    "r2_single_fixture_child": true,
+    "r2_terminal_renders_text_and_six_ansi_colors": true,
+    "r2_old_colored_chrome_is_gone": true,
+    "r2_black_heading_band_uses_white_and_cool_type_with_hairline": true,
+    "r2_actual_top_row_has_no_light_caption": true,
+    "r2_hotkey_opens_settings_without_content_focus": true,
+    "r2_flat_monochrome_settings_modal_is_visible": true,
+    "r2_hotkey_opened_modal_receives_keyboard_and_persists": true,
+    "r2_titlebar_outlined_settings_button_opens_real_modal": true,
+    "r2_titlebar_maximize_button_maximizes_real_window": true,
+    "r2_maximize_button_toggles_back_to_same_normal_bounds": true,
+    "r2_titlebar_minimize_button_minimizes_real_window": true,
+    "r2_minimized_window_restores_and_repaints_monochrome_chrome": true,
+    "r2_settings_mouse_button_works_after_windows_restore": true,
+    "r2_each_of_three_opens_closed_cleanly": true,
+    "r2_close_button_exits_zero_and_reaps_fixture": true
+  },
+  "rounds": [
+    {
+      "pid": 8008,
+      "title": "GPUI Fixture — RustShell GPUI",
+      "child_pid": 21744,
+      "baseline_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "baseline_client": {
+        "x": 400,
+        "y": 201,
+        "width": 1120,
+        "height": 720
+      },
+      "baseline_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#000000": 808200,
+          "#0a0a0a": 24,
+          "#3a3a3f": 1196,
+          "#ffffff": 2072,
+          "#f0f0fa": 1274,
+          "#e06c75": 1400,
+          "#98c379": 1400,
+          "#e5c07b": 1400,
+          "#61afef": 1400,
+          "#c678dd": 1400,
+          "#56b6c2": 1420,
+          "#111821": 0,
+          "#223041": 0,
+          "#101720": 0,
+          "#6cc7ff": 0
+        }
+      },
+      "baseline_top_region": {
+        "width": 1136,
+        "height": 64,
+        "colors": {
+          "#000000": 65555,
+          "#0a0a0a": 24,
+          "#3a3a3f": 76,
+          "#ffffff": 2072,
+          "#f0f0fa": 319,
+          "#111821": 0,
+          "#223041": 0
+        }
+      },
+      "baseline_body_region": {
+        "width": 800,
+        "height": 100,
+        "colors": {
+          "#000000": 68560,
+          "#ffffff": 0,
+          "#f0f0fa": 916
+        }
+      },
+      "onscreen_samples": {
+        "500,0": "#2f2f2f",
+        "500,4": "#000000",
+        "500,20": "#000000",
+        "500,38": "#000000",
+        "500,60": "#000000",
+        "500,62": "#000000",
+        "500,63": "#000000",
+        "500,64": "#3a3a3f",
+        "500,72": "#000000"
+      },
+      "foreground_without_internal_click": true,
+      "modal_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#000000": 313241,
+          "#0a0a0a": 438681,
+          "#f0f0fa": 33751,
+          "#ffffff": 8321,
+          "#3a3a3f": 10658,
+          "#101720": 0,
+          "#141d28": 0,
+          "#1b2c3e": 0
+        }
+      },
+      "font_size_after_hotkey_open_right": 16.0,
+      "settings_click_hit_test": 1,
+      "max_click_hit_test": 1,
+      "maximized": true,
+      "maximized_rect": {
+        "x": -8,
+        "y": 16,
+        "width": 1904,
+        "height": 1072
+      },
+      "maximized_client_rect": {
+        "x": 0,
+        "y": 24,
+        "width": 1888,
+        "height": 1056
+      },
+      "restore_click_hit_test": 0,
+      "restored_after_maximize": true,
+      "restored_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "minimize_click_hit_test": 0,
+      "minimized": true,
+      "restored_pixels": {
+        "width": 1136,
+        "height": 64,
+        "colors": {
+          "#000000": 64828,
+          "#0a0a0a": 16,
+          "#3a3a3f": 60,
+          "#ffffff": 2072,
+          "#f0f0fa": 324,
+          "#111821": 0
+        }
+      },
+      "settings_open_events": 3,
+      "settings_close_events": 3,
+      "exit_code": 0,
+      "child_gone": true,
+      "stdout_bytes": 0,
+      "trace_lines": [
+        "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21744 size=80x24",
+        "[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.100",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true",
+        "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+        "[rustshell:gpui] layout cols=199 rows=45 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+        "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] window control=minimize",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=close"
+      ]
+    },
+    {
+      "pid": 4224,
+      "title": "GPUI Fixture — RustShell GPUI",
+      "child_pid": 21668,
+      "baseline_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "baseline_client": {
+        "x": 400,
+        "y": 201,
+        "width": 1120,
+        "height": 720
+      },
+      "baseline_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#000000": 806382,
+          "#0a0a0a": 24,
+          "#3a3a3f": 1196,
+          "#ffffff": 2072,
+          "#f0f0fa": 1425,
+          "#e06c75": 1650,
+          "#98c379": 1650,
+          "#e5c07b": 1650,
+          "#61afef": 1650,
+          "#c678dd": 1650,
+          "#56b6c2": 1650,
+          "#111821": 0,
+          "#223041": 0,
+          "#101720": 0,
+          "#6cc7ff": 0
+        }
+      },
+      "baseline_top_region": {
+        "width": 1136,
+        "height": 64,
+        "colors": {
+          "#000000": 65573,
+          "#0a0a0a": 24,
+          "#3a3a3f": 76,
+          "#ffffff": 2072,
+          "#f0f0fa": 324,
+          "#111821": 0,
+          "#223041": 0
+        }
+      },
+      "baseline_body_region": {
+        "width": 800,
+        "height": 100,
+        "colors": {
+          "#000000": 66726,
+          "#ffffff": 0,
+          "#f0f0fa": 1064
+        }
+      },
+      "onscreen_samples": {
+        "500,0": "#2f2f2f",
+        "500,4": "#000000",
+        "500,20": "#000000",
+        "500,38": "#000000",
+        "500,60": "#000000",
+        "500,62": "#000000",
+        "500,63": "#000000",
+        "500,64": "#3a3a3f",
+        "500,72": "#000000"
+      },
+      "foreground_without_internal_click": true,
+      "modal_pixels": {
+        "width": 1136,
+        "height": 729,
+        "colors": {
+          "#000000": 312956,
+          "#0a0a0a": 438632,
+          "#f0f0fa": 33746,
+          "#ffffff": 8321,
+          "#3a3a3f": 10658,
+          "#101720": 0,
+          "#141d28": 0,
+          "#1b2c3e": 0
+        }
+      },
+      "font_size_after_hotkey_open_right": 17.0,
+      "settings_click_hit_test": 1,
+      "max_click_hit_test": 1,
+      "maximized": true,
+      "maximized_rect": {
+        "x": -8,
+        "y": 16,
+        "width": 1904,
+        "height": 1072
+      },
+      "maximized_client_rect": {
+        "x": 0,
+        "y": 24,
+        "width": 1888,
+        "height": 1056
+      },
+      "restore_click_hit_test": 0,
+      "restored_after_maximize": true,
+      "restored_rect": {
+        "x": 392,
+        "y": 200,
+        "width": 1136,
+        "height": 729
+      },
+      "minimize_click_hit_test": 0,
+      "minimized": true,
+      "restored_pixels": {
+        "width": 1136,
+        "height": 64,
+        "colors": {
+          "#000000": 64830,
+          "#0a0a0a": 16,
+          "#3a3a3f": 60,
+          "#ffffff": 2072,
+          "#f0f0fa": 328,
+          "#111821": 0
+        }
+      },
+      "settings_open_events": 3,
+      "settings_close_events": 3,
+      "exit_code": 0,
+      "child_gone": true,
+      "stdout_bytes": 0,
+      "trace_lines": [
+        "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21668 size=80x24",
+        "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true",
+        "[rustshell:gpui] layout cols=110 rows=27 cell_width=9.961 line_height=22.780",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+        "[rustshell:gpui] layout cols=187 rows=42 cell_width=9.961 line_height=22.780",
+        "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+        "[rustshell:gpui] layout cols=110 rows=27 cell_width=9.961 line_height=22.780",
+        "[rustshell:gpui:event] window control=minimize",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] window control=close"
+      ]
+    }
+  ],
+  "logs": {
+    "round1": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21744 size=80x24",
+      "[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.100",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true",
+      "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+      "[rustshell:gpui] layout cols=199 rows=45 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+      "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] window control=minimize",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=close"
+    ],
+    "round2": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21668 size=80x24",
+      "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true",
+      "[rustshell:gpui] layout cols=110 rows=27 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true",
+      "[rustshell:gpui] layout cols=187 rows=42 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true",
+      "[rustshell:gpui] layout cols=110 rows=27 cell_width=9.961 line_height=22.780",
+      "[rustshell:gpui:event] window control=minimize",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] window control=close"
+    ]
+  },
+  "status": "ok",
+  "passed": true,
+  "completed_at": "2026-12-19T16:39:03.9356905+08:00",
+  "screenshot_hashes": {
+    "r1-01-terminal-black-editorial-chrome.png": {
+      "bytes": 17556,
+      "sha256": "842D1EBF25FBAD632F08FCE86A1F204AC16F74CE0911F203FDBE654A0E88C6CE"
+    },
+    "r1-01a-terminal-onscreen.png": {
+      "bytes": 45130,
+      "sha256": "7B88AFF7E648CF553B29397875EE3D57F18AF1B7D2BD9E8BAF792391F4CB2D73"
+    },
+    "r1-02-settings-open-by-hotkey.png": {
+      "bytes": 46175,
+      "sha256": "FD5BE36F5880CD47637A234AE5A1CD28882367809BB84F03A96A2B788A3B347D"
+    },
+    "r1-04-settings-font-adjusted.png": {
+      "bytes": 45867,
+      "sha256": "95DE3745EEEAB2188BF102BC245042289F9F46010DD49E8572755A9475179FEC"
+    },
+    "r1-03-settings-open-by-mouse.png": {
+      "bytes": 46127,
+      "sha256": "6375C8051FD57A112A2C818EE5AB05341BF676DCA2C4E6CDFE245F7E71E5E2A3"
+    },
+    "r1-03a-settings-open-by-mouse-onscreen.png": {
+      "bytes": 76446,
+      "sha256": "25EF81BBE902C115499AFC5F859CBDAC63339617EF0C29BE4315635D04FDA506"
+    },
+    "r1-05-window-maximized.png": {
+      "bytes": 24182,
+      "sha256": "72A56AB5DECDE78F24FB8AE97D936E7320386534E65197331C310FD2E251B640"
+    },
+    "r1-05a-maximized-onscreen.png": {
+      "bytes": 107669,
+      "sha256": "AACF27C33A1A94B39BFAD9368891D1A19452B53B131A0FE1A6248F5C8D554848"
+    },
+    "r1-06-window-restored.png": {
+      "bytes": 17765,
+      "sha256": "9B2F10E968E63E0965B9CD2A29DE9D9837AEBBE419FC307CEA8858A1F0A00478"
+    },
+    "r1-07-window-restored-from-minimize.png": {
+      "bytes": 18446,
+      "sha256": "4526B3965385C0EFC6DD7787961317B90A6239D83320CC58F0BC2E7068421214"
+    },
+    "r1-08-settings-after-restore.png": {
+      "bytes": 46127,
+      "sha256": "6375C8051FD57A112A2C818EE5AB05341BF676DCA2C4E6CDFE245F7E71E5E2A3"
+    },
+    "r1-09-terminal-after-close.png": {
+      "bytes": 17473,
+      "sha256": "08A88D1EABF754F3084EA683200BF1C1B9AF79478197EE7554C455B0A8BFFB3D"
+    },
+    "r2-01-terminal-black-editorial-chrome.png": {
+      "bytes": 17765,
+      "sha256": "9B2F10E968E63E0965B9CD2A29DE9D9837AEBBE419FC307CEA8858A1F0A00478"
+    },
+    "r2-01a-terminal-onscreen.png": {
+      "bytes": 45332,
+      "sha256": "96E0779FDD92B803BFE4CB05D17E1AAC56FA1EB2A2B13DCF3AD3C017E386AD62"
+    },
+    "r2-02-settings-open-by-hotkey.png": {
+      "bytes": 46155,
+      "sha256": "5FD04D268131C37F2C671217FF4A99DD2B97DB0AC73EAA541AAD5432E71752F0"
+    },
+    "r2-04-settings-font-adjusted.png": {
+      "bytes": 45996,
+      "sha256": "AAEC5D48DC036E81DD2A2AD171140128B0BAAA5980E4EB73D9E6BCF73B689E55"
+    },
+    "r2-03-settings-open-by-mouse.png": {
+      "bytes": 46255,
+      "sha256": "DF812E7124387140F31A0AAA4004FD00C0B836FC9DFB6FD169BB53817B37EA46"
+    },
+    "r2-03a-settings-open-by-mouse-onscreen.png": {
+      "bytes": 76507,
+      "sha256": "6A1F7A651B42C018A7FDD882F8866E098C26A402B0A8F49B68383ADD2B78AD1A"
+    },
+    "r2-05-window-maximized.png": {
+      "bytes": 24792,
+      "sha256": "D577AA375E05FB91BF2C4C1067CA81D0C33836A294E22C12E43D6AA822C3BD6B"
+    },
+    "r2-05a-maximized-onscreen.png": {
+      "bytes": 107791,
+      "sha256": "6AD00A22155EAF3B0C3643B8D67D729320A0B8660BE99AC108BF9AFB6E5F9944"
+    },
+    "r2-06-window-restored.png": {
+      "bytes": 18400,
+      "sha256": "D1238F58785A8C14CC4C35243A6D195235E174AF7A625DFD9DAEEB2D1B02684D"
+    },
+    "r2-07-window-restored-from-minimize.png": {
+      "bytes": 19083,
+      "sha256": "14A20A3B43E4FFAC86C383222387B59FC38EED12F60DBBF6B73E0D62621EC8F2"
+    },
+    "r2-08-settings-after-restore.png": {
+      "bytes": 46255,
+      "sha256": "DF812E7124387140F31A0AAA4004FD00C0B836FC9DFB6FD169BB53817B37EA46"
+    },
+    "r2-09-terminal-after-close.png": {
+      "bytes": 18116,
+      "sha256": "8F1257B0A141342FAADABB2E3316451AB0BF52C5BD5F89D22BBE48E856262736"
+    }
+  }
+}

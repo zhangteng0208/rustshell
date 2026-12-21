@@ -1,0 +1,15 @@
+TAB1=alpha pid=6100
+TAB1=background-done pid=6100
+TAB2=beta pid=17296
+TAB2=marker-finished pid=17296
+TAB1=after-ctrl-tab pid=6100
+TAB2=after-ctrl-tab pid=17296
+TAB1=after-ctrl-shift-tab pid=6100
+TAB2=after-alt-2 pid=17296
+TAB1=after-alt-1 pid=6100
+TAB2=after-click-tab2 pid=17296
+TAB1=after-click-tab1 pid=6100
+TAB2=after-cancel-close pid=17296
+TAB1=after-close-tab2 pid=6100
+TAB3=new-tab pid=15752
+TAB3=after-parked-close pid=15752

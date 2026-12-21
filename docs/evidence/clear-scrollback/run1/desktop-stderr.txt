@@ -1,0 +1,38 @@
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=top before=0 offset=130 history=130 alternate=false
+[rustshell:input] key state=Released code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyK) logical=Character("K") text=Some("K") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport clear-scrollback previous_history=130 changed=true before=130 offset=0 history=0 alternate=false
+[rustshell:input] key state=Released code=Code(KeyK) logical=Character("K") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyK) logical=Character("K") text=Some("K") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport clear-scrollback previous_history=0 changed=false before=0 offset=0 history=0 alternate=false
+[rustshell:input] key state=Released code=Code(KeyK) logical=Character("K") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=top before=0 offset=0 history=0 alternate=false
+[rustshell:input] key state=Released code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "q"
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)

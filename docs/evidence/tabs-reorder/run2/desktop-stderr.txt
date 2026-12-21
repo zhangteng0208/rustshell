@@ -1,0 +1,86 @@
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "$Host.UI.RawUI.WindowTitle='ALPHA'; Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"TAB=ALPHA pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyT) logical=Character("T") text=Some("T") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] key state=Released code=Code(KeyT) logical=Character("T") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "$Host.UI.RawUI.WindowTitle='BRAVO'; Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"TAB=BRAVO pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyT) logical=Character("T") text=Some("T") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] key state=Released code=Code(KeyT) logical=Character("T") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "$Host.UI.RawUI.WindowTitle='CHARLIE'; Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"TAB=CHARLIE pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] tab reorder id=1 from=0 to=1 order=[2, 1, 3]
+[rustshell:input] tab reorder id=1 from=1 to=2 order=[2, 3, 1]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"ACTIVE=ALPHA pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] tab reorder id=3 from=1 to=0 order=[3, 2, 1]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"ACTIVE=CHARLIE pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"CLICK=BRAVO pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "Add-Content -LiteralPath $env:RUSTSHELL_REORDER_REPORT -Value \"CLICK=ALPHA pid=$PID\""
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]

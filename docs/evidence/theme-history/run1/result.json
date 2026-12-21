@@ -1,0 +1,424 @@
+{
+  "timestamp": "2026-12-19T13:45:22.6316791+08:00",
+  "method": "release GUI with controlled ANSI sample -> real keyboard edits -> whole-theme undo/redo through atomic save and live recolor -> read-only save rejection -> branching edit -> ignored history chord in hex draft -> reopen/restart fresh history",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-desktop.exe",
+  "executable_sha256": "A1597982FD6D5F06F158034DB5AEA8C6B620275F87E8137E545FEA36CC982E48",
+  "isolated_config": "E:\\RustShell\\target\\theme-history-final-1\\settings.json",
+  "screenshots": {
+    "dark_terminal": "E:\\RustShell\\target\\theme-history-final-1\\01-dark-terminal-baseline.png",
+    "draft_ignores_history_chord": "E:\\RustShell\\target\\theme-history-final-1\\14-editor-draft-ignores-history-chord.png",
+    "hex_submitted": "E:\\RustShell\\target\\theme-history-final-1\\15-editor-draft-hex-submitted.png",
+    "live_terminal_final": "E:\\RustShell\\target\\theme-history-final-1\\17-terminal-live-final.png",
+    "restarted_terminal": "E:\\RustShell\\target\\theme-history-final-1\\18-restarted-final-terminal.png"
+  },
+  "checks": {
+    "dark_starts_with_black_terminal_surface": true,
+    "dark_renders_original_foreground_and_solid_ansi_blocks": true,
+    "dark_has_no_edit_background_or_mid_red_colors": true,
+    "opening_editor_captures_baseline_with_zero_history_and_no_write": true,
+    "first_committed_edit_is_whole_theme_b_with_one_undo_entry": true,
+    "second_committed_edit_is_whole_theme_c_with_two_undo_entries": true,
+    "third_committed_edit_keeps_prior_roles_in_whole_theme_d_and_three_undo_entries": true,
+    "first_undo_restores_exact_whole_theme_c_retaining_foreground_and_background_edits": true,
+    "test_can_arm_read_only_save_failure_in_isolated_config": true,
+    "failed_undo_keeps_theme_c_disk_bytes_history_cursor_and_does_not_emit_theme_applied": true,
+    "undo_and_failed_undo_screenshots_keep_theme_c_green_tint_and_reverted_original_red": true,
+    "second_undo_restores_exact_whole_theme_b_while_foreground_remains_custom": true,
+    "ctrl_y_redo_restores_exact_theme_c_bytes": true,
+    "ctrl_shift_z_redo_restores_exact_theme_d_bytes_and_empties_redo": true,
+    "redo_at_newest_is_inert_without_file_theme_record_or_history_movement": true,
+    "pre_branch_undo_is_back_at_c_with_d_saved_for_redo": true,
+    "new_edit_after_undo_saves_distinct_whole_theme_e_and_discards_old_redo_branch": true,
+    "redo_after_branch_is_inert_and_does_not_revive_d": true,
+    "redo_returns_to_new_branch_e_not_the_abandoned_d": true,
+    "ctrl_z_inside_hex_draft_is_ignored_without_history_theme_or_draft_change": true,
+    "hex_submit_after_draft_chord_saves_theme_f_with_four_undo_entries_and_no_redo": true,
+    "undo_after_hex_submit_returns_previous_branch_e_bytes": true,
+    "redo_returns_exact_final_theme_f_bytes": true,
+    "closing_and_reopening_discards_history_so_ctrl_z_keeps_f_and_does_not_write": true,
+    "live_terminal_renders_final_foreground_green_tinted_background_and_recolored_ansi_one": true,
+    "live_terminal_has_no_discarded_red_intermediate_and_no_longer_uses_black_as_the_terminal_surface": true,
+    "first_process_exits_zero_without_forced_termination": true,
+    "first_sample_child_is_reaped": true,
+    "first_process_has_no_unexpected_stderr_apart_from_expected_failed_save_diagnostics": true,
+    "clean_shutdown_preserves_final_theme_f_bytes_and_exact_commit_count": true,
+    "fresh_process_renders_persisted_theme_f_after_restart": true,
+    "restarted_process_has_no_discarded_red_pixels_and_only_chrome_sized_exact_black": true,
+    "restart_performs_no_theme_edit_history_action_before_input_and_keeps_config_bytes": true,
+    "restarted_editor_history_starts_empty_and_both_chords_are_inert_without_write_or_new_theme": true,
+    "restarted_process_remains_running_after_leaving_editor_and_settings": true,
+    "second_process_exits_zero_without_forced_termination": true,
+    "second_sample_child_is_reaped": true,
+    "second_process_has_no_unexpected_stderr": true,
+    "final_config_remains_theme_f_after_restart_and_closed_editor": true,
+    "all_twenty_screenshots_were_saved": true
+  },
+  "pixel_counts": {
+    "dark_terminal_baseline": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 774893,
+        "#f0f0fa": 568,
+        "#e06c75": 4320,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 0,
+        "#001000": 0,
+        "#e07c75": 0,
+        "#e05c75": 0,
+        "#123456": 0
+      }
+    },
+    "editor_after_first_undo": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 20821,
+        "#f0f0fa": 0,
+        "#e06c75": 4320,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 308,
+        "#001000": 470670,
+        "#e07c75": 0,
+        "#e05c75": 0,
+        "#123456": 0
+      }
+    },
+    "editor_after_failed_undo": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 20821,
+        "#f0f0fa": 0,
+        "#e06c75": 4320,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 308,
+        "#001000": 470670,
+        "#e07c75": 0,
+        "#e05c75": 0,
+        "#123456": 0
+      }
+    },
+    "editor_draft_before_submit": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 20821,
+        "#f0f0fa": 0,
+        "#e06c75": 0,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 308,
+        "#001000": 470670,
+        "#e07c75": 0,
+        "#e05c75": 4320,
+        "#123456": 0
+      }
+    },
+    "live_terminal_final": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 20821,
+        "#f0f0fa": 260,
+        "#e06c75": 0,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 308,
+        "#001000": 754072,
+        "#e07c75": 0,
+        "#e05c75": 0,
+        "#123456": 4320
+      }
+    },
+    "restarted_terminal": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 20821,
+        "#f0f0fa": 260,
+        "#e06c75": 0,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 308,
+        "#001000": 754072,
+        "#e07c75": 0,
+        "#e05c75": 0,
+        "#123456": 4320
+      }
+    }
+  },
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "first_unexpected_stderr": [],
+  "second_unexpected_stderr": [],
+  "initial_config_sha256": "9D555A3425DA92DC80A811286CAA909434D14BDB8539080354B08E9C0D9A74B6",
+  "sample_pids_first": [
+    3852,
+    22020
+  ],
+  "sha256_after_edit1": "C34DDC16B7DAB24A4C268ADB0A322F0E1878C9C7A1B703F0E145CAFC469EE948",
+  "sha256_after_edit2": "BFD59C3CF35953471CDA4FC0285480EA150B53902C4F4A5EF29CEA6AE7D98C93",
+  "sha256_after_edit3": "2E4CBA5A942A5075674882F161A391B5ED71A92DFB2E6907F8F2C5E00A50E6C4",
+  "sha256_after_first_undo": "BFD59C3CF35953471CDA4FC0285480EA150B53902C4F4A5EF29CEA6AE7D98C93",
+  "sha256_after_failed_undo": "BFD59C3CF35953471CDA4FC0285480EA150B53902C4F4A5EF29CEA6AE7D98C93",
+  "sha256_after_second_undo": "C34DDC16B7DAB24A4C268ADB0A322F0E1878C9C7A1B703F0E145CAFC469EE948",
+  "sha256_after_branch_edit": "D6E9C3A950315F54731A9BBA4E987A494376B816652DF93FEABC29C22C9A71D2",
+  "sha256_after_hex_submit": "F8F2F17329A354B161081EBFCE243621536D9DD051116DCA9A3613384FE192EF",
+  "history_event_lines_first": [
+    "[rustshell:event] theme editor history record source=adjust undo=1 redo=0 foreground=#fff0fa background=#000000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=adjust undo=2 redo=0 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=adjust undo=3 redo=0 foreground=#fff0fa background=#001000 ansi1=#e07c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=undo saved=true written=true undo=2 redo=1 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=undo saved=false written=false undo=2 redo=1 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=undo saved=true written=true undo=1 redo=2 foreground=#fff0fa background=#000000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=redo saved=true written=true undo=2 redo=1 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=redo saved=true written=true undo=3 redo=0 foreground=#fff0fa background=#001000 ansi1=#e07c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=redo unchanged=true saved=false written=false undo=3 redo=0",
+    "[rustshell:event] theme editor history action=undo saved=true written=true undo=2 redo=1 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=adjust undo=3 redo=0 foreground=#fff0fa background=#001000 ansi1=#e05c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=redo unchanged=true saved=false written=false undo=3 redo=0",
+    "[rustshell:event] theme editor history action=undo saved=true written=true undo=2 redo=1 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=redo saved=true written=true undo=3 redo=0 foreground=#fff0fa background=#001000 ansi1=#e05c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=hex undo=4 redo=0 foreground=#fff0fa background=#001000 ansi1=#123456 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=undo saved=true written=true undo=3 redo=1 foreground=#fff0fa background=#001000 ansi1=#e05c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=redo saved=true written=true undo=4 redo=0 foreground=#fff0fa background=#001000 ansi1=#123456 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history action=undo unchanged=true saved=false written=false undo=0 redo=0"
+  ],
+  "record_event_lines_first": [
+    "[rustshell:event] theme editor history record source=adjust undo=1 redo=0 foreground=#fff0fa background=#000000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=adjust undo=2 redo=0 foreground=#fff0fa background=#001000 ansi1=#e06c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=adjust undo=3 redo=0 foreground=#fff0fa background=#001000 ansi1=#e07c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=adjust undo=3 redo=0 foreground=#fff0fa background=#001000 ansi1=#e05c75 name=\"rustshell-dark\"",
+    "[rustshell:event] theme editor history record source=hex undo=4 redo=0 foreground=#fff0fa background=#001000 ansi1=#123456 name=\"rustshell-dark\""
+  ],
+  "sample_pids_second": [
+    22492,
+    20164
+  ],
+  "applied_theme_traces_first": [
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "001000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    }
+  ],
+  "history_event_lines_second": [
+    "[rustshell:event] theme editor history action=redo unchanged=true saved=false written=false undo=0 redo=0",
+    "[rustshell:event] theme editor history action=undo unchanged=true saved=false written=false undo=0 redo=0"
+  ],
+  "final_config_sha256": "F8F2F17329A354B161081EBFCE243621536D9DD051116DCA9A3613384FE192EF",
+  "status": "ok",
+  "completed_at": "2026-12-19T13:46:51.9122830+08:00",
+  "passed": true,
+  "screenshot_hashes": {
+    "01-dark-terminal-baseline.png": {
+      "bytes": 18898,
+      "sha256": "42CDB7483BBD2C5B9BB5ED964D00BFA9C2509882C08FB038B8137700396DEFF1"
+    },
+    "02-settings-twelve-rows.png": {
+      "bytes": 48642,
+      "sha256": "E2201A619BADEB9B8985F549ADD8EEBEC1148061549AF692D9B6514A4B2BDD57"
+    },
+    "03-settings-custom-colors-row-selected.png": {
+      "bytes": 48526,
+      "sha256": "299AC9C4FDE5CC9C86E3AA467735B017A57B362571FEA60B2651C5E394CBC765"
+    },
+    "04-editor-history-zero-open.png": {
+      "bytes": 47836,
+      "sha256": "4510F9B25DB5A5E9A7375F9983DBE8D0C4998994DB09EB1E4418F6A0DC998A67"
+    },
+    "05-editor-foreground-edited.png": {
+      "bytes": 47945,
+      "sha256": "D3A6D0D8E02620721F9BB4278DF4B76E89C4466CDB230EEE85F036EBC6F64161"
+    },
+    "06-editor-background-edited.png": {
+      "bytes": 50567,
+      "sha256": "F71DC88E268533D603856D9C6FE90EFA8363ECBCD40CBEC501B4947DAB854916"
+    },
+    "07-editor-three-edits.png": {
+      "bytes": 50419,
+      "sha256": "CEE2964B7AECCB69D995D7CDBB6321793B6A10FAB5F56F738B58B0A9E21CE47E"
+    },
+    "08-editor-first-undo.png": {
+      "bytes": 50481,
+      "sha256": "D35667F46F1F0605792985E1BE59DA8818296980D43F7BCDFD6E84576998667B"
+    },
+    "09-editor-undo-save-failed.png": {
+      "bytes": 51205,
+      "sha256": "EBD327197F85A56662858DB2C293E404FF5A4489ED70F134E1D42136E2268E2C"
+    },
+    "10-editor-second-undo.png": {
+      "bytes": 48049,
+      "sha256": "2189E7EBFA57EDB04B40B5634877980E399F37A025A4338F0C54703737C4DFB3"
+    },
+    "11-editor-redo-ctrl-y.png": {
+      "bytes": 50481,
+      "sha256": "D35667F46F1F0605792985E1BE59DA8818296980D43F7BCDFD6E84576998667B"
+    },
+    "12-editor-redo-ctrl-shift-z.png": {
+      "bytes": 50419,
+      "sha256": "CEE2964B7AECCB69D995D7CDBB6321793B6A10FAB5F56F738B58B0A9E21CE47E"
+    },
+    "13-editor-branch-new-edit.png": {
+      "bytes": 50543,
+      "sha256": "EB493A7522E0A0A890A1337A5AF3340D3A3FFC2E3EA016D3DC2B8D0C0C844505"
+    },
+    "14-editor-draft-ignores-history-chord.png": {
+      "bytes": 50699,
+      "sha256": "E3DA0EA569F1A51E9CCA9A9D601DB860A4EFD4C05EDBE4E606C6AE0F5CC273C0"
+    },
+    "15-editor-draft-hex-submitted.png": {
+      "bytes": 50489,
+      "sha256": "017B99E02178237EB9440907502617549C21BE07C1BCF50CC418B44F0EC61A97"
+    },
+    "16-editor-reopened-fresh-zero-history.png": {
+      "bytes": 50394,
+      "sha256": "A99991C70AD81616FAE1A4E6638D7BDB88228FF7534F2807EBE841E4B22F98F1"
+    },
+    "17-terminal-live-final.png": {
+      "bytes": 22089,
+      "sha256": "18EB20BC5B8CE0A81EC7CBC4E1A7ECC8BE2880FC86AF17ED286C780BACE2455D"
+    },
+    "18-restarted-final-terminal.png": {
+      "bytes": 22089,
+      "sha256": "18EB20BC5B8CE0A81EC7CBC4E1A7ECC8BE2880FC86AF17ED286C780BACE2455D"
+    },
+    "19-restarted-editor-fresh-zero-history.png": {
+      "bytes": 50394,
+      "sha256": "A99991C70AD81616FAE1A4E6638D7BDB88228FF7534F2807EBE841E4B22F98F1"
+    },
+    "20-restarted-editor-redo-noop.png": {
+      "bytes": 50394,
+      "sha256": "A99991C70AD81616FAE1A4E6638D7BDB88228FF7534F2807EBE841E4B22F98F1"
+    }
+  }
+}

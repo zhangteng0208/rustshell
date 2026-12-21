@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "default_profile": "soak",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "soak",
+      "name": "RustShell Soak",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "E:\\RustShell\\scripts\\soak-load.ps1",
+        "-DurationSeconds",
+        "7200",
+        "-CycleSeconds",
+        "30",
+        "-CompletionFile",
+        "E:\\RustShell\\target\\soak-2h-rerun\\load-complete.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

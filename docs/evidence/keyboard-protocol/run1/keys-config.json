@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "keys",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "keys",
+      "name": "Key Protocol Probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "keys",
+        "E:\\RustShell\\docs\\evidence\\keyboard-protocol\\run1\\probe-keys-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

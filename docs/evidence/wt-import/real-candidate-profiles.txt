@@ -1,0 +1,7 @@
+配置：E:\RustShell\target\wt-import-release\candidate.json
+* pwsh                                       PowerShell 7  [C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe]
+  powershell                                 Windows PowerShell  [C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe]
+  cmd                                        Command Prompt  [C:\WINDOWS\system32\cmd.exe]
+  wsl                                        WSL  [C:\WINDOWS\System32\wsl.exe]
+  wt-61c54bbd-c2c6-5271-96e7-009a87ff44bf    Windows PowerShell  [C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe]
+  wt-0caa0dad-35be-5f56-a8ff-afceeeaa6101    命令提示符  [C:\WINDOWS\System32\cmd.exe]

@@ -1,0 +1,150 @@
+{
+  "timestamp": "2026-12-19T12:21:05.7805163+08:00",
+  "method": "release GUI with controlled ANSI sample -> real keyboard -> theme color editor -> per-channel edit -> immediate GPU recolor and atomic save -> fresh process restart",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-desktop.exe",
+  "executable_sha256": "EE5D771F7060AF9F481C7FAF2027F15307147205225D473ED2895DF2E1532B6C",
+  "isolated_config": "E:\\RustShell\\target\\theme-editor-final-2\\settings.json",
+  "screenshots": {
+    "dark_terminal": "E:\\RustShell\\target\\theme-editor-final-2\\01-dark-terminal.png"
+  },
+  "checks": {
+    "dark_starts_with_black_terminal_surface": true,
+    "dark_renders_original_foreground_red_and_green": true,
+    "dark_does_not_contain_edited_colors": true,
+    "ctrl_comma_keeps_first_process_running": true,
+    "editor_opens_as_twenty_role_ten_visible_scrolling_panel": true,
+    "right_increments_foreground_red_by_sixteen": true,
+    "five_down_moves_from_foreground_to_ansi_one": true,
+    "left_decrements_only_ansi_one_green_channel": true,
+    "first_role_edit_preserves_foreground_and_all_other_palette_entries": true,
+    "tab_cycles_channels_then_right_increments_ansi_two_red": true,
+    "three_edits_are_saved_in_full_theme_with_atomic_other_channels_preserved": true,
+    "three_real_commits_apply_to_active_terminal": true,
+    "first_commit_trace_carries_new_foreground_and_updated_cursor": true,
+    "enter_returns_to_still_open_settings_sheet": true,
+    "existing_ansi_red_block_is_recolored_in_place": true,
+    "existing_ansi_green_block_is_recolored_in_place": true,
+    "default_foreground_is_immediately_recolored_in_existing_cells": true,
+    "background_and_untouched_roles_stay_present": true,
+    "first_process_exits_zero_without_forced_termination": true,
+    "first_sample_child_is_reaped": true,
+    "first_process_has_no_unexpected_stderr": true,
+    "fresh_process_starts_with_both_saved_palette_edits": true,
+    "fresh_process_starts_with_saved_foreground": true,
+    "fresh_process_commits_no_theme_change_before_user_input": true,
+    "startup_uses_custom_configuration_without_rewriting_disk": true,
+    "restarted_editor_displays_saved_foreground_and_ansi_one": true,
+    "restarted_process_remains_running_after_leaving_both_panels": true,
+    "second_process_exits_zero_without_forced_termination": true,
+    "second_sample_child_is_reaped": true,
+    "second_process_has_no_unexpected_stderr": true,
+    "restart_without_input_kept_configuration_bytes_identical": true,
+    "all_screenshots_were_saved": true
+  },
+  "pixel_counts": {
+    "dark_terminal": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 774990,
+        "#f0f0fa": 539,
+        "#e06c75": 4320,
+        "#e05c75": 0,
+        "#98c379": 4320,
+        "#a8c379": 0,
+        "#fff0fa": 0
+      }
+    },
+    "terminal_after_edits": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 775020,
+        "#f0f0fa": 260,
+        "#e06c75": 0,
+        "#e05c75": 4320,
+        "#98c379": 0,
+        "#a8c379": 4320,
+        "#fff0fa": 279
+      }
+    },
+    "restarted_terminal": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 775020,
+        "#f0f0fa": 260,
+        "#e06c75": 0,
+        "#e05c75": 4320,
+        "#98c379": 0,
+        "#a8c379": 4320,
+        "#fff0fa": 279
+      }
+    }
+  },
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "first_unexpected_stderr": [],
+  "second_unexpected_stderr": [],
+  "sample_pids_first": [
+    13916,
+    20204
+  ],
+  "sample_pids_second": [
+    17820,
+    7652
+  ],
+  "status": "ok",
+  "completed_at": "2026-12-19T12:21:50.1821973+08:00",
+  "passed": true,
+  "screenshot_hashes": {
+    "01-dark-terminal.png": {
+      "bytes": 19719,
+      "sha256": "4BB2CFACB048BE747AEB5A37342340687E6743B650A8AE58F647D1D56A4FAFE1"
+    },
+    "02-settings-with-custom-color-row.png": {
+      "bytes": 49414,
+      "sha256": "57C9B073B5BFF3BF535D199D1BEFDFE4C8302D632CC016D58663E292B9492746"
+    },
+    "03-settings-custom-color-row-selected.png": {
+      "bytes": 49297,
+      "sha256": "8C8C94BAB6915712505B3AEE366031034D637B88A76FFBC764B3DD05CC7D2BAB"
+    },
+    "04-editor-foreground-red.png": {
+      "bytes": 45238,
+      "sha256": "6D23D630492CF97C13CCACB7E85C8E351DCDBBCD9082E7DCF2CB70839DCDA856"
+    },
+    "05-editor-foreground-adjusted.png": {
+      "bytes": 45449,
+      "sha256": "32B62D48FC2E09430489D3091EB79A432264F4F3BA5B99BF65F36D52485FB794"
+    },
+    "06-editor-ansi-one-green-adjusted.png": {
+      "bytes": 45568,
+      "sha256": "8C1BDAA8AA0EF2B157DDF5CD3355D74CEADEC532B8624E76A8D20891C207F3FE"
+    },
+    "07-editor-ansi-two-red-adjusted.png": {
+      "bytes": 45568,
+      "sha256": "7964EDDCC5F086DF774DBB0C88870DE2FF8AE4336783AD588E1CBB10AA236605"
+    },
+    "08-settings-now-custom.png": {
+      "bytes": 48889,
+      "sha256": "F806FFC543324912215B2BECE9350034E574823CE50106819BD035875C2C6CC9"
+    },
+    "09-terminal-after-custom-edits.png": {
+      "bytes": 19814,
+      "sha256": "0113B06D5B42980736190C266C6171F66A737F8537003353A29E2C609972A078"
+    },
+    "10-restarted-custom-terminal.png": {
+      "bytes": 19082,
+      "sha256": "0C062716A7D60D6136EA44A5D5263725572CE7DD20FF21B06FE3E948DE46426F"
+    },
+    "11-restarted-editor-saved-foreground.png": {
+      "bytes": 44634,
+      "sha256": "76B6923AD7010F038B42CE48176B1CAF21BE738D00170E69EA7D0FD600E43E90"
+    },
+    "12-restarted-editor-saved-ansi-one.png": {
+      "bytes": 44774,
+      "sha256": "2BDF29F592F9455DEDFEC992AEB62A15FCA07BD72DDCD1FE3B39479C766868DC"
+    }
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "timestamp": "2026-12-19T17:11:31.9127667+08:00",
+  "method": "GPUI custom titlebar native WM_SYSCOMMAND drag; two normal close/restart rounds",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-gpui.exe",
+  "executable_sha256": "E2ABF6034AA80FF43194E24411C03E38828956DF3A8229BE13FB0DD6640875B6",
+  "isolated_config": "E:\\RustShell\\target\\gpui-drag-final-1\\gpui-drag-config.json",
+  "screenshots": {
+    "expected_files": [
+      "r1-before-titlebar-drag.png",
+      "r1-after-titlebar-drag.png",
+      "r1-settings-keyboard-after-drag.png",
+      "r1-settings-mouse-after-drag.png",
+      "r1-after-return-titlebar-drag.png",
+      "r1-maximized-by-titlebar-double-click.png",
+      "r1-after-restored-drag-from-maximized.png",
+      "r2-before-titlebar-drag.png",
+      "r2-after-titlebar-drag.png",
+      "r2-settings-keyboard-after-drag.png",
+      "r2-settings-mouse-after-drag.png",
+      "r2-after-return-titlebar-drag.png",
+      "r2-maximized-by-titlebar-double-click.png",
+      "r2-after-restored-drag-from-maximized.png"
+    ]
+  },
+  "checks": {
+    "round1_native_drag_requested": true,
+    "round1_window_position_changed_by_requested_delta": true,
+    "round1_drag_preserves_window_size": true,
+    "round1_drag_offset_close_to_requested": true,
+    "round1_settings_shortcut_works_after_drag": true,
+    "round1_settings_button_works_after_drag": true,
+    "round1_terminal_input_works_after_drag_and_dialog": true,
+    "round1_second_titlebar_drag_returns_window": true,
+    "round1_titlebar_double_click_maximizes": true,
+    "round1_maximized_titlebar_drag_restores_and_moves": true,
+    "round1_two_keyboard_or_mouse_open_and_close_pairs": true,
+    "round1_normal_close_exit_zero": true,
+    "round1_stdout_empty": true,
+    "round2_native_drag_requested": true,
+    "round2_window_position_changed_by_requested_delta": true,
+    "round2_drag_preserves_window_size": true,
+    "round2_drag_offset_close_to_requested": true,
+    "round2_settings_shortcut_works_after_drag": true,
+    "round2_settings_button_works_after_drag": true,
+    "round2_terminal_input_works_after_drag_and_dialog": true,
+    "round2_second_titlebar_drag_returns_window": true,
+    "round2_titlebar_double_click_maximizes": true,
+    "round2_maximized_titlebar_drag_restores_and_moves": true,
+    "round2_two_keyboard_or_mouse_open_and_close_pairs": true,
+    "round2_normal_close_exit_zero": true,
+    "round2_stdout_empty": true
+  },
+  "rounds": {
+    "1": {
+      "number": 1,
+      "started_at": "2026-12-19T17:11:31.9876422+08:00",
+      "window_handle": 5443002,
+      "baseline_rect": {
+        "Left": 392,
+        "Top": 200,
+        "Right": 1528,
+        "Bottom": 929,
+        "Width": 1136,
+        "Height": 729
+      },
+      "work_area": {
+        "Left": 0,
+        "Top": 24,
+        "Right": 1888,
+        "Bottom": 1080
+      },
+      "requested_delta": {
+        "dx": 88,
+        "dy": 64,
+        "steps": 12
+      },
+      "start_screen_point": {
+        "x": 820,
+        "y": 233
+      },
+      "screenshots": {
+        "baseline": "r1-before-titlebar-drag.png",
+        "after_drag": "r1-after-titlebar-drag.png",
+        "settings_after_drag": "r1-settings-keyboard-after-drag.png",
+        "settings_after_mouse": "r1-settings-mouse-after-drag.png",
+        "returned": "r1-after-return-titlebar-drag.png",
+        "maximized": "r1-maximized-by-titlebar-double-click.png",
+        "after_maximized_drag": "r1-after-restored-drag-from-maximized.png"
+      },
+      "after_drag_rect": {
+        "Left": 480,
+        "Top": 264,
+        "Right": 1616,
+        "Bottom": 993,
+        "Width": 1136,
+        "Height": 729
+      },
+      "actual_delta": {
+        "dx": 88,
+        "dy": 64
+      },
+      "native_queued_after_drag": true,
+      "settings_click_point": {
+        "x": 1352,
+        "y": 297,
+        "client_width": 1120
+      },
+      "after_return_rect": {
+        "Left": 392,
+        "Top": 200,
+        "Right": 1528,
+        "Bottom": 929,
+        "Width": 1136,
+        "Height": 729
+      },
+      "drag_trace_count_before_close": 2,
+      "double_click_maximized": true,
+      "double_click_trace": true,
+      "maximized_rect": {
+        "Left": -8,
+        "Top": 16,
+        "Right": 1896,
+        "Bottom": 1088,
+        "Width": 1904,
+        "Height": 1072
+      },
+      "maximized_drag_restored": true,
+      "rect_after_maximized_drag": {
+        "Left": 45,
+        "Top": 104,
+        "Right": 1181,
+        "Bottom": 833,
+        "Width": 1136,
+        "Height": 729
+      },
+      "maximized_drag_trace_count": 4,
+      "trace_drag_lines": [
+        "[rustshell:gpui:event] window control=drag native_queued=true",
+        "[rustshell:gpui:event] window control=drag native_queued=true",
+        "[rustshell:gpui:event] window control=drag native_queued=true",
+        "[rustshell:gpui:event] window control=drag native_queued=true"
+      ],
+      "trace_settings_lines": [
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close"
+      ],
+      "completed_at": "2026-12-19T17:11:47.0566790+08:00",
+      "exit_code": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 914
+    },
+    "2": {
+      "number": 2,
+      "started_at": "2026-12-19T17:11:47.6453714+08:00",
+      "window_handle": 3149190,
+      "baseline_rect": {
+        "Left": 392,
+        "Top": 200,
+        "Right": 1528,
+        "Bottom": 929,
+        "Width": 1136,
+        "Height": 729
+      },
+      "work_area": {
+        "Left": 0,
+        "Top": 24,
+        "Right": 1888,
+        "Bottom": 1080
+      },
+      "requested_delta": {
+        "dx": 88,
+        "dy": 64,
+        "steps": 12
+      },
+      "start_screen_point": {
+        "x": 820,
+        "y": 233
+      },
+      "screenshots": {
+        "baseline": "r2-before-titlebar-drag.png",
+        "after_drag": "r2-after-titlebar-drag.png",
+        "settings_after_drag": "r2-settings-keyboard-after-drag.png",
+        "settings_after_mouse": "r2-settings-mouse-after-drag.png",
+        "returned": "r2-after-return-titlebar-drag.png",
+        "maximized": "r2-maximized-by-titlebar-double-click.png",
+        "after_maximized_drag": "r2-after-restored-drag-from-maximized.png"
+      },
+      "after_drag_rect": {
+        "Left": 480,
+        "Top": 264,
+        "Right": 1616,
+        "Bottom": 993,
+        "Width": 1136,
+        "Height": 729
+      },
+      "actual_delta": {
+        "dx": 88,
+        "dy": 64
+      },
+      "native_queued_after_drag": true,
+      "settings_click_point": {
+        "x": 1352,
+        "y": 297,
+        "client_width": 1120
+      },
+      "after_return_rect": {
+        "Left": 392,
+        "Top": 200,
+        "Right": 1528,
+        "Bottom": 929,
+        "Width": 1136,
+        "Height": 729
+      },
+      "drag_trace_count_before_close": 2,
+      "double_click_maximized": true,
+      "double_click_trace": true,
+      "maximized_rect": {
+        "Left": -8,
+        "Top": 16,
+        "Right": 1896,
+        "Bottom": 1088,
+        "Width": 1904,
+        "Height": 1072
+      },
+      "maximized_drag_restored": true,
+      "rect_after_maximized_drag": {
+        "Left": 45,
+        "Top": 104,
+        "Right": 1181,
+        "Bottom": 833,
+        "Width": 1136,
+        "Height": 729
+      },
+      "maximized_drag_trace_count": 4,
+      "trace_drag_lines": [
+        "[rustshell:gpui:event] window control=drag native_queued=true",
+        "[rustshell:gpui:event] window control=drag native_queued=true",
+        "[rustshell:gpui:event] window control=drag native_queued=true",
+        "[rustshell:gpui:event] window control=drag native_queued=true"
+      ],
+      "trace_settings_lines": [
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close",
+        "[rustshell:gpui:event] settings open rows=10",
+        "[rustshell:gpui:event] settings close"
+      ],
+      "completed_at": "2026-12-19T17:12:02.3360592+08:00",
+      "exit_code": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 914
+    }
+  },
+  "status": "ok",
+  "passed": true,
+  "completed_at": "2026-12-19T17:12:02.6003621+08:00",
+  "png_files": [
+    "r1-after-restored-drag-from-maximized.png",
+    "r1-after-return-titlebar-drag.png",
+    "r1-after-titlebar-drag.png",
+    "r1-before-titlebar-drag.png",
+    "r1-maximized-by-titlebar-double-click.png",
+    "r1-settings-keyboard-after-drag.png",
+    "r1-settings-mouse-after-drag.png",
+    "r2-after-restored-drag-from-maximized.png",
+    "r2-after-return-titlebar-drag.png",
+    "r2-after-titlebar-drag.png",
+    "r2-before-titlebar-drag.png",
+    "r2-maximized-by-titlebar-double-click.png",
+    "r2-settings-keyboard-after-drag.png",
+    "r2-settings-mouse-after-drag.png"
+  ],
+  "screenshot_hashes": {
+    "r1-after-restored-drag-from-maximized.png": {
+      "bytes": 16470,
+      "sha256": "ab9eb8e13f3098cec4b71a353487841df88086623d0b673ef834e9d0b4c3ba7a"
+    },
+    "r1-after-return-titlebar-drag.png": {
+      "bytes": 16470,
+      "sha256": "ab9eb8e13f3098cec4b71a353487841df88086623d0b673ef834e9d0b4c3ba7a"
+    },
+    "r1-after-titlebar-drag.png": {
+      "bytes": 15913,
+      "sha256": "7018b55341edd9da242a5351bde5e8087dae617efdbc8f5b005c2176443e24b2"
+    },
+    "r1-before-titlebar-drag.png": {
+      "bytes": 15892,
+      "sha256": "d22183927a1e7cabd5456a46c9ed6e31e1f5171dc8f8eb0a68c15d1f8dcdfde1"
+    },
+    "r1-maximized-by-titlebar-double-click.png": {
+      "bytes": 22247,
+      "sha256": "a1309106242aa15bd786e8dd24bb553acbcd2148c2a8cde73069444387d09486"
+    },
+    "r1-settings-keyboard-after-drag.png": {
+      "bytes": 46664,
+      "sha256": "72592031abb60d3d8f660ce5861efb7ab13aa1b9f4e8ed5ec2d55b853060512d"
+    },
+    "r1-settings-mouse-after-drag.png": {
+      "bytes": 46664,
+      "sha256": "72592031abb60d3d8f660ce5861efb7ab13aa1b9f4e8ed5ec2d55b853060512d"
+    },
+    "r2-after-restored-drag-from-maximized.png": {
+      "bytes": 16470,
+      "sha256": "ab9eb8e13f3098cec4b71a353487841df88086623d0b673ef834e9d0b4c3ba7a"
+    },
+    "r2-after-return-titlebar-drag.png": {
+      "bytes": 16470,
+      "sha256": "ab9eb8e13f3098cec4b71a353487841df88086623d0b673ef834e9d0b4c3ba7a"
+    },
+    "r2-after-titlebar-drag.png": {
+      "bytes": 15913,
+      "sha256": "7018b55341edd9da242a5351bde5e8087dae617efdbc8f5b005c2176443e24b2"
+    },
+    "r2-before-titlebar-drag.png": {
+      "bytes": 15892,
+      "sha256": "d22183927a1e7cabd5456a46c9ed6e31e1f5171dc8f8eb0a68c15d1f8dcdfde1"
+    },
+    "r2-maximized-by-titlebar-double-click.png": {
+      "bytes": 22247,
+      "sha256": "a1309106242aa15bd786e8dd24bb553acbcd2148c2a8cde73069444387d09486"
+    },
+    "r2-settings-keyboard-after-drag.png": {
+      "bytes": 46664,
+      "sha256": "72592031abb60d3d8f660ce5861efb7ab13aa1b9f4e8ed5ec2d55b853060512d"
+    },
+    "r2-settings-mouse-after-drag.png": {
+      "bytes": 46664,
+      "sha256": "72592031abb60d3d8f660ce5861efb7ab13aa1b9f4e8ed5ec2d55b853060512d"
+    }
+  }
+}

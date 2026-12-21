@@ -1,0 +1,65 @@
+[rustshell:event] window Focused(true)
+[rustshell:event] window Resized(PhysicalSize { width: 1400, height: 732 })
+[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })
+[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })
+[rustshell:event] pty received_bytes=382 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=1 at_us=1457801 render_us=6041 out_submit_us=134352
+[rustshell:event] pty received_bytes=141 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=2 at_us=2339151 render_us=12089 out_submit_us=167678
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=3 at_us=5555432 render_us=3811
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=4 at_us=6209491 render_us=1120
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=5 at_us=6782808 render_us=2006
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=6 at_us=6858208 render_us=1189
+[rustshell:event] cursor_blink presented=absent
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=7 at_us=7504193 render_us=1273
+[rustshell:event] cursor_blink presented=absent
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=8 at_us=7543962 render_us=879
+[rustshell:event] cursor_blink presented=visible
+[rustshell:event] cursor_blink visible=false
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=9 at_us=8080979 render_us=1219
+[rustshell:event] cursor_blink presented=hidden
+[rustshell:event] cursor_blink activity visible=true
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=10 at_us=8327313 render_us=740
+[rustshell:event] cursor_blink presented=visible
+[rustshell:event] pty received_bytes=6 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=11 at_us=8410687 render_us=796 out_submit_us=3384 input_out_us=7288 input_submit_us=10673
+[rustshell:event] cursor_blink presented=absent
+[rustshell:event] pty received_bytes=15 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=12 at_us=8433458 render_us=1285 out_submit_us=4427
+[rustshell:event] cursor_blink presented=visible
+[rustshell:event] pty received_bytes=9 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=13 at_us=8863987 render_us=1957 out_submit_us=5731 input_out_us=28406 input_submit_us=34137
+[rustshell:event] cursor_blink presented=absent
+[rustshell:event] pty received_bytes=92 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=14 at_us=8876906 render_us=742 out_submit_us=3527
+[rustshell:event] cursor_blink presented=absent
+[rustshell:event] pty received_bytes=401 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=15 at_us=8961408 render_us=1283 out_submit_us=4090
+[rustshell:event] cursor_blink presented=absent
+[rustshell:event] pty received_bytes=24 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=16 at_us=8972655 render_us=1560 out_submit_us=4340
+[rustshell:event] cursor_blink presented=visible
+[rustshell:event] pty received_bytes=19 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:event] pty received_bytes=0 closed_events=1
+[rustshell:lat] frame=17 at_us=9029387 render_us=2244 out_submit_us=6898
+[rustshell:event] cursor_blink presented=visible
+[rustshell:event] window RedrawRequested
+[rustshell:lat] frame=18 at_us=9036223 render_us=917
+[rustshell:event] cursor_blink presented=visible

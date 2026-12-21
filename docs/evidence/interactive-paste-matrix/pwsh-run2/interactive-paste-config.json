@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "default_profile": "interactive",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "interactive",
+      "name": "Interactive PowerShell 7",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {
+        "RUSTSHELL_PASTE_REPORT": "E:\\RustShell\\docs\\evidence\\interactive-paste-matrix\\pwsh-run2\\shell-report.txt"
+      }
+    }
+  ]
+}

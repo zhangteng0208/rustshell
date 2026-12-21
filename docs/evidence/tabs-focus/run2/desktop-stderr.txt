@@ -1,0 +1,70 @@
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(ALT)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyT) logical=Character("T") text=Some("T") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] key state=Released code=Code(KeyT) logical=Character("T") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyT) logical=Character("T") text=Some("T") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] key state=Released code=Code(KeyT) logical=Character("T") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(Tab) logical=Named(Tab) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Tab) logical=Named(Tab) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Pressed code=Code(Digit2) logical=Character("2") text=Some("2") mods=ModifiersState(ALT)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Digit2) logical=Character("2") text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Pressed code=Code(Digit3) logical=Character("3") text=Some("3") mods=ModifiersState(ALT)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Digit3) logical=Character("3") text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(Tab) logical=Named(Tab) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Tab) logical=Named(Tab) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Pressed code=Code(Digit1) logical=Character("1") text=Some("1") mods=ModifiersState(ALT)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Digit1) logical=Character("1") text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)

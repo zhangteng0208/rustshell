@@ -1,0 +1,153 @@
+{
+  "status": "ok",
+  "error": "",
+  "timestamp": "2026-12-18T15:58:45.6751139+08:00",
+  "method": "Two release GUI launches, raw bounded-history probe with 2200 initial and 1200 later lines; real SendInput settings/navigation and clipboard paste; printed frame capture after each visible change; isolated config, disk readback, per-session history traces, and plain Enter exits.",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-desktop.exe",
+  "probe": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+  "checks": {
+    "local_ctrl_home_reaches_history_top": true,
+    "local_ctrl_end_returns_bottom": true,
+    "decrease_saves_atomically": true,
+    "decrease_immediately_trims_active_history": true,
+    "trimmed_history_is_navigable": true,
+    "increase_saves_without_fabricating_history": true,
+    "real_keyboard_input_returns_to_live_viewport": true,
+    "second_probe_batch_emitted": true,
+    "filled_history_is_navigable": true,
+    "new_output_grows_history_only_within_new_cap": true,
+    "refilled_history_trims_immediately": true,
+    "retrimmed_history_is_navigable": true,
+    "probe_received_only_pasted_m_and_enter": true,
+    "first_process_exits_normally": true,
+    "restart_uses_saved_500_limit": true,
+    "restarted_ui_saves_final_2500": true,
+    "second_probe_received_plain_enter": true,
+    "second_process_exits_normally": true
+  },
+  "key_scroll_trace_1": [
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 1500,
+      "history": 1500,
+      "alternate": false
+    }
+  ],
+  "scrollback_trace_1": [
+    {
+      "limit": 500,
+      "updated": 1,
+      "active_history": 500
+    },
+    {
+      "limit": 1500,
+      "updated": 1,
+      "active_history": 500
+    },
+    {
+      "limit": 2500,
+      "updated": 1,
+      "active_history": 500
+    },
+    {
+      "limit": 1500,
+      "updated": 1,
+      "active_history": 1500
+    },
+    {
+      "limit": 500,
+      "updated": 1,
+      "active_history": 500
+    }
+  ],
+  "input_return_trace": [
+    {
+      "before": 500,
+      "offset": 0
+    }
+  ],
+  "scrollback_trace_after_fill": [
+    {
+      "limit": 500,
+      "updated": 1,
+      "active_history": 500
+    },
+    {
+      "limit": 1500,
+      "updated": 1,
+      "active_history": 500
+    },
+    {
+      "limit": 2500,
+      "updated": 1,
+      "active_history": 500
+    }
+  ],
+  "key_scroll_trace_2": [
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 1500,
+      "history": 1500,
+      "alternate": false
+    },
+    {
+      "action": "bottom",
+      "before": 1500,
+      "offset": 0,
+      "history": 1500,
+      "alternate": false
+    },
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 500,
+      "history": 500,
+      "alternate": false
+    },
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 1701,
+      "history": 1701,
+      "alternate": false
+    },
+    {
+      "action": "top",
+      "before": 500,
+      "offset": 500,
+      "history": 500,
+      "alternate": false
+    }
+  ],
+  "probe_report_1": "SCROLLBACK_OK bytes=2 emitted=true elapsed_ms=15570.152 hex=6d0d",
+  "probe_report_2": "SCROLLBACK_OK bytes=1 emitted=false elapsed_ms=6857.645 hex=0d",
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "forced_close": false,
+  "first_unexpected_stderr": [],
+  "second_unexpected_stderr": [],
+  "startup_focus": {
+    "hwnd": 4130378,
+    "foreground": 4130378,
+    "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+  },
+  "before_first_send": {
+    "foreground": 4130378,
+    "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+  },
+  "restart_scrollback_trace": [
+    {
+      "limit": 1500,
+      "updated": 1,
+      "active_history": 500
+    },
+    {
+      "limit": 2500,
+      "updated": 1,
+      "active_history": 500
+    }
+  ],
+  "completed_at": "2026-12-18T15:59:12.5282751+08:00"
+}

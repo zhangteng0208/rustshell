@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-12-17T17:22:26.8662317+08:00",
+  "method": "MoveWindow on release RustShell + ConPTY WINDOW_BUFFER_SIZE_EVENT probe",
+  "status": "ok",
+  "dpi": 96,
+  "screen": {
+    "height": 1080,
+    "width": 1920
+  },
+  "initial_window_rect": {
+    "x": 208,
+    "y": 232,
+    "width": 1136,
+    "height": 739
+  },
+  "small_window_rect": {
+    "x": 208,
+    "y": 232,
+    "width": 936,
+    "height": 599
+  },
+  "large_window_rect": {
+    "x": 208,
+    "y": 232,
+    "width": 1256,
+    "height": 819
+  },
+  "probe_initial": {
+    "cols": 81,
+    "rows": 34
+  },
+  "probe_changes": [
+    {
+      "seq": 1,
+      "cols": 102,
+      "rows": 35
+    },
+    {
+      "seq": 2,
+      "cols": 81,
+      "rows": 35
+    },
+    {
+      "seq": 3,
+      "cols": 81,
+      "rows": 34
+    },
+    {
+      "seq": 4,
+      "cols": 66,
+      "rows": 34
+    },
+    {
+      "seq": 5,
+      "cols": 66,
+      "rows": 27
+    },
+    {
+      "seq": 6,
+      "cols": 90,
+      "rows": 38
+    }
+  ],
+  "probe_final": {
+    "changes": 6,
+    "final_cols": 90,
+    "final_rows": 38
+  },
+  "probe_lines": [
+    "INIT cols=81 rows=34",
+    "CHANGE seq=1 cols=102 rows=35",
+    "CHANGE seq=2 cols=81 rows=35",
+    "CHANGE seq=3 cols=81 rows=34",
+    "CHANGE seq=4 cols=66 rows=34",
+    "CHANGE seq=5 cols=66 rows=27",
+    "CHANGE seq=6 cols=90 rows=38",
+    "RESIZE_OK changes=6 final_cols=90 final_rows=38"
+  ],
+  "stderr": "",
+  "checks": {
+    "initial_size_recorded": true,
+    "shrink_and_grow_events": true,
+    "columns_changed": true,
+    "rows_changed": true,
+    "unique_grid_sizes": 6,
+    "final_enter_delivered": true
+  }
+}

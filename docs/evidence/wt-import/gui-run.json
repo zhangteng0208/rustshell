@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-18T12:32:48.5387933+08:00",
+  "desktop_sha256": "CCA8B01A9EFE12EBAFAFC43FA592BAC559B13CD579BF8A5FEE1985598CFD0511",
+  "config_cli_sha256": "186F6FDA417917A80790ECB6F836794C6A4E7F94F4F711A66F6A9652D399D1EB",
+  "candidate_sha256": "C1F2D931405E863D2AEF83BDB56E6B890E17E19FF812FE97CA5BF61865D82B34",
+  "profile": "wt-0caa0dad-35be-5f56-a8ff-afceeeaa6101",
+  "initial_title": "C:\\WINDOWS\\System32\\cmd.exe — RustShell",
+  "after_echo_title": "C:\\WINDOWS\\System32\\cmd.exe — RustShell",
+  "exit_notice_title": "终端已退出 — RustShell",
+  "working_set_mib": 150.1,
+  "typed_command": "echo RUSTSHELL_IMPORTED_PROFILE_OK",
+  "screenshots": [
+    "imported-cmd.png"
+  ],
+  "normal_exit": true,
+  "exit_code": 0,
+  "stderr_bytes": 0,
+  "stdout_bytes": 0
+}

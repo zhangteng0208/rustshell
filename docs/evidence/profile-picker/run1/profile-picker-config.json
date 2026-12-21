@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "default_profile": "alpha",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "alpha",
+      "name": "Alpha probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "keys",
+        "E:\\RustShell\\target\\profile-picker-final-1\\alpha-keys.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    },
+    {
+      "id": "beta",
+      "name": "Beta probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "focus-tabs",
+        "E:\\RustShell\\target\\profile-picker-final-1\\reports"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    },
+    {
+      "id": "gamma",
+      "name": "Gamma cmd",
+      "program": "C:\\WINDOWS\\system32\\cmd.exe",
+      "args": [
+        "/D",
+        "/Q"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

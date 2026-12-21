@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-18T13:25:52.1156116+08:00",
+  "status": "ok",
+  "error": "",
+  "method": "Release RustShell + raw ConPTY focus probe (mode 1004); real foreground transitions to a short-lived WinForms fixture and back, then real Enter.",
+  "transitions": [
+    {
+      "target": "app",
+      "foreground": true
+    },
+    {
+      "target": "fixture",
+      "foreground": true
+    },
+    {
+      "target": "app",
+      "foreground": true
+    },
+    {
+      "target": "fixture",
+      "foreground": true
+    },
+    {
+      "target": "app",
+      "foreground": true
+    }
+  ],
+  "expected_hex": "1b5b4f1b5b491b5b4f1b5b49",
+  "actual_hex": "1b5b4f1b5b491b5b4f1b5b49",
+  "matches_expected_bytes": true,
+  "internal_focus_events": [
+    {
+      "direction": "out",
+      "bytes": "27, 91, 79"
+    },
+    {
+      "direction": "in",
+      "bytes": "27, 91, 73"
+    },
+    {
+      "direction": "out",
+      "bytes": "27, 91, 79"
+    },
+    {
+      "direction": "in",
+      "bytes": "27, 91, 73"
+    }
+  ],
+  "matches_internal_focus_order": true,
+  "trace_problems": [],
+  "bytes_received": 12,
+  "probe_elapsed_ms": 4144.295,
+  "probe_report": "FOCUS_OK bytes=12 elapsed_ms=4144.295 hex=1b5b4f1b5b491b5b4f1b5b49",
+  "window_title_before_enter": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell",
+  "app_exit_code": 0,
+  "forced_close": false,
+  "fixture_exit_code": 0,
+  "fixture_forced_close": false,
+  "stderr": "[rustshell:input] focus out bytes=[27, 91, 79]\n[rustshell:input] focus in bytes=[27, 91, 73]\n[rustshell:input] focus out bytes=[27, 91, 79]\n[rustshell:input] focus in bytes=[27, 91, 73]\n[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some(\"\\r\") mods=ModifiersState(0x0)\n[rustshell:input] send \"\\r\"\n[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some(\"\\r\") mods=ModifiersState(0x0)",
+  "screenshot": "E:\\RustShell\\target\\focus-smoke-run2\\focus-probe.png",
+  "executable_sha256": "E614C4E410159372220D079756F77022FE4B919694C7429D39E3AA5ED1FDE340",
+  "probe_sha256": "F86D3FFA7276B9545381F5CC2CC0C7256091DC1E21F062AA6D68E9596EA3F6CC"
+}

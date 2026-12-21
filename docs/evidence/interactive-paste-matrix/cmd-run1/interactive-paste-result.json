@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-18T13:11:23.4449978+08:00",
+  "method": "real clipboard -> Ctrl+V in release RustShell -> Enter in interactive cmd",
+  "shell": "C:\\WINDOWS\\System32\\cmd.exe",
+  "clipboard_text": "chcp 65001>nul\n>>\"%RUSTSHELL_PASTE_REPORT%\" echo PASTE_OK_LINE_1\n>>\"%RUSTSHELL_PASTE_REPORT%\" echo 你好 PASTE_CJK_2\ntitle PASTE_OK_CMD",
+  "expected_report_lines": [
+    "PASTE_OK_LINE_1",
+    "你好 PASTE_CJK_2"
+  ],
+  "actual_report_lines": [
+    "PASTE_OK_LINE_1",
+    "你好 PASTE_CJK_2"
+  ],
+  "shell_report_matches": true,
+  "report_exists_before_enter": true,
+  "title_before_enter": "C:\\WINDOWS\\System32\\cmd.exe — RustShell",
+  "title_marker_before_enter": false,
+  "window_title_after_enter": "PASTE_OK_CMD — RustShell",
+  "title_marker_seen": true,
+  "desktop_exit_code": 0,
+  "graceful_shell_exit_seen": true,
+  "forced_close": false,
+  "stderr": "",
+  "status": "ok"
+}

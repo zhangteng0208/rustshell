@@ -1,0 +1,165 @@
+{
+  "timestamp": "2026-12-18T13:36:07.4010577+08:00",
+  "status": "ok",
+  "error": "",
+  "method": "real SendInput shortcuts and OS foreground changes -> release RustShell -> three independent raw-console probes with xterm mode 1004",
+  "executable_sha256": "B408007A2DFEDC8ED0AB5311B9D60C92B794078FD615322039C0014F4FA1AEE7",
+  "probe_sha256": "B3D22E9F02C5E046B03E868135043508C1A8DC544F90F72A9E6FCC880DA70F4F",
+  "checks": {
+    "first_probe_focus_in_after_enabling_1004": true,
+    "window_focus_out_and_in_forwarded": true,
+    "new_tab_sends_out_then_in": true,
+    "shortcut_switches_send_out_and_in": true,
+    "raw_focus_notifications_total": 17,
+    "close_activates_neighbor_with_focus": true,
+    "all_raw_reports_exact": true,
+    "three_independent_probe_pids": true
+  },
+  "focus_trace": [
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "out",
+    "in",
+    "in",
+    "in"
+  ],
+  "transitions": [
+    {
+      "action": "first probe enabled 1004 while app focused",
+      "foreground": "app",
+      "expected": "in",
+      "tab": "A"
+    },
+    {
+      "action": "external fixture took foreground, then app regained it",
+      "expected": "out,in",
+      "tab": "A"
+    },
+    {
+      "action": "Ctrl+Shift+T",
+      "expected": "A:out,B:in",
+      "foreground": "app"
+    },
+    {
+      "action": "Ctrl+Shift+T",
+      "expected": "B:out,C:in",
+      "foreground": "app"
+    },
+    {
+      "action": "NextTab",
+      "expected": "out,in",
+      "foreground": "app"
+    },
+    {
+      "action": "AltTab(2)",
+      "expected": "out,in",
+      "foreground": "app"
+    },
+    {
+      "action": "AltTab(3)",
+      "expected": "out,in",
+      "foreground": "app"
+    },
+    {
+      "action": "PreviousTab",
+      "expected": "out,in",
+      "foreground": "app"
+    },
+    {
+      "action": "AltTab(1)",
+      "expected": "out,in",
+      "foreground": "app"
+    },
+    {
+      "action": "finish A, Enter closes its tab",
+      "expected": "B:in"
+    },
+    {
+      "action": "finish B, Enter closes its tab",
+      "expected": "C:in"
+    },
+    {
+      "action": "finish C, Enter closes the last window",
+      "expected": "no additional focus report"
+    }
+  ],
+  "foreground_witnesses": [
+    {
+      "target": "fixture",
+      "foreground": true
+    },
+    {
+      "target": "app",
+      "foreground": true
+    }
+  ],
+  "tab_reports": [
+    {
+      "tab": "A",
+      "report_file": "focus-1860.txt",
+      "report": "FOCUS_OK bytes=21 elapsed_ms=7626.669 hex=1b5b491b5b4f1b5b491b5b4f1b5b491b5b4f1b5b49",
+      "bytes": 21,
+      "hex": "1b5b491b5b4f1b5b491b5b4f1b5b491b5b4f1b5b49",
+      "expected_frames": [
+        "in",
+        "out",
+        "in",
+        "out",
+        "in",
+        "out",
+        "in"
+      ]
+    },
+    {
+      "tab": "B",
+      "report_file": "focus-22280.txt",
+      "report": "FOCUS_OK bytes=21 elapsed_ms=4574.917 hex=1b5b491b5b4f1b5b491b5b4f1b5b491b5b4f1b5b49",
+      "bytes": 21,
+      "hex": "1b5b491b5b4f1b5b491b5b4f1b5b491b5b4f1b5b49",
+      "expected_frames": [
+        "in",
+        "out",
+        "in",
+        "out",
+        "in",
+        "out",
+        "in"
+      ]
+    },
+    {
+      "tab": "C",
+      "report_file": "focus-11180.txt",
+      "report": "FOCUS_OK bytes=15 elapsed_ms=3967.481 hex=1b5b491b5b4f1b5b491b5b4f1b5b49",
+      "bytes": 15,
+      "hex": "1b5b491b5b4f1b5b491b5b4f1b5b49",
+      "expected_frames": [
+        "in",
+        "out",
+        "in",
+        "out",
+        "in"
+      ]
+    }
+  ],
+  "raw_stderr_path": "desktop-stderr.txt",
+  "raw_stdout_path": "desktop-stdout.txt",
+  "stdout": "",
+  "unexpected_stderr": [],
+  "desktop_exit_code": 0,
+  "normal_exit": true,
+  "forced_close": false,
+  "fixture_forced_close": false
+}

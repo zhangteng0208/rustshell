@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-12-18T17:26:10.3458862+08:00",
+  "status": "ok",
+  "error": "",
+  "method": "release GUI; real SendInput Ctrl+,/End/Right/Enter/Esc; live read-only save failure; atomic config; graceful WM_CLOSE; restart same config; raw renderer layout and fontdb inventory traces",
+  "checks": {
+    "first_release_window_created": true,
+    "first_window_dpi_reported": true,
+    "initial_real_conpty_probe_started": true,
+    "font_inventory_is_sorted_unique_and_nontrivial": true,
+    "inventory_contains_standard_serif_and_sans_monospace_faces": true,
+    "startup_reports_configured_default_and_measured_layout": true,
+    "real_ctrl_comma_opens_eight_row_sheet_on_default_font": true,
+    "real_right_attempt_reports_save_failure_and_restores_default": true,
+    "failed_atomic_save_preserves_config_bytes": true,
+    "first_writable_right_saves_and_applies_installed_consolas": true,
+    "first_saved_config_records_consolas": true,
+    "second_real_right_saves_and_applies_courier_new_with_distinct_metrics": true,
+    "second_saved_config_records_courier_new": true,
+    "enter_on_font_row_is_inert_without_save_or_rebuild": true,
+    "first_process_exits_zero_without_forced_close": true,
+    "first_sample_child_reaped": true,
+    "first_native_close_confirmation_acknowledged": true,
+    "restart_creates_fresh_real_probe_pid": true,
+    "restart_uses_saved_courier_new_before_any_input": true,
+    "restarted_settings_reports_eight_rows_and_saved_font": true,
+    "second_process_exits_zero_without_forced_close": true,
+    "second_sample_child_reaped": true,
+    "second_native_close_confirmation_acknowledged": true,
+    "eight_release_gui_screenshots_saved": true,
+    "panel_before_and_after_saved_font_are_distinct_bitmaps": true
+  },
+  "fonts_available": [
+    "Consolas",
+    "Courier New",
+    "FiraCode Nerd Font Mono",
+    "LiSu",
+    "Lucida Console",
+    "Lucida Sans Typewriter",
+    "MS Gothic",
+    "Maple Mono NF CN",
+    "NSimSun",
+    "SimSun-ExtB",
+    "SimSun-ExtG",
+    "YouYuan",
+    "ashampoo"
+  ],
+  "layout_events_first": [
+    {
+      "kind": "startup",
+      "family": "Cascadia Mono",
+      "cell_width": 13.469,
+      "cell_height": 20.0,
+      "installed": 13
+    },
+    {
+      "kind": "rollback",
+      "family": "Cascadia Mono",
+      "cell_width": 13.469,
+      "cell_height": 20.0,
+      "installed": 13,
+      "restored": true
+    },
+    {
+      "kind": "saved",
+      "family": "Consolas",
+      "cell_width": 8.247,
+      "cell_height": 20.0,
+      "installed": 13
+    },
+    {
+      "kind": "saved",
+      "family": "Courier New",
+      "cell_width": 9.001,
+      "cell_height": 20.0,
+      "installed": 13
+    }
+  ],
+  "layout_events_second": [
+    {
+      "kind": "startup",
+      "family": "Courier New",
+      "cell_width": 9.001,
+      "cell_height": 20.0,
+      "installed": 13
+    }
+  ],
+  "settings_trace_first": [
+    {
+      "kind": "open",
+      "rows": 8,
+      "selected": 0,
+      "font": "Cascadia Mono"
+    },
+    {
+      "kind": "close"
+    }
+  ],
+  "settings_trace_second": [
+    {
+      "kind": "open",
+      "rows": 8,
+      "selected": 0,
+      "font": "Courier New"
+    },
+    {
+      "kind": "close"
+    }
+  ],
+  "config_after_failure_matches_initial": true,
+  "inert_enter_config_unchanged": true,
+  "pids": {
+    "first_app": 20368,
+    "first_probe": 9156,
+    "second_app": 20496,
+    "second_probe": 22272
+  },
+  "dpi": 96,
+  "screenshots": [
+    {
+      "name": "01-baseline-default-terminal.png",
+      "bytes": 144141,
+      "sha256": "8957AA990D2CE16B107D74E18800616CF3DAD822D7B99D3B4C9E51CC6F6CCFEA"
+    },
+    {
+      "name": "02-settings-font-row-default.png",
+      "bytes": 124367,
+      "sha256": "1DF4495D3AF2DE5F8F9D6EE212E2A6114BA712F96EC5EEC7FFD24EE5CE207125"
+    },
+    {
+      "name": "03-save-failed-readonly-rollback.png",
+      "bytes": 126888,
+      "sha256": "0FA688D9EA809049B42D5502CAC265C1EF8D6F416E40DD4DDB9F2FF20F32AE94"
+    },
+    {
+      "name": "04-settings-font-consolas.png",
+      "bytes": 112035,
+      "sha256": "659797774CBF57D1047D02D3C4290C4D37F47080394AC5014395BAF2A9752956"
+    },
+    {
+      "name": "05-settings-font-courier-new.png",
+      "bytes": 88567,
+      "sha256": "A3912A9CB74E99E9805F8FC0891F2A718ABB84D93E05286510773E55BCFE005E"
+    },
+    {
+      "name": "06-applied-courier-new-terminal.png",
+      "bytes": 97564,
+      "sha256": "1FF0F7FD31FA74FA43139777BC0B9EB84227E3C6FF69E04659FC7BCE559C9B78"
+    },
+    {
+      "name": "07-restarted-courier-new-terminal.png",
+      "bytes": 96891,
+      "sha256": "4B39595CBBC08F399324EAD3DDA26DAEFEB0574EECB3F177E70649D6B324EA8F"
+    },
+    {
+      "name": "08-restarted-settings-font-persisted.png",
+      "bytes": 89383,
+      "sha256": "D147CB9B372AF1B40F1013458F289D5B27CA0F20C12DC00F4C221112B70C7A67"
+    }
+  ],
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "first_close_confirmation_acknowledged": true,
+  "second_close_confirmation_acknowledged": true,
+  "forced_close": false,
+  "children_reaped": true,
+  "unexpected_stderr": [],
+  "final_font_family": "Courier New",
+  "executable_sha256": "BFE5F260C89C546778823CB45BF4743BE7870095C4267DF2B3314823CFDE7601",
+  "probe_sha256": "DB10DF4E2FCA9944BDE5BF8AA6DD872C4A347BD7D12041F4FB1403091BF3E3C7",
+  "initial_config_sha256": "893830BE04DD747A5A0FB59453D0A97154161C3FC5F7E3F99D82E3942865FBD1",
+  "final_config_sha256": "38845D2D951B7A347CE79C4B370CC25C8A81D565EA2F849F8FAB461A4BDD74B7",
+  "completed_at": "2026-12-18T17:26:31.5629559+08:00"
+}

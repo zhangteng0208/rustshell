@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "default_profile": "interactive",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "interactive",
+      "name": "Interactive Command Prompt",
+      "program": "C:\\WINDOWS\\System32\\cmd.exe",
+      "args": [
+        "/D",
+        "/Q"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {
+        "RUSTSHELL_PASTE_REPORT": "E:\\RustShell\\docs\\evidence\\interactive-paste-matrix\\cmd-run2\\shell-report.txt"
+      }
+    }
+  ]
+}

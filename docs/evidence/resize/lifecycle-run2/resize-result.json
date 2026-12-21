@@ -1,0 +1,235 @@
+{
+  "timestamp": "2026-12-17T17:25:30.1953004+08:00",
+  "method": "MoveWindow + ShowWindow(SW_MAXIMIZE/SW_RESTORE) + real bottom-right corner drag on release RustShell + ConPTY WINDOW_BUFFER_SIZE_EVENT probe",
+  "status": "ok",
+  "dpi": 96,
+  "screen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "initial_window_rect": {
+    "width": 1136,
+    "y": 232,
+    "x": 208,
+    "height": 739
+  },
+  "small_window_rect": {
+    "width": 936,
+    "y": 232,
+    "x": 208,
+    "height": 599
+  },
+  "large_window_rect": {
+    "width": 1256,
+    "y": 232,
+    "x": 208,
+    "height": 819
+  },
+  "maximized_window_rect": {
+    "width": 1904,
+    "y": 16,
+    "x": -8,
+    "height": 1072
+  },
+  "restored_window_rect": {
+    "width": 1256,
+    "y": 232,
+    "x": 208,
+    "height": 819
+  },
+  "dragged_window_rect": {
+    "width": 1106,
+    "y": 232,
+    "x": 208,
+    "height": 735
+  },
+  "probe_initial": {
+    "cols": 102,
+    "rows": 35
+  },
+  "probe_changes": [
+    {
+      "seq": 1,
+      "cols": 81,
+      "rows": 35
+    },
+    {
+      "seq": 2,
+      "cols": 81,
+      "rows": 34
+    },
+    {
+      "seq": 3,
+      "cols": 66,
+      "rows": 34
+    },
+    {
+      "seq": 4,
+      "cols": 66,
+      "rows": 27
+    },
+    {
+      "seq": 5,
+      "cols": 90,
+      "rows": 38
+    },
+    {
+      "seq": 6,
+      "cols": 138,
+      "rows": 50
+    },
+    {
+      "seq": 7,
+      "cols": 90,
+      "rows": 50
+    },
+    {
+      "seq": 8,
+      "cols": 90,
+      "rows": 38
+    },
+    {
+      "seq": 9,
+      "cols": 89,
+      "rows": 38
+    },
+    {
+      "seq": 10,
+      "cols": 89,
+      "rows": 37
+    },
+    {
+      "seq": 11,
+      "cols": 88,
+      "rows": 37
+    },
+    {
+      "seq": 12,
+      "cols": 87,
+      "rows": 37
+    },
+    {
+      "seq": 13,
+      "cols": 87,
+      "rows": 36
+    },
+    {
+      "seq": 14,
+      "cols": 86,
+      "rows": 36
+    },
+    {
+      "seq": 15,
+      "cols": 85,
+      "rows": 36
+    },
+    {
+      "seq": 16,
+      "cols": 85,
+      "rows": 35
+    },
+    {
+      "seq": 17,
+      "cols": 84,
+      "rows": 35
+    },
+    {
+      "seq": 18,
+      "cols": 83,
+      "rows": 35
+    },
+    {
+      "seq": 19,
+      "cols": 82,
+      "rows": 35
+    },
+    {
+      "seq": 20,
+      "cols": 82,
+      "rows": 34
+    },
+    {
+      "seq": 21,
+      "cols": 81,
+      "rows": 34
+    },
+    {
+      "seq": 22,
+      "cols": 80,
+      "rows": 34
+    },
+    {
+      "seq": 23,
+      "cols": 79,
+      "rows": 34
+    },
+    {
+      "seq": 24,
+      "cols": 79,
+      "rows": 33
+    }
+  ],
+  "probe_final": {
+    "changes": 24,
+    "final_cols": 79,
+    "final_rows": 33
+  },
+  "maximized_probe_size": {
+    "seq": 6,
+    "cols": 138,
+    "rows": 50
+  },
+  "restored_probe_size": {
+    "seq": 8,
+    "cols": 90,
+    "rows": 38
+  },
+  "dragged_probe_size": {
+    "seq": 24,
+    "cols": 79,
+    "rows": 33
+  },
+  "probe_lines": [
+    "INIT cols=102 rows=35",
+    "CHANGE seq=1 cols=81 rows=35",
+    "CHANGE seq=2 cols=81 rows=34",
+    "CHANGE seq=3 cols=66 rows=34",
+    "CHANGE seq=4 cols=66 rows=27",
+    "CHANGE seq=5 cols=90 rows=38",
+    "CHANGE seq=6 cols=138 rows=50",
+    "CHANGE seq=7 cols=90 rows=50",
+    "CHANGE seq=8 cols=90 rows=38",
+    "CHANGE seq=9 cols=89 rows=38",
+    "CHANGE seq=10 cols=89 rows=37",
+    "CHANGE seq=11 cols=88 rows=37",
+    "CHANGE seq=12 cols=87 rows=37",
+    "CHANGE seq=13 cols=87 rows=36",
+    "CHANGE seq=14 cols=86 rows=36",
+    "CHANGE seq=15 cols=85 rows=36",
+    "CHANGE seq=16 cols=85 rows=35",
+    "CHANGE seq=17 cols=84 rows=35",
+    "CHANGE seq=18 cols=83 rows=35",
+    "CHANGE seq=19 cols=82 rows=35",
+    "CHANGE seq=20 cols=82 rows=34",
+    "CHANGE seq=21 cols=81 rows=34",
+    "CHANGE seq=22 cols=80 rows=34",
+    "CHANGE seq=23 cols=79 rows=34",
+    "CHANGE seq=24 cols=79 rows=33",
+    "RESIZE_OK changes=24 final_cols=79 final_rows=33"
+  ],
+  "stderr": "",
+  "checks": {
+    "initial_size_recorded": true,
+    "shrink_and_grow_events": true,
+    "columns_changed": true,
+    "rows_changed": true,
+    "unique_grid_sizes": 23,
+    "maximize_events": true,
+    "maximized_grid_grew": true,
+    "restore_events": true,
+    "restored_grid_matches_pre_maximize": true,
+    "real_corner_drag_events": true,
+    "real_corner_drag_shrank_grid": true,
+    "final_enter_delivered": true
+  }
+}

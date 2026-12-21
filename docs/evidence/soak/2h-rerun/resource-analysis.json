@@ -1,0 +1,476 @@
+{
+  "source": "soak-samples.csv; least-squares slope over wall-clock seconds, not a claim about unmeasured resources",
+  "samples": 722,
+  "sample_number_first": 1,
+  "sample_number_last": 722,
+  "all_samples_responding": true,
+  "elapsed_first_s": 0.335,
+  "elapsed_last_s": 7201.387,
+  "max_sample_gap_s": 10.103000000000009,
+  "workload_seconds": 7200.024,
+  "workload_cycles": 240,
+  "workload_lines": 36000,
+  "forced_close": false,
+  "app_exit_code": 0,
+  "stderr_bytes": 0,
+  "sha256": {
+    "soak-summary.json": "5369fb1c1e43ea8a8b401c23aca2698e6771d1bddff5f68ef13a7d6dbeaac06d",
+    "soak-samples.csv": "1e8dd6b4111e50e2345114abe4ed83f0e39ee1138f0f42c12a245c40fc6292f2",
+    "soak-config.json": "d2a17a6fd1a3464935b51dc9d41a05ab465a4e9bad2c6df23377481c1e0cb265",
+    "load-complete.txt": "865f19caac12a24e85381be2d075049eeee6e7af58149c64ac69bc383e650c2b"
+  },
+  "soak_binary_sha256": "f80e04807d656bbf019d84f022529729fa2b65a3d4994a7c189d277f7d67156a",
+  "cpu_seconds_total": 96.719,
+  "cpu_seconds_total_over_wall_seconds": 0.013430193169332019,
+  "phases": {
+    "all": {
+      "sample_count": 722,
+      "elapsed_s": [
+        0.335,
+        7201.387
+      ],
+      "metrics": {
+        "working_set_mib": {
+          "min": 34.68,
+          "max": 172.71,
+          "first": 34.68,
+          "last": 67.27,
+          "slope_per_hour": -26.045262
+        },
+        "private_mib": {
+          "min": 31.63,
+          "max": 445.74,
+          "first": 31.63,
+          "last": 445.74,
+          "slope_per_hour": 6.060957
+        },
+        "handles": {
+          "min": 329.0,
+          "max": 557.0,
+          "first": 329.0,
+          "last": 537.0,
+          "slope_per_hour": -0.722345
+        },
+        "gdi": {
+          "min": 13.0,
+          "max": 17.0,
+          "first": 13.0,
+          "last": 17.0,
+          "slope_per_hour": 0.028896
+        },
+        "user": {
+          "min": 15.0,
+          "max": 31.0,
+          "first": 15.0,
+          "last": 22.0,
+          "slope_per_hour": -0.093304
+        },
+        "threads": {
+          "min": 8.0,
+          "max": 28.0,
+          "first": 8.0,
+          "last": 19.0,
+          "slope_per_hour": -0.829132
+        }
+      }
+    },
+    "first_120s": {
+      "sample_count": 12,
+      "elapsed_s": [
+        0.335,
+        110.015
+      ],
+      "metrics": {
+        "working_set_mib": {
+          "min": 34.68,
+          "max": 160.62,
+          "first": 34.68,
+          "last": 160.62,
+          "slope_per_hour": 1858.740145
+        },
+        "private_mib": {
+          "min": 31.63,
+          "max": 428.32,
+          "first": 31.63,
+          "last": 428.32,
+          "slope_per_hour": 5595.789497
+        },
+        "handles": {
+          "min": 329.0,
+          "max": 557.0,
+          "first": 329.0,
+          "last": 557.0,
+          "slope_per_hour": 3178.488987
+        },
+        "gdi": {
+          "min": 13.0,
+          "max": 17.0,
+          "first": 13.0,
+          "last": 17.0,
+          "slope_per_hour": 81.764253
+        },
+        "user": {
+          "min": 15.0,
+          "max": 24.0,
+          "first": 15.0,
+          "last": 22.0,
+          "slope_per_hour": 73.951773
+        },
+        "threads": {
+          "min": 8.0,
+          "max": 28.0,
+          "first": 8.0,
+          "last": 24.0,
+          "slope_per_hour": 103.534753
+        }
+      }
+    },
+    "minutes_15_to_60": {
+      "sample_count": 270,
+      "elapsed_s": [
+        900.048,
+        3590.047
+      ],
+      "metrics": {
+        "working_set_mib": {
+          "min": 62.81,
+          "max": 77.7,
+          "first": 70.3,
+          "last": 71.71,
+          "slope_per_hour": 6.031871
+        },
+        "private_mib": {
+          "min": 444.18,
+          "max": 445.32,
+          "first": 444.18,
+          "last": 445.32,
+          "slope_per_hour": 2.012822
+        },
+        "handles": {
+          "min": 538.0,
+          "max": 544.0,
+          "first": 538.0,
+          "last": 538.0,
+          "slope_per_hour": -0.067813
+        },
+        "gdi": {
+          "min": 17.0,
+          "max": 17.0,
+          "first": 17.0,
+          "last": 17.0,
+          "slope_per_hour": 0.0
+        },
+        "user": {
+          "min": 22.0,
+          "max": 22.0,
+          "first": 22.0,
+          "last": 22.0,
+          "slope_per_hour": 0.0
+        },
+        "threads": {
+          "min": 19.0,
+          "max": 20.0,
+          "first": 19.0,
+          "last": 19.0,
+          "slope_per_hour": -0.323955
+        }
+      }
+    },
+    "last_hour": {
+      "sample_count": 362,
+      "elapsed_s": [
+        3600.007,
+        7201.387
+      ],
+      "metrics": {
+        "working_set_mib": {
+          "min": 62.43,
+          "max": 77.32,
+          "first": 71.71,
+          "last": 67.27,
+          "slope_per_hour": -3.773284
+        },
+        "private_mib": {
+          "min": 445.32,
+          "max": 445.74,
+          "first": 445.32,
+          "last": 445.74,
+          "slope_per_hour": 0.250477
+        },
+        "handles": {
+          "min": 536.0,
+          "max": 544.0,
+          "first": 538.0,
+          "last": 537.0,
+          "slope_per_hour": 2.341543
+        },
+        "gdi": {
+          "min": 17.0,
+          "max": 17.0,
+          "first": 17.0,
+          "last": 17.0,
+          "slope_per_hour": 0.0
+        },
+        "user": {
+          "min": 22.0,
+          "max": 25.0,
+          "first": 22.0,
+          "last": 22.0,
+          "slope_per_hour": 0.009108
+        },
+        "threads": {
+          "min": 19.0,
+          "max": 19.0,
+          "first": 19.0,
+          "last": 19.0,
+          "slope_per_hour": 0.0
+        }
+      }
+    },
+    "last_30min": {
+      "sample_count": 182,
+      "elapsed_s": [
+        5400.009,
+        7201.387
+      ],
+      "metrics": {
+        "working_set_mib": {
+          "min": 62.43,
+          "max": 76.98,
+          "first": 65.52,
+          "last": 67.27,
+          "slope_per_hour": 0.533031
+        },
+        "private_mib": {
+          "min": 445.7,
+          "max": 445.74,
+          "first": 445.7,
+          "last": 445.74,
+          "slope_per_hour": 0.105365
+        },
+        "handles": {
+          "min": 537.0,
+          "max": 544.0,
+          "first": 538.0,
+          "last": 537.0,
+          "slope_per_hour": -2.23577
+        },
+        "gdi": {
+          "min": 17.0,
+          "max": 17.0,
+          "first": 17.0,
+          "last": 17.0,
+          "slope_per_hour": 0.0
+        },
+        "user": {
+          "min": 22.0,
+          "max": 25.0,
+          "first": 22.0,
+          "last": 22.0,
+          "slope_per_hour": -0.067733
+        },
+        "threads": {
+          "min": 19.0,
+          "max": 19.0,
+          "first": 19.0,
+          "last": 19.0,
+          "slope_per_hour": 0.0
+        }
+      }
+    },
+    "after_10min": {
+      "sample_count": 662,
+      "elapsed_s": [
+        600.05,
+        7201.387
+      ],
+      "metrics": {
+        "working_set_mib": {
+          "min": 62.43,
+          "max": 172.71,
+          "first": 170.6,
+          "last": 67.27,
+          "slope_per_hour": -7.419672
+        },
+        "private_mib": {
+          "min": 437.64,
+          "max": 445.74,
+          "first": 437.64,
+          "last": 445.74,
+          "slope_per_hour": 1.441273
+        },
+        "handles": {
+          "min": 536.0,
+          "max": 544.0,
+          "first": 538.0,
+          "last": 537.0,
+          "slope_per_hour": 0.495199
+        },
+        "gdi": {
+          "min": 17.0,
+          "max": 17.0,
+          "first": 17.0,
+          "last": 17.0,
+          "slope_per_hour": 0.0
+        },
+        "user": {
+          "min": 22.0,
+          "max": 25.0,
+          "first": 22.0,
+          "last": 22.0,
+          "slope_per_hour": 0.010424
+        },
+        "threads": {
+          "min": 19.0,
+          "max": 21.0,
+          "first": 19.0,
+          "last": 19.0,
+          "slope_per_hour": -0.119707
+        }
+      }
+    }
+  },
+  "private_mib_step_times_s": [
+    {
+      "elapsed_s": 10.025,
+      "private_mib": 423.09
+    },
+    {
+      "elapsed_s": 40.036,
+      "private_mib": 423.14
+    },
+    {
+      "elapsed_s": 70.11,
+      "private_mib": 426.11
+    },
+    {
+      "elapsed_s": 100.065,
+      "private_mib": 428.32
+    },
+    {
+      "elapsed_s": 140.054,
+      "private_mib": 428.28
+    },
+    {
+      "elapsed_s": 190.086,
+      "private_mib": 429.59
+    },
+    {
+      "elapsed_s": 210.026,
+      "private_mib": 429.56
+    },
+    {
+      "elapsed_s": 270.101,
+      "private_mib": 429.53
+    },
+    {
+      "elapsed_s": 280.058,
+      "private_mib": 431.62
+    },
+    {
+      "elapsed_s": 290.039,
+      "private_mib": 431.68
+    },
+    {
+      "elapsed_s": 310.004,
+      "private_mib": 431.79
+    },
+    {
+      "elapsed_s": 370.001,
+      "private_mib": 431.8
+    },
+    {
+      "elapsed_s": 400.038,
+      "private_mib": 433.89
+    },
+    {
+      "elapsed_s": 410.111,
+      "private_mib": 433.77
+    },
+    {
+      "elapsed_s": 470.011,
+      "private_mib": 433.73
+    },
+    {
+      "elapsed_s": 490.092,
+      "private_mib": 435.83
+    },
+    {
+      "elapsed_s": 510.068,
+      "private_mib": 435.8
+    },
+    {
+      "elapsed_s": 580.01,
+      "private_mib": 437.64
+    },
+    {
+      "elapsed_s": 610.021,
+      "private_mib": 437.7
+    },
+    {
+      "elapsed_s": 670.069,
+      "private_mib": 439.79
+    },
+    {
+      "elapsed_s": 680.022,
+      "private_mib": 439.73
+    },
+    {
+      "elapsed_s": 790.019,
+      "private_mib": 442.08
+    },
+    {
+      "elapsed_s": 880.022,
+      "private_mib": 444.18
+    },
+    {
+      "elapsed_s": 960.048,
+      "private_mib": 444.21
+    },
+    {
+      "elapsed_s": 1080.04,
+      "private_mib": 444.18
+    },
+    {
+      "elapsed_s": 1730.106,
+      "private_mib": 444.81
+    },
+    {
+      "elapsed_s": 1740.102,
+      "private_mib": 444.82
+    },
+    {
+      "elapsed_s": 1870.092,
+      "private_mib": 444.95
+    },
+    {
+      "elapsed_s": 1900.074,
+      "private_mib": 445.2
+    },
+    {
+      "elapsed_s": 1930.064,
+      "private_mib": 445.32
+    },
+    {
+      "elapsed_s": 3880.003,
+      "private_mib": 445.57
+    },
+    {
+      "elapsed_s": 4090.061,
+      "private_mib": 445.7
+    },
+    {
+      "elapsed_s": 5990.041,
+      "private_mib": 445.71
+    },
+    {
+      "elapsed_s": 6010.006,
+      "private_mib": 445.74
+    }
+  ],
+  "limits": [
+    "Process Working Set and Private Bytes only; GPU driver allocations and committed page-file backing not attributed",
+    "Synthetic output/idle session, not idle-CPU acceptance",
+    "2h observation; 8h lifetime evidence still pending"
+  ]
+}

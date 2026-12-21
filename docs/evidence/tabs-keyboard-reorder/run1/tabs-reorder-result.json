@@ -1,0 +1,103 @@
+{
+  "timestamp": "2026-12-18T14:07:04.6036183+08:00",
+  "status": "ok",
+  "error": "",
+  "input_mode": "Keyboard",
+  "method": "real SendInput Ctrl+Shift+Left/Right, Ctrl+Tab, pointer clicks and clipboard shortcuts -> release RustShell -> three independent interactive pwsh processes",
+  "executable_sha256": "D57B1725F91742D1000616D4742B0274E8FF3503B62388C44F53526B2868B831",
+  "dpi": 0,
+  "checks": {
+    "alpha_started_in_slot_0": true,
+    "three_tabs_own_distinct_shells": true,
+    "first_left_key_moves_charlie_from_slot_2_to_1": true,
+    "second_left_key_moves_active_tab_to_first_slot": true,
+    "left_key_at_first_slot_is_delivered_without_wrap_or_move": true,
+    "keyboard_moved_active_tab_keeps_original_shell": true,
+    "next_tab_follows_reordered_slot_order": true,
+    "right_key_moves_previously_background_tab_one_slot": true,
+    "keyboard_moved_background_then_active_tab_keeps_original_shell": true,
+    "keyboard_trace_records_exactly_three_key_origin_moves": true,
+    "right_key_at_last_slot_is_delivered_without_wrap_or_move": true,
+    "middle_slot_now_selects_bravo_shell": true,
+    "right_slot_now_selects_alpha_shell": true,
+    "clicks_do_not_reorder": true,
+    "native_close_confirmation_shown": true,
+    "window_exit_code_zero": true,
+    "all_three_shell_children_reaped": true
+  },
+  "pids": {
+    "ALPHA": 3448,
+    "BRAVO": 8040,
+    "CHARLIE": 19820
+  },
+  "tab_ids_in_creation_order": {
+    "ALPHA": 1,
+    "BRAVO": 2,
+    "CHARLIE": 3
+  },
+  "reorder_trace": [
+    {
+      "id": 3,
+      "from": 2,
+      "to": 1,
+      "order": [
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "id": 3,
+      "from": 1,
+      "to": 0,
+      "order": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "id": 1,
+      "from": 1,
+      "to": 2,
+      "order": [
+        3,
+        2,
+        1
+      ]
+    }
+  ],
+  "keymove_trace": [
+    {
+      "id": 3,
+      "from": 2,
+      "to": 1
+    },
+    {
+      "id": 3,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "id": 1,
+      "from": 1,
+      "to": 2
+    }
+  ],
+  "shell_reports": [
+    "TAB=ALPHA pid=3448",
+    "TAB=BRAVO pid=8040",
+    "TAB=CHARLIE pid=19820",
+    "ACTIVE=CHARLIE pid=19820",
+    "ACTIVE=ALPHA pid=3448",
+    "CLICK=BRAVO pid=8040",
+    "CLICK=ALPHA pid=3448"
+  ],
+  "stderr_path": "desktop-stderr.txt",
+  "stdout_path": "desktop-stdout.txt",
+  "unexpected_stderr": [],
+  "stdout": "",
+  "desktop_exit_code": 0,
+  "normal_exit": true,
+  "forced_close": false
+}

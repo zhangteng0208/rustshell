@@ -1,0 +1,6 @@
+RustShell: 读取配置 E:\RustShell\target\error-matrix\invalid.json 失败: invalid JSON in E:\RustShell\target\error-matrix\invalid.json: key must be a string at line 1 column 3: key must be a string at line 1 column 3
+Error: 读取配置 E:\RustShell\target\error-matrix\invalid.json 失败
+
+Caused by:
+    0: invalid JSON in E:\RustShell\target\error-matrix\invalid.json: key must be a string at line 1 column 3
+    1: key must be a string at line 1 column 3

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "resize",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "resize",
+      "name": "Resize Event Probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "resize",
+        "E:\\RustShell\\docs\\evidence\\resize\\run2\\probe-resize-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

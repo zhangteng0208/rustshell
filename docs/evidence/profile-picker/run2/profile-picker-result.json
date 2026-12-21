@@ -1,0 +1,221 @@
+{
+  "timestamp": "2026-12-18T16:52:44.9706583+08:00",
+  "status": "ok",
+  "error": "",
+  "checks": {
+    "release_window_created": true,
+    "window_dpi_reported": true,
+    "alpha_raw_probe_started_and_awaits_input": true,
+    "no_profile_spawned_before_picker": true,
+    "shortcut_opens_three_profiles_with_current_selected": true,
+    "printable_x_delivered_to_window": true,
+    "printable_x_does_not_change_picker_or_spawn": true,
+    "escape_cancels_without_confirm": true,
+    "cancel_spawns_no_probe": true,
+    "ignored_character_not_queued_in_original_shell": true,
+    "alpha_keys_report_contains_only_sentinel_after_cancel": true,
+    "reopen_on_alpha_starts_at_alpha": true,
+    "enter_confirms_beta_index_one": true,
+    "confirmed_beta_spawns_real_probe_process": true,
+    "original_alpha_tab_preserved_after_probe_finished": true,
+    "reopen_from_beta_preselects_active_profile": true,
+    "beta_cancel_keeps_probe_and_alpha_unchanged": true,
+    "duplicate_tab_uses_probe_not_default_pwsh": true,
+    "duplicate_beta_is_distinct_real_probe_process": true,
+    "both_beta_tabs_are_alive": true,
+    "duplication_adds_no_picker_event": true,
+    "picker_trace_matches_navigation_cancel_confirm_and_preselection": true,
+    "eight_gui_evidence_screenshots_saved": true,
+    "release_exit_zero_without_forced_close": true,
+    "alpha_and_both_probe_children_reaped": true,
+    "stderr_contains_only_runtime_trace_and_keyboard_diagnostics": true
+  },
+  "expected_events": [
+    {
+      "kind": "open",
+      "count": 3,
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 1
+    },
+    {
+      "kind": "select",
+      "selected": 2
+    },
+    {
+      "kind": "select",
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 2
+    },
+    {
+      "kind": "select",
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 2
+    },
+    {
+      "kind": "cancel"
+    },
+    {
+      "kind": "open",
+      "count": 3,
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 1
+    },
+    {
+      "kind": "confirm",
+      "selected": 1
+    },
+    {
+      "kind": "open",
+      "count": 3,
+      "selected": 1
+    },
+    {
+      "kind": "cancel"
+    }
+  ],
+  "actual_events": [
+    {
+      "kind": "open",
+      "count": 3,
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 1
+    },
+    {
+      "kind": "select",
+      "selected": 2
+    },
+    {
+      "kind": "select",
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 2
+    },
+    {
+      "kind": "select",
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 2
+    },
+    {
+      "kind": "cancel"
+    },
+    {
+      "kind": "open",
+      "count": 3,
+      "selected": 0
+    },
+    {
+      "kind": "select",
+      "selected": 1
+    },
+    {
+      "kind": "confirm",
+      "selected": 1
+    },
+    {
+      "kind": "open",
+      "count": 3,
+      "selected": 1
+    },
+    {
+      "kind": "cancel"
+    }
+  ],
+  "alpha_keys_report": "KEYS_OK bytes=7 elapsed_ms=8634.589 hex=1b5b32343b357e",
+  "alpha_ready_marker": true,
+  "pids": {
+    "alpha_probe": 21016,
+    "beta_probe_first": 8096,
+    "beta_probe_duplicate": 2280
+  },
+  "dpi": 96,
+  "screenshots": [
+    {
+      "name": "01-picker-open-alpha.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "02-picker-beta-selected.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "03-picker-gamma-selected.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "04-after-cancel-alpha-recovered.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "05-beta-confirmed-new-tab.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "06-picker-prefers-current-beta.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "07-duplicated-beta-independent-tab.png",
+      "title": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe — RustShell"
+    },
+    {
+      "name": "08-alpha-original-tab-preserved.png",
+      "title": "终端已退出 — RustShell"
+    }
+  ],
+  "ready_markers": [
+    "focus-2280.txt.ready",
+    "focus-8096.txt.ready"
+  ],
+  "desktop_exit_code": 0,
+  "desktop_forced_close": false,
+  "children_reaped": true,
+  "unexpected_stderr": [],
+  "stderr": "[rustshell:event] window Focused(true)\n[rustshell:event] window Resized(PhysicalSize { width: 1400, height: 732 })\n[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })\n[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })\n[rustshell:input] focus in bytes=[27, 91, 73]\n[rustshell:event] pty received_bytes=765 closed_events=0\n[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Pressed code=Code(KeyN) logical=Character(\"N\") text=Some(\"N\") mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:event] profile_picker open count=3 selected=0\n[rustshell:input] key state=Released code=Code(KeyN) logical=Character(\"N\") text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:event] window Focused(false)\n[rustshell:input] focus out bytes=[27, 91, 79]\n[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:event] window RedrawRequested\n[rustshell:event] window Focused(true)\n[rustshell:input] focus in bytes=[27, 91, 73]\n[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=1\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=2\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=0\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(End) logical=Named(End) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=2\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(End) logical=Named(End) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=0\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(ArrowUp) logical=Named(ArrowUp) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=2\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(ArrowUp) logical=Named(ArrowUp) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(KeyX) logical=Character(\"x\") text=Some(\"x\") mods=ModifiersState(0x0)\n[rustshell:input] key state=Released code=Code(KeyX) logical=Character(\"x\") text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(Escape) logical=Named(Escape) text=Some(\"\\u{1b}\") mods=ModifiersState(0x0)\n[rustshell:event] profile_picker cancel\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(Escape) logical=Named(Escape) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Pressed code=Unidentified(Windows(0xE058)) logical=Named(F12) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] send \"\\u{1b}[24;5~\"\n[rustshell:event] pty received_bytes=56 closed_events=0\n[rustshell:event] window RedrawRequested\n[rustshell:event] pty received_bytes=16 closed_events=0\n[rustshell:event] pty received_bytes=0 closed_events=1\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Unidentified(Windows(0xE058)) logical=Named(F12) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Pressed code=Code(KeyN) logical=Character(\"N\") text=Some(\"N\") mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:event] profile_picker open count=3 selected=0\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(KeyN) logical=Character(\"N\") text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:event] profile_picker select=1\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some(\"\\r\") mods=ModifiersState(0x0)\n[rustshell:event] profile_picker confirm=1\n[rustshell:event] window RedrawRequested\n[rustshell:input] focus in bytes=[27, 91, 73]\n[rustshell:event] pty received_bytes=245 closed_events=0\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Pressed code=Code(KeyN) logical=Character(\"N\") text=Some(\"N\") mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:event] profile_picker open count=3 selected=1\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(KeyN) logical=Character(\"N\") text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Pressed code=Code(Escape) logical=Named(Escape) text=Some(\"\\u{1b}\") mods=ModifiersState(0x0)\n[rustshell:event] profile_picker cancel\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(Escape) logical=Named(Escape) text=None mods=ModifiersState(0x0)\n[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Pressed code=Code(KeyT) logical=Character(\"T\") text=Some(\"T\") mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] focus out bytes=[27, 91, 79]\n[rustshell:event] window RedrawRequested\n[rustshell:input] focus in bytes=[27, 91, 73]\n[rustshell:event] pty received_bytes=16 closed_events=0\n[rustshell:event] pty received_bytes=229 closed_events=0\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(KeyT) logical=Character(\"T\") text=None mods=ModifiersState(SHIFT | CONTROL)\n[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)\n[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Pressed code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(ALT)\n[rustshell:input] key state=Pressed code=Code(Digit1) logical=Character(\"1\") text=Some(\"1\") mods=ModifiersState(ALT)\n[rustshell:input] focus out bytes=[27, 91, 79]\n[rustshell:event] window RedrawRequested\n[rustshell:input] key state=Released code=Code(Digit1) logical=Character(\"1\") text=None mods=ModifiersState(ALT)\n[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)\n[rustshell:event] window RedrawRequested\n[rustshell:event] window Focused(false)\n[rustshell:event] window Focused(true)",
+  "stdout": "",
+  "executable_sha256": "AC4A4F3FC8E4304EF56AB353DBEB3036A394DEB5FDFB0F356AE628368C9F1778",
+  "probe_sha256": "DB10DF4E2FCA9944BDE5BF8AA6DD872C4A347BD7D12041F4FB1403091BF3E3C7",
+  "config": {
+    "default_profile": "alpha",
+    "profiles": [
+      {
+        "id": "alpha",
+        "name": "Alpha probe",
+        "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+        "args": [
+          "keys",
+          "E:\\RustShell\\target\\profile-picker-final-2\\alpha-keys.txt"
+        ]
+      },
+      {
+        "id": "beta",
+        "name": "Beta probe",
+        "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe"
+      },
+      {
+        "id": "gamma",
+        "name": "Gamma cmd",
+        "program": "C:\\WINDOWS\\system32\\cmd.exe"
+      }
+    ]
+  }
+}

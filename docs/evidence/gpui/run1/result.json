@@ -1,0 +1,166 @@
+{
+  "timestamp": "2026-12-19T14:43:49.1424978+08:00",
+  "method": "RustShell GPUI release + isolated real pwsh fixture + native SendInput keyboard and mouse + PrintWindow",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-gpui.exe",
+  "executable_sha256": "620B46571AD5028C3B6E26EE4AE44CD92DAF556CE71616CECFEBC6463A7D8BDA",
+  "isolated_config": "E:\\RustShell\\target\\gpui-final-1\\settings.json",
+  "screenshots": {
+    "baseline": "E:\\RustShell\\target\\gpui-final-1\\01-terminal-baseline.png",
+    "typed_input": "E:\\RustShell\\target\\gpui-final-1\\01b-terminal-after-typed-input.png",
+    "modal_open": "E:\\RustShell\\target\\gpui-final-1\\02-settings-modal-open.png",
+    "line_height": "E:\\RustShell\\target\\gpui-final-1\\03-settings-line-height-adjusted.png",
+    "cursor_style": "E:\\RustShell\\target\\gpui-final-1\\04-settings-cursor-style-activated.png",
+    "after_close": "E:\\RustShell\\target\\gpui-final-1\\05-terminal-live-settings-applied.png",
+    "font_size": "E:\\RustShell\\target\\gpui-final-1\\06-settings-font-size-adjusted.png",
+    "restarted": "E:\\RustShell\\target\\gpui-final-1\\07-restarted-terminal.png",
+    "restarted_modal": "E:\\RustShell\\target\\gpui-final-1\\08-restarted-settings-modal.png"
+  },
+  "checks": {
+    "native_window_is_visible_and_titled": true,
+    "gpui_started_a_real_pty_child": true,
+    "single_pwsh_fixture_child_is_running": true,
+    "baseline_paints_terminal_surface_text_and_six_ansi_colors": true,
+    "typed_keys_reach_the_real_conpty_child": true,
+    "settings_is_a_real_occluding_card_not_a_terminal_repaint_only": true,
+    "right_arrow_edits_line_height_and_persists": true,
+    "closing_modal_restores_undimmed_colored_terminal": true,
+    "home_then_right_edits_font_size_and_persists": true,
+    "first_process_and_pwsh_child_exited_cleanly": true,
+    "restart_has_single_pwsh_fixture_child": true,
+    "restart_repaints_undimmed_colored_terminal_after_font_change": true,
+    "second_process_and_pwsh_child_exited_cleanly": true
+  },
+  "logs": {
+    "first_start": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21544 size=80x24",
+      "[rustshell:gpui] layout cols=125 rows=32 cell_width=8.789 line_height=20.100"
+    ],
+    "first": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=21544 size=80x24",
+      "[rustshell:gpui] layout cols=125 rows=32 cell_width=8.789 line_height=20.100",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=1 label=行高 value=1.39 × saved=true",
+      "[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.850",
+      "[rustshell:gpui:event] settings activate row=3 label=光标样式 value=细线 saved=true",
+      "[rustshell:gpui:event] settings close",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true",
+      "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=22.240"
+    ],
+    "second": [
+      "[rustshell:gpui] started profile=gpui-sample program=C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe pid=22296 size=80x24",
+      "[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=22.240",
+      "[rustshell:gpui:event] settings open rows=10",
+      "[rustshell:gpui:event] settings close"
+    ]
+  },
+  "first_pid": 18284,
+  "first_title": "GPUI Fixture — RustShell GPUI",
+  "first_child_pid": 21544,
+  "pixels_baseline": {
+    "width": 1136,
+    "height": 759,
+    "colors": {
+      "#000000": 770712,
+      "#f0f0fa": 955,
+      "#e06c75": 1400,
+      "#98c379": 1400,
+      "#e5c07b": 1400,
+      "#61afef": 1400,
+      "#c678dd": 1400,
+      "#56b6c2": 1420
+    }
+  },
+  "input_ack": "gpuipass",
+  "pixels_modal": {
+    "width": 1136,
+    "height": 759,
+    "colors": {
+      "#101720": 100655,
+      "#141d28": 187057,
+      "#1b2c3e": 20882,
+      "#050913": 0,
+      "#000000": 20787
+    }
+  },
+  "line_height_after_right": 1.39,
+  "cursor_style_after_enter": "beam",
+  "pixels_after_close": {
+    "width": 1136,
+    "height": 759,
+    "colors": {
+      "#000000": 770328,
+      "#f0f0fa": 1055,
+      "#e06c75": 1400,
+      "#98c379": 1400,
+      "#e5c07b": 1400,
+      "#61afef": 1400,
+      "#c678dd": 1400,
+      "#56b6c2": 1420
+    }
+  },
+  "font_size_after_right": 16.0,
+  "first_exit_code": 0,
+  "second_pid": 4836,
+  "second_child_pid": 22296,
+  "pixels_restarted": {
+    "width": 1136,
+    "height": 759,
+    "colors": {
+      "#000000": 768595,
+      "#f0f0fa": 1130,
+      "#e06c75": 1650,
+      "#98c379": 1650,
+      "#e5c07b": 1650,
+      "#61afef": 1650,
+      "#c678dd": 1650,
+      "#56b6c2": 1650
+    }
+  },
+  "second_exit_code": 0,
+  "stdout_bytes": [
+    0,
+    0
+  ],
+  "status": "ok",
+  "passed": true,
+  "completed_at": "2026-12-19T14:44:39.0234170+08:00",
+  "screenshot_hashes": {
+    "01-terminal-baseline.png": {
+      "bytes": 14815,
+      "sha256": "487EC9373517FF7A16005E1A03F926A8A73214C8BFF372C8889241E2F47E5C31"
+    },
+    "01b-terminal-after-typed-input.png": {
+      "bytes": 15397,
+      "sha256": "E44D25643B97BA81CA71F258A2BF84D4FA5C5174390FB8440ECFB71193EBE778"
+    },
+    "02-settings-modal-open.png": {
+      "bytes": 39765,
+      "sha256": "D8E764C5EC96B3D265A33FAF30AC82311EFC693CE0433FEBEC37879FA0D8806F"
+    },
+    "03-settings-line-height-adjusted.png": {
+      "bytes": 39546,
+      "sha256": "2564D490D314299F7205EC6E78356C58334EAF3AE9B85612E83CE1B9A2EAE701"
+    },
+    "04-settings-cursor-style-activated.png": {
+      "bytes": 39673,
+      "sha256": "994EAAA8370372E89ECAD5EA42926C535FC5AEEBFF1F56F8B40032185A81F145"
+    },
+    "05-terminal-live-settings-applied.png": {
+      "bytes": 15393,
+      "sha256": "006D75B906EF9E379FAB924105E4A5492EE7D5AFC46F01CE126E6FFED5D6D83A"
+    },
+    "06-settings-font-size-adjusted.png": {
+      "bytes": 39830,
+      "sha256": "908E9DB4B304672477986702D7092AFF12CA0AE63F7CD006F73A32B8C2686067"
+    },
+    "07-restarted-terminal.png": {
+      "bytes": 15160,
+      "sha256": "2A9F96AB04721187197A7EE9E58AC1D1C58A22EC2752F8B20C2E46EE4610B505"
+    },
+    "08-restarted-settings-modal.png": {
+      "bytes": 39663,
+      "sha256": "CBD12F78F7671A23F4B21F69867CC68E1026F2E89B4F252ECCAE719FFB4EE6AD"
+    }
+  }
+}

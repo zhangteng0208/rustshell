@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-17T16:48:48.8571384+08:00",
+  "method": "physical mouse drag; Ctrl+C with selection; Ctrl+C with empty selection",
+  "expected_text": "SELECTION ALPHA 0123456789 first row\nSELECTION BRAVO 中文 mixed second row\nSELECTION CHARLIE 9876543210 third row",
+  "clipboard_after_drag": "rustshell-selection-sentinel-c49f13a6edba46318501fecded147304",
+  "clipboard_after_copy": "SELECTION ALPHA 0123456789 first row\nSELECTION BRAVO 中文 mixed second row\nSELECTION CHARLIE 9876543210 third row",
+  "copy_on_select_stayed_off": true,
+  "selection_copied": true,
+  "ctrl_c_reached_shell": true,
+  "terminal_exit_title": "终端已退出 — RustShell",
+  "stderr": "",
+  "screen_drag": "228,283 -> 736,323",
+  "dpi": 96,
+  "status": "ok"
+}

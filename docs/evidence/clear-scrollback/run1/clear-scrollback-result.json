@@ -1,0 +1,81 @@
+{
+  "status": "ok",
+  "error": "",
+  "timestamp": "2026-12-19T10:25:54.7013228+08:00",
+  "completed_at": "2026-12-19T10:26:03.8984404+08:00",
+  "method": "Release GUI, real foreground input; isolated raw ConPTY probe, no mouse reporting",
+  "input_mode": "real SendInput Ctrl+Shift+Home/Ctrl+Shift+K/Ctrl+V q/Enter; extended scancode for Home only",
+  "scroll_trace": [
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 130,
+      "history": 130,
+      "alternate": false
+    },
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 0,
+      "history": 0,
+      "alternate": false
+    }
+  ],
+  "clear_trace": [
+    {
+      "previous_history": 130,
+      "changed": true,
+      "before": 130,
+      "offset": 0,
+      "history": 0,
+      "alternate": false
+    },
+    {
+      "previous_history": 0,
+      "changed": false,
+      "before": 0,
+      "offset": 0,
+      "history": 0,
+      "alternate": false
+    }
+  ],
+  "checks": {
+    "probe_ready": true,
+    "starts_at_live_bottom_without_viewport_actions": true,
+    "local_ctrl_shift_home_reaches_nonempty_history": true,
+    "first_clear_discards_retained_history_and_returns_live": true,
+    "raw_child_still_running_after_clear": true,
+    "repeated_clear_is_a_noop": true,
+    "top_without_history_stays_at_live_offset": true,
+    "raw_child_has_not_reported_before_enter": true,
+    "real_q_only_reaches_raw_child_after_local_shortcuts": true,
+    "baseline_restored_noop_and_empty_top_are_pixel_identical": true,
+    "clean_stdout": true,
+    "no_unexpected_stderr": true,
+    "normal_desktop_exit": true
+  },
+  "probe_report": "SCROLLKEYS_OK bytes=1 elapsed_ms=7048.916 hex=71",
+  "probe_bytes": 1,
+  "probe_hex": "71",
+  "app_exit_code": 0,
+  "forced_close": false,
+  "unexpected_stderr": [],
+  "executable_sha256": "54C0BAE0CC506C43C0AFD70E8AFC3BE85E062B797477FAB15A58EB86A5E69B08",
+  "probe_sha256": "A82BAA45B8620012B447889307BD3CB651ED4C461171B9B9692CA0CD69C7092A",
+  "screenshots": [
+    "01-live-bottom.png",
+    "02-history-top.png",
+    "03-cleared-at-live.png",
+    "04-second-clear-noop.png",
+    "05-top-with-empty-history.png",
+    "06-probe-exited-after-clear.png"
+  ],
+  "screenshot_sha256": {
+    "01-live-bottom.png": "12F6B15CA923A421947C999FD3FEC3254A4B13002110DC4BF7910105B58A2CA8",
+    "02-history-top.png": "F8A8EB3D782638641BDCFCC908290E80E4B69CB7736142DB75F302A220A64354",
+    "03-cleared-at-live.png": "12F6B15CA923A421947C999FD3FEC3254A4B13002110DC4BF7910105B58A2CA8",
+    "04-second-clear-noop.png": "12F6B15CA923A421947C999FD3FEC3254A4B13002110DC4BF7910105B58A2CA8",
+    "05-top-with-empty-history.png": "12F6B15CA923A421947C999FD3FEC3254A4B13002110DC4BF7910105B58A2CA8",
+    "06-probe-exited-after-clear.png": "37CB5283AA9B93A5251ACF309AE37E40730EB80CC083891F5DE7E0C1A7A7D469"
+  }
+}

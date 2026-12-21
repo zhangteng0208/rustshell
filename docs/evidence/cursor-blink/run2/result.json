@@ -1,0 +1,315 @@
+{
+  "timestamp": "2026-12-18T14:39:20.2116906+08:00",
+  "method": "release GUI -> native input -> opt-in cursor blink -> hidden-state input -> settings modal -> persisted disable",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-desktop.exe",
+  "executable_sha256": "0108B58C5991DC32214B44F2DF426EBBCE1D1E158726EFEAEEC1E9CAD33A12A8",
+  "isolated_config": "E:\\RustShell\\target\\cursor-blink-final-2\\settings.json",
+  "screenshots": {
+    "panel_before_enable": "E:\\RustShell\\target\\cursor-blink-final-2\\01-panel-blink-off.png",
+    "panel_after_enable": "E:\\RustShell\\target\\cursor-blink-final-2\\02-panel-blink-enabled.png",
+    "hidden": "E:\\RustShell\\target\\cursor-blink-final-2\\03-blink-hidden.png",
+    "visible": "E:\\RustShell\\target\\cursor-blink-final-2\\04-blink-visible.png",
+    "activity_visible": "E:\\RustShell\\target\\cursor-blink-final-2\\05-blink-activity-visible.png",
+    "panel_enabled_pause": "E:\\RustShell\\target\\cursor-blink-final-2\\06-panel-blink-on.png",
+    "panel_after_disable": "E:\\RustShell\\target\\cursor-blink-final-2\\07-panel-blink-off.png"
+  },
+  "checks": {
+    "default_is_off": true,
+    "default_off_no_blink": true,
+    "default_off_no_present": true,
+    "enable_saved_atomically": true,
+    "first_normal_exit": true,
+    "first_stderr_only_diagnostics": true,
+    "blink_alternates_without_input": true,
+    "blink_intervals_bounded": true,
+    "hidden_and_visible_screenshots_differ": true,
+    "activity_visible_screenshot_matches_visible": true,
+    "hidden_state_input_restores_visibility": true,
+    "activity_defers_next_hide": true,
+    "modal_pauses_blink": true,
+    "modal_at_rest_no_present": true,
+    "disable_saved_atomically": true,
+    "disabled_stops_blinking": true,
+    "disabled_at_rest_no_present": true,
+    "second_normal_exit": true,
+    "second_stderr_only_diagnostics": true
+  },
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "first_unexpected_stderr": [],
+  "second_unexpected_stderr": [],
+  "default_cursor_blink": false,
+  "default_off_observation": {
+    "frames_before_wait": 2,
+    "frames_after_wait": 2,
+    "cursor_events": 0
+  },
+  "enabled_settings": {
+    "version": 1,
+    "default_profile": "pwsh",
+    "auto_discover_profiles": true,
+    "appearance": {
+      "font_family": "Cascadia Mono",
+      "font_size": 15.0,
+      "line_height": 1.34,
+      "padding": 10.0,
+      "theme": {
+        "name": "rustshell-dark",
+        "foreground": "#f0f0fa",
+        "background": "#000000",
+        "cursor": "#f0f0fa",
+        "selection": "#34343c",
+        "palette": [
+          "#17171b",
+          "#e06c75",
+          "#98c379",
+          "#e5c07b",
+          "#61afef",
+          "#c678dd",
+          "#56b6c2",
+          "#d7dae0",
+          "#5c6370",
+          "#ff7b86",
+          "#b4dc8b",
+          "#f5d38f",
+          "#82c4ff",
+          "#dc96f0",
+          "#7dd6e0",
+          "#ffffff"
+        ]
+      }
+    },
+    "terminal": {
+      "scrollback": 10000,
+      "cursor_style": "block",
+      "cursor_blink": true,
+      "copy_on_select": false
+    },
+    "profiles": [
+      {
+        "id": "pwsh",
+        "name": "PowerShell 7",
+        "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+        "args": [
+          "-NoLogo"
+        ],
+        "cwd": null,
+        "env": {}
+      },
+      {
+        "id": "powershell",
+        "name": "Windows PowerShell",
+        "program": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "args": [
+          "-NoLogo"
+        ],
+        "cwd": null,
+        "env": {}
+      },
+      {
+        "id": "cmd",
+        "name": "Command Prompt",
+        "program": "C:\\WINDOWS\\system32\\cmd.exe",
+        "args": [
+          "/D"
+        ],
+        "cwd": null,
+        "env": {}
+      },
+      {
+        "id": "wsl",
+        "name": "WSL",
+        "program": "C:\\WINDOWS\\System32\\wsl.exe",
+        "args": [],
+        "cwd": null,
+        "env": {}
+      }
+    ]
+  },
+  "observed_after_restart": {
+    "first_hidden": {
+      "kind": "presented",
+      "label": "visible=false",
+      "frame": 4,
+      "at_us": 3235651
+    },
+    "following_visible": {
+      "kind": "presented",
+      "label": "visible=true",
+      "frame": 6,
+      "at_us": 3764838
+    },
+    "sample_started_at_us": 5356866,
+    "presented_frames_in_sample": 4,
+    "active_blink_events": 4,
+    "alternating_labels": [
+      "visible=true",
+      "visible=false",
+      "visible=true",
+      "visible=false"
+    ],
+    "state_transitions": [
+      {
+        "kind": "presented",
+        "label": "visible=true",
+        "frame": 11,
+        "at_us": 5886139
+      },
+      {
+        "kind": "presented",
+        "label": "visible=false",
+        "frame": 12,
+        "at_us": 6415706
+      },
+      {
+        "kind": "presented",
+        "label": "visible=true",
+        "frame": 13,
+        "at_us": 6945749
+      },
+      {
+        "kind": "presented",
+        "label": "visible=false",
+        "frame": 14,
+        "at_us": 7477085
+      }
+    ],
+    "intervals_ms": [
+      529.567,
+      530.043,
+      531.336
+    ],
+    "steady_intervals_ms": [
+      529.567,
+      530.043,
+      531.336
+    ]
+  },
+  "screenshot_sha256": {
+    "hidden": "625513C12A589FA35338C875B5AAC81A8EF37732AC06659F407D63965A6CDD41",
+    "visible": "65D80C1CEFDF59FDDB25AFAA6549A29F5C1109488F2A047C59701ECB2911E19C",
+    "activity_visible": "65D80C1CEFDF59FDDB25AFAA6549A29F5C1109488F2A047C59701ECB2911E19C"
+  },
+  "activity_observation": {
+    "hidden_frame_before_key": {
+      "kind": "presented",
+      "label": "visible=false",
+      "frame": 16,
+      "at_us": 8539612
+    },
+    "key_input_and_echo": {
+      "kind": "activity",
+      "label": "activity visible=true",
+      "frame": 17,
+      "at_us": 8574499
+    },
+    "first_presented_after_key": {
+      "kind": "presented",
+      "label": "visible=true",
+      "frame": 17,
+      "at_us": 8574499
+    },
+    "next_hidden_frame": {
+      "kind": "presented",
+      "label": "visible=false",
+      "frame": 19,
+      "at_us": 9103832
+    },
+    "next_hide_after_activity_ms": 529.333
+  },
+  "panel_pause_observation": {
+    "frames_before_wait": 23,
+    "frames_after_wait": 23,
+    "blink_events_before_wait": 20,
+    "blink_events_after_wait": 20
+  },
+  "disabled_settings": {
+    "version": 1,
+    "default_profile": "pwsh",
+    "auto_discover_profiles": true,
+    "appearance": {
+      "font_family": "Cascadia Mono",
+      "font_size": 15.0,
+      "line_height": 1.34,
+      "padding": 10.0,
+      "theme": {
+        "name": "rustshell-dark",
+        "foreground": "#f0f0fa",
+        "background": "#000000",
+        "cursor": "#f0f0fa",
+        "selection": "#34343c",
+        "palette": [
+          "#17171b",
+          "#e06c75",
+          "#98c379",
+          "#e5c07b",
+          "#61afef",
+          "#c678dd",
+          "#56b6c2",
+          "#d7dae0",
+          "#5c6370",
+          "#ff7b86",
+          "#b4dc8b",
+          "#f5d38f",
+          "#82c4ff",
+          "#dc96f0",
+          "#7dd6e0",
+          "#ffffff"
+        ]
+      }
+    },
+    "terminal": {
+      "scrollback": 10000,
+      "cursor_style": "block",
+      "cursor_blink": false,
+      "copy_on_select": false
+    },
+    "profiles": [
+      {
+        "id": "pwsh",
+        "name": "PowerShell 7",
+        "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+        "args": [
+          "-NoLogo"
+        ],
+        "cwd": null,
+        "env": {}
+      },
+      {
+        "id": "powershell",
+        "name": "Windows PowerShell",
+        "program": "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "args": [
+          "-NoLogo"
+        ],
+        "cwd": null,
+        "env": {}
+      },
+      {
+        "id": "cmd",
+        "name": "Command Prompt",
+        "program": "C:\\WINDOWS\\system32\\cmd.exe",
+        "args": [
+          "/D"
+        ],
+        "cwd": null,
+        "env": {}
+      },
+      {
+        "id": "wsl",
+        "name": "WSL",
+        "program": "C:\\WINDOWS\\System32\\wsl.exe",
+        "args": [],
+        "cwd": null,
+        "env": {}
+      }
+    ]
+  },
+  "disabled_rest_observation": {
+    "frames_before_wait": 26,
+    "frames_after_wait": 26,
+    "blink_events_before_wait": 20,
+    "blink_events_after_wait": 20
+  },
+  "status": "ok"
+}

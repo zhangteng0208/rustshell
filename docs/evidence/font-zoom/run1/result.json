@@ -1,0 +1,210 @@
+{
+  "timestamp": "2026-12-19T11:07:48.4289658+08:00",
+  "completed_at": "2026-12-19T11:08:08.8083385+08:00",
+  "status": "ok",
+  "error": "",
+  "method": "release GUI with raw-input ConPTY child -> native system keyboard -> immediate font rebuild and atomic save -> restart",
+  "executable": "E:\\RustShell\\target\\font-zoom-formal-bin\\rustshell-desktop.exe",
+  "executable_sha256": "4B45F541E4B9975322C3D927A146108849299ADA4E5AF441913F9D414156D2D4",
+  "probe": "E:\\RustShell\\target\\font-zoom-formal-bin\\rustshell-pty-probe.exe",
+  "probe_sha256": "A82BAA45B8620012B447889307BD3CB651ED4C461171B9B9692CA0CD69C7092A",
+  "config": "E:\\RustShell\\target\\font-zoom-final-1\\font-zoom-config.json",
+  "dpi": 96,
+  "screenshots": {
+    "01-startup-default-15.png": {
+      "bytes": 13974,
+      "sha256": "F78C4690D21AEFFDD4451519AE7609C3F0B646E8F6E659F218FAE536C9C6DAED"
+    },
+    "02-first-increase-16.png": {
+      "bytes": 15299,
+      "sha256": "9B06CC736509E336EC68B22BE9A4E856B9586A1DBC1F690191AEA45EBA5F2346"
+    },
+    "03-second-increase-17.png": {
+      "bytes": 15696,
+      "sha256": "97A3795A7011DFCB9BEDB17DA37B6CAFD196D43D8ADAD38DC29D9372D0392609"
+    },
+    "04-decrease-16.png": {
+      "bytes": 15299,
+      "sha256": "9B06CC736509E336EC68B22BE9A4E856B9586A1DBC1F690191AEA45EBA5F2346"
+    },
+    "05-shift-increase-17.png": {
+      "bytes": 15696,
+      "sha256": "97A3795A7011DFCB9BEDB17DA37B6CAFD196D43D8ADAD38DC29D9372D0392609"
+    },
+    "06-reset-15.png": {
+      "bytes": 14568,
+      "sha256": "D16EEE184C461B7431A0816D16298BE1807E6BCA7DC7AA6CF3BB008B9F4EF521"
+    },
+    "07-final-increased-18.png": {
+      "bytes": 16608,
+      "sha256": "BCFDC993C43DA9A3CA621269ACF6C6F424E63C69D12A45855DAE76020698C22A"
+    },
+    "08-first-raw-child-exited.png": {
+      "bytes": 32275,
+      "sha256": "CF1906F84409E75CEA31D968672368BC1A27950354827CAA3F1872D8604EC35B"
+    },
+    "09-restarted-saved-18.png": {
+      "bytes": 16714,
+      "sha256": "18003B2DC36EA2C1C850139A563F5D07BCDB564AEB5AF0851FFBD115DC528DD2"
+    },
+    "10-restarted-settings-18pt.png": {
+      "bytes": 47544,
+      "sha256": "0F2698C9882F7C54EAC31603E30E18640F55706BF0E7C2CB10E9622030DA2834"
+    }
+  },
+  "checks": {
+    "first_release_window_created": true,
+    "first_window_dpi_is_96": true,
+    "initial_real_conpty_keys_probe_started": true,
+    "initial_config_font_size_is_15": true,
+    "startup_font_trace_reports_size_15": true,
+    "readonly_zoom_save_failure_is_reported": true,
+    "failed_zoom_restores_default_renderer_metrics": true,
+    "failed_zoom_preserves_config_bytes": true,
+    "first_ctrl_equal_saves_16_and_changes_metrics": true,
+    "second_ctrl_equal_saves_17_and_enlarges_layout": true,
+    "ctrl_minus_saves_16_and_restores_16_metrics": true,
+    "ctrl_shift_equal_saves_17_and_restores_17_metrics": true,
+    "ctrl_zero_resets_to_15_and_restores_default_metrics": true,
+    "final_three_increases_save_18_with_expected_metrics": true,
+    "zoom_shortcuts_did_not_reach_raw_child": true,
+    "first_raw_keys_report_is_exact_sentinel": true,
+    "first_probe_exited_before_app_close": true,
+    "zoom_saved_despite_readonly_failure_injected_earlier": true,
+    "first_desktop_exits_zero_without_forced_close": true,
+    "config_records_final_18_after_first_process": true,
+    "restart_creates_fresh_release_window": true,
+    "restart_window_dpi_is_96": true,
+    "restart_starts_fresh_raw_probe": true,
+    "restart_uses_saved_18_before_any_input": true,
+    "startup_parses_18_as_larger_than_default_15": true,
+    "real_ctrl_comma_opens_ten_row_settings_without_zoom": true,
+    "second_raw_keys_report_is_exact_sentinel": true,
+    "restart_controls_produce_no_zoom_events": true,
+    "restart_does_not_rewrite_saved_config": true,
+    "second_desktop_exits_zero_without_forced_close": true,
+    "both_raw_children_reaped": true,
+    "ten_release_gui_screenshots_saved": true,
+    "clean_stdout_both_processes": true,
+    "no_unexpected_stderr_in_either_process": true
+  },
+  "zoom_events_first": [
+    {
+      "action": "increase",
+      "previous_size": 15.0,
+      "requested_size": 16.0,
+      "saved": false,
+      "size": 15.0,
+      "cell_width": 13.469,
+      "cell_height": 20.0
+    },
+    {
+      "action": "increase",
+      "previous_size": 15.0,
+      "requested_size": 16.0,
+      "saved": true,
+      "size": 16.0,
+      "cell_width": 14.367,
+      "cell_height": 21.0
+    },
+    {
+      "action": "increase",
+      "previous_size": 16.0,
+      "requested_size": 17.0,
+      "saved": true,
+      "size": 17.0,
+      "cell_width": 15.265,
+      "cell_height": 23.0
+    },
+    {
+      "action": "decrease",
+      "previous_size": 17.0,
+      "requested_size": 16.0,
+      "saved": true,
+      "size": 16.0,
+      "cell_width": 14.367,
+      "cell_height": 21.0
+    },
+    {
+      "action": "increase",
+      "previous_size": 16.0,
+      "requested_size": 17.0,
+      "saved": true,
+      "size": 17.0,
+      "cell_width": 15.265,
+      "cell_height": 23.0
+    },
+    {
+      "action": "reset",
+      "previous_size": 17.0,
+      "requested_size": 15.0,
+      "saved": true,
+      "size": 15.0,
+      "cell_width": 13.469,
+      "cell_height": 20.0
+    },
+    {
+      "action": "increase",
+      "previous_size": 15.0,
+      "requested_size": 16.0,
+      "saved": true,
+      "size": 16.0,
+      "cell_width": 14.367,
+      "cell_height": 21.0
+    },
+    {
+      "action": "increase",
+      "previous_size": 16.0,
+      "requested_size": 17.0,
+      "saved": true,
+      "size": 17.0,
+      "cell_width": 15.265,
+      "cell_height": 23.0
+    },
+    {
+      "action": "increase",
+      "previous_size": 17.0,
+      "requested_size": 18.0,
+      "saved": true,
+      "size": 18.0,
+      "cell_width": 16.163,
+      "cell_height": 24.0
+    }
+  ],
+  "zoom_events_second": [],
+  "startup_first": {
+    "family": "Cascadia Mono",
+    "cell_width": 13.469,
+    "cell_height": 20.0,
+    "installed": 13,
+    "size": 15.0
+  },
+  "startup_second": {
+    "family": "Cascadia Mono",
+    "cell_width": 16.163,
+    "cell_height": 24.0,
+    "installed": 13,
+    "size": 18.0
+  },
+  "initial_config_sha256": "F37519EBAE549FF8DAE49395F9D95B993865DD5914EB0EA0F0821EBF42423345",
+  "config_after_failed_save_sha256": "F37519EBAE549FF8DAE49395F9D95B993865DD5914EB0EA0F0821EBF42423345",
+  "final_config_sha256": "88DDEE382E4C18E80E883C3B672C46431CD0D18AFA70AD6EC9D0DB3EB82DA222",
+  "initial_font_size": 15.0,
+  "final_font_size": 18.0,
+  "first_probe_pid": 10860,
+  "second_probe_pid": 11204,
+  "first_desktop_pid": 6628,
+  "second_desktop_pid": 21408,
+  "first_raw_report": "KEYS_OK bytes=7 elapsed_ms=9294.002 hex=1b5b32343b357e",
+  "second_raw_report": "KEYS_OK bytes=7 elapsed_ms=3625.677 hex=1b5b32343b357e",
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "first_close_dialog": false,
+  "second_close_dialog": false,
+  "forced_close": false,
+  "children_reaped": true,
+  "unexpected_stderr_first": [],
+  "unexpected_stderr_second": [],
+  "stdout_bytes_first": 0,
+  "stdout_bytes_second": 0
+}

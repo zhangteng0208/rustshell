@@ -1,0 +1,16 @@
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=10068 size=80x24
+[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=21.440
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings adjust row=0 label=字号 value=17 pt saved=true
+[rustshell:gpui] layout cols=110 rows=27 cell_width=9.961 line_height=22.780
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] window control=toggle-maximize action=maximize was_maximized=false native_queued=true
+[rustshell:gpui] layout cols=187 rows=42 cell_width=9.961 line_height=22.780
+[rustshell:gpui:event] window control=toggle-maximize action=restore was_maximized=true native_queued=true
+[rustshell:gpui] layout cols=110 rows=27 cell_width=9.961 line_height=22.780
+[rustshell:gpui:event] window control=minimize
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] window control=close

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "default_profile": "selection",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "selection",
+      "name": "Selection Fixture",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "E:\\RustShell\\scripts\\selection-fixture.ps1",
+        "-HoldSeconds",
+        "90"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

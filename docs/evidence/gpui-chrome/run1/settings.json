@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "default_profile": "gpui-sample",
+  "auto_discover_profiles": false,
+  "appearance": {
+    "font_family": "Cascadia Mono",
+    "font_size": 17.0,
+    "line_height": 1.34,
+    "padding": 10.0,
+    "theme": {
+      "name": "rustshell-dark",
+      "foreground": "#f0f0fa",
+      "background": "#000000",
+      "cursor": "#f0f0fa",
+      "selection": "#34343c",
+      "palette": [
+        "#17171b",
+        "#e06c75",
+        "#98c379",
+        "#e5c07b",
+        "#61afef",
+        "#c678dd",
+        "#56b6c2",
+        "#d7dae0",
+        "#5c6370",
+        "#ff7b86",
+        "#b4dc8b",
+        "#f5d38f",
+        "#82c4ff",
+        "#dc96f0",
+        "#7dd6e0",
+        "#ffffff"
+      ]
+    }
+  },
+  "terminal": {
+    "scrollback": 10000,
+    "cursor_style": "block",
+    "cursor_blink": false,
+    "copy_on_select": false,
+    "right_click_paste": false
+  },
+  "profiles": [
+    {
+      "id": "gpui-sample",
+      "name": "GPUI Fixture",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-File",
+        "E:\\RustShell\\target\\gpui-chrome-final-1\\gpui-sample.ps1"
+      ],
+      "cwd": "E:\\RustShell\\target\\gpui-chrome-final-1",
+      "env": {}
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "timestamp": "2026-12-19T13:03:17.8348506+08:00",
+  "method": "release GUI with controlled ANSI sample -> real keyboard -> custom color editor entry snapshot -> R restores one role at a time -> atomic save and GPU recolor -> rejected R inside a hexadecimal draft -> fresh process restart",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-desktop.exe",
+  "executable_sha256": "BA73AED5B47FF257D650372583AB2ADB39D31143170DF0B906496E0AF2DD7551",
+  "isolated_config": "E:\\RustShell\\target\\theme-reset-final-1\\settings.json",
+  "screenshots": {
+    "dark_terminal": "E:\\RustShell\\target\\theme-reset-final-1\\01-dark-terminal-baseline.png"
+  },
+  "checks": {
+    "dark_starts_with_black_terminal_surface": true,
+    "dark_renders_original_foreground_and_solid_ansi_blocks": true,
+    "dark_has_no_edit_or_reset_target_colors": true,
+    "settings_opens_editor_with_captured_baseline_without_writing": true,
+    "foreground_adjustment_saves_only_that_role_and_keeps_dark_name": true,
+    "foreground_adjustment_changes_initial_persisted_file": true,
+    "foreground_adjustment_commits_one_live_theme_with_changed_foreground": true,
+    "first_reset_restores_the_entire_original_theme_json": true,
+    "first_reset_atomically_recolors_live_theme_to_original_foreground": true,
+    "repeated_reset_on_baseline_role_has_no_file_or_theme_event": true,
+    "ansi_one_adjustment_is_third_live_commit_and_foreground_stays_restored": true,
+    "two_distinct_roles_hold_new_colors_while_foreground_is_back_at_baseline": true,
+    "two_edits_add_two_live_commits_only": true,
+    "ansi_one_reset_keeps_foreground_and_ansi_two_edits_and_other_roles": true,
+    "ansi_one_reset_is_fifth_commit_with_restored_red_and_retained_custom_hex": true,
+    "second_role_reset_returns_every_theme_field_to_the_original_baseline": true,
+    "last_role_reset_is_sixth_commit_with_original_green_and_dark_background": true,
+    "r_inside_draft_does_not_reset_role_or_write_theme": true,
+    "draft_cancel_leaves_editor_and_restored_theme_untouched": true,
+    "unchanged_role_reset_after_cancel_does_not_write_or_commit": true,
+    "closing_editor_does_not_write_or_commit": true,
+    "live_existing_cells_show_restored_foreground_and_original_ansi_colors": true,
+    "live_terminal_has_none_of_the_discarded_role_colors": true,
+    "first_process_exits_zero_without_forced_termination": true,
+    "first_sample_child_is_reaped": true,
+    "first_process_has_no_unexpected_stderr": true,
+    "clean_shutdown_preserves_restored_baseline_bytes": true,
+    "fresh_process_renders_original_dark_colors_after_saved_role_resets": true,
+    "fresh_process_has_none_of_the_discarded_edit_colors": true,
+    "restart_performs_no_theme_change_hex_draft_or_reset_before_input": true,
+    "restarted_editor_reset_is_noop_without_write_or_theme_event": true,
+    "restarted_process_remains_running_after_leaving_editor_and_settings": true,
+    "second_process_exits_zero_without_forced_termination": true,
+    "second_sample_child_is_reaped": true,
+    "second_process_has_no_unexpected_stderr": true,
+    "restart_and_noop_left_restored_configuration_bytes_identical": true,
+    "all_eighteen_screenshots_were_saved": true
+  },
+  "pixel_counts": {
+    "dark_terminal_baseline": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 774893,
+        "#f0f0fa": 568,
+        "#e06c75": 4320,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 0,
+        "#e05c75": 0,
+        "#123456": 0
+      }
+    },
+    "live_terminal_after_resets": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 774893,
+        "#f0f0fa": 568,
+        "#e06c75": 4320,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 0,
+        "#e05c75": 0,
+        "#123456": 0
+      }
+    },
+    "restarted_terminal": {
+      "width": 1136,
+      "height": 739,
+      "colors": {
+        "#000000": 774893,
+        "#f0f0fa": 568,
+        "#e06c75": 4320,
+        "#98c379": 4320,
+        "#e5c07b": 4300,
+        "#61afef": 4320,
+        "#c678dd": 4300,
+        "#56b6c2": 4320,
+        "#fff0fa": 0,
+        "#e05c75": 0,
+        "#123456": 0
+      }
+    }
+  },
+  "first_exit_code": 0,
+  "second_exit_code": 0,
+  "first_unexpected_stderr": [],
+  "second_unexpected_stderr": [],
+  "initial_config_sha256": "71F3D95309AF9033B37338E942424313896709E7451D0C4A3E2FE570851EA47C",
+  "sample_pids_first": [
+    22636,
+    14764
+  ],
+  "baseline_after_foreground_reset_sha256": "9BFABB40763ABDF4AA74B1D3B627B2B5413A6D91371E07483850D4753A3D7A82",
+  "foreground_reset_noop_config_sha256": "9BFABB40763ABDF4AA74B1D3B627B2B5413A6D91371E07483850D4753A3D7A82",
+  "after_two_role_edits_sha256": "16801E457DD10504900B6E2D6587A2DC45F553B11BF9681A07AB08A30387A3AD",
+  "after_ansi1_reset_sha256": "3A396E0D93D0BA326184F7FC8982DB53EE532D1AC97974ABECF7FAE2ADB474D0",
+  "all_roles_restored_config_sha256": "9BFABB40763ABDF4AA74B1D3B627B2B5413A6D91371E07483850D4753A3D7A82",
+  "applied_theme_traces_first": [
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "fff0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "f0f0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "f0f0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "f0f0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "f0f0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    },
+    {
+      "name": "rustshell-dark",
+      "background": "000000",
+      "foreground": "f0f0fa",
+      "cursor": "f0f0fa",
+      "active": 1,
+      "parked": 0
+    }
+  ],
+  "final_config_sha256": "9BFABB40763ABDF4AA74B1D3B627B2B5413A6D91371E07483850D4753A3D7A82",
+  "sample_pids_second": [
+    12384,
+    22000
+  ],
+  "status": "ok",
+  "completed_at": "2026-12-19T13:04:15.4590454+08:00",
+  "passed": true,
+  "screenshot_hashes": {
+    "01-dark-terminal-baseline.png": {
+      "bytes": 18898,
+      "sha256": "42CDB7483BBD2C5B9BB5ED964D00BFA9C2509882C08FB038B8137700396DEFF1"
+    },
+    "02-settings-twelve-rows.png": {
+      "bytes": 48642,
+      "sha256": "E2201A619BADEB9B8985F549ADD8EEBEC1148061549AF692D9B6514A4B2BDD57"
+    },
+    "03-settings-custom-colors-row-selected.png": {
+      "bytes": 48526,
+      "sha256": "299AC9C4FDE5CC9C86E3AA467735B017A57B362571FEA60B2651C5E394CBC765"
+    },
+    "04-editor-open-baseline-foreground.png": {
+      "bytes": 46015,
+      "sha256": "26058E8A36689EF982F9214A2A58F12D9C3722F7B2D89642CB48C42FB28CECC3"
+    },
+    "05-editor-foreground-adjusted.png": {
+      "bytes": 46231,
+      "sha256": "4557F49C8C21E004D56CB9BF74F2C30DD5B130C9AF912D22BD0C3CE61C9A1123"
+    },
+    "06-editor-foreground-reset.png": {
+      "bytes": 46015,
+      "sha256": "26058E8A36689EF982F9214A2A58F12D9C3722F7B2D89642CB48C42FB28CECC3"
+    },
+    "07-editor-foreground-repeat-reset-noop.png": {
+      "bytes": 46015,
+      "sha256": "26058E8A36689EF982F9214A2A58F12D9C3722F7B2D89642CB48C42FB28CECC3"
+    },
+    "08-editor-ansi1-green-adjusted.png": {
+      "bytes": 46175,
+      "sha256": "86636C95A77E8B91AE0AF92655AADC1D58DB0428DEB95FD4C6609989783D1A9D"
+    },
+    "09-editor-ansi2-hex-applied.png": {
+      "bytes": 45891,
+      "sha256": "9F1C2FE773E6D4820DD0006E7BAEBFE15B58A38DCBFAD35B95280790A3B28526"
+    },
+    "10-editor-ansi1-reset-keeps-ansi2.png": {
+      "bytes": 46076,
+      "sha256": "473BB0BF805781BA2F133D5325F6AE3C61798D5BC694688C660243F4470AD288"
+    },
+    "11-editor-ansi2-reset-all-baseline.png": {
+      "bytes": 46319,
+      "sha256": "66C122CC1807DA6228686DAFE516192634A70B9970B4204768F66EB7495CD410"
+    },
+    "12-editor-draft-r-key-rejected.png": {
+      "bytes": 44321,
+      "sha256": "A4420BEB23B01895596514631C7BB2B3CBA19B5580A30244F8946A6CE1633E76"
+    },
+    "13-editor-draft-cancelled.png": {
+      "bytes": 46217,
+      "sha256": "6F9F1082BC97351521A53C110087EB61E76E243D35C0EDB288794826A88B2DD9"
+    },
+    "14-settings-after-role-resets.png": {
+      "bytes": 47734,
+      "sha256": "F2C0BC14B220D4DE21E2C68CDC8CD6C3FA35E03A667EF2475A7D5C6F2C725F14"
+    },
+    "15-terminal-live-restored-baseline.png": {
+      "bytes": 18898,
+      "sha256": "42CDB7483BBD2C5B9BB5ED964D00BFA9C2509882C08FB038B8137700396DEFF1"
+    },
+    "16-restarted-baseline-terminal.png": {
+      "bytes": 18898,
+      "sha256": "42CDB7483BBD2C5B9BB5ED964D00BFA9C2509882C08FB038B8137700396DEFF1"
+    },
+    "17-restarted-editor-baseline-open.png": {
+      "bytes": 46015,
+      "sha256": "26058E8A36689EF982F9214A2A58F12D9C3722F7B2D89642CB48C42FB28CECC3"
+    },
+    "18-restarted-editor-ansi1-noop-reset.png": {
+      "bytes": 46213,
+      "sha256": "C6C118D87844F4AA3F447E3D9BA5D30884C087643DFF9194E04911F214DE3768"
+    }
+  }
+}

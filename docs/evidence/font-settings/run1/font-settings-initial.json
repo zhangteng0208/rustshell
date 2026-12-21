@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "default_profile": "sample",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "sample",
+      "name": "Font sample",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "scrollback",
+        "E:\\RustShell\\target\\font-settings-final-1\\screen-probe.txt",
+        "70",
+        "1"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "status": "ok",
+  "error": "",
+  "timestamp": "2026-12-18T15:18:03.9238077+08:00",
+  "method": "Release GUI, real foreground input; isolated raw ConPTY probe, no mouse reporting",
+  "input_mode": "real SendInput shortcuts, clipboard Ctrl+V q, real Enter; extended scancodes for navigation keys",
+  "expected_actions": [
+    "page-up",
+    "page-down",
+    "top",
+    "line-down",
+    "line-up",
+    "bottom",
+    "page-up",
+    "page-down",
+    "page-up"
+  ],
+  "viewport_trace": [
+    {
+      "action": "page-up",
+      "before": 0,
+      "offset": 34,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "page-down",
+      "before": 34,
+      "offset": 0,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "top",
+      "before": 0,
+      "offset": 129,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "line-down",
+      "before": 129,
+      "offset": 128,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "line-up",
+      "before": 128,
+      "offset": 129,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "bottom",
+      "before": 129,
+      "offset": 0,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "page-up",
+      "before": 0,
+      "offset": 34,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "page-down",
+      "before": 34,
+      "offset": 0,
+      "history": 129,
+      "alternate": false
+    },
+    {
+      "action": "page-up",
+      "before": 0,
+      "offset": 34,
+      "history": 129,
+      "alternate": false
+    }
+  ],
+  "input_return_trace": [
+    {
+      "before": 34,
+      "offset": 0
+    }
+  ],
+  "checks": {
+    "probe_ready": true,
+    "starts_at_live_bottom": true,
+    "ctrl_shift_page_up_scrolls_into_history": true,
+    "ctrl_shift_page_down_moves_toward_live": true,
+    "ctrl_shift_home_reaches_oldest_history": true,
+    "ctrl_shift_arrow_down_moves_one_line_toward_live": true,
+    "ctrl_shift_arrow_up_moves_one_line_toward_history": true,
+    "ctrl_shift_end_returns_to_live": true,
+    "shift_page_up_scrolls_without_ctrl": true,
+    "shift_page_down_moves_toward_live_without_ctrl": true,
+    "page_up_before_real_input_is_nonzero": true,
+    "all_nine_real_shortcut_actions_are_expected": true,
+    "first_real_input_returns_from_nonzero_to_live": true,
+    "raw_child_has_not_reported_before_enter": true,
+    "real_q_only_reaches_raw_child": true,
+    "clean_stdout": true,
+    "no_unexpected_stderr": true,
+    "normal_desktop_exit": true
+  },
+  "probe_report": "SCROLLKEYS_OK bytes=1 elapsed_ms=8339.046 hex=71",
+  "probe_bytes": 1,
+  "probe_hex": "71",
+  "app_exit_code": 0,
+  "forced_close": false,
+  "unexpected_stderr": [],
+  "executable_sha256": "3CA2C68A3F2F109A4A2DC3AE864003DA9755FEA5F0C4F4D1F9B37C1A3F098DCC",
+  "probe_sha256": "32F3C93830334444A50E4F51975B16A810AFB00CED5A5C46D4D110EEDD9CB4A3",
+  "screenshots": [
+    "01-live-bottom.png",
+    "02-page-up.png",
+    "03-history-top.png",
+    "04-returned-live.png",
+    "05-before-input.png",
+    "06-after-q-auto-return.png",
+    "07-probe-exited-at-bottom.png"
+  ]
+}

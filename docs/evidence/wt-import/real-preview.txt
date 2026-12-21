@@ -1,0 +1,32 @@
+exit=0
+source_sha256_before=DD7897AD686707B86EA8E6F1817DE2E2C144E06DA68FFD2D12B06CD53B48D56A
+source_sha256_after=DD7897AD686707B86EA8E6F1817DE2E2C144E06DA68FFD2D12B06CD53B48D56A
+preview_target_created=False
+
+来源（只读）：C:\Users\Administrator\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json
+目标配置：E:\RustShell\target\wt-import-release\preview-should-not-exist.json
+[已导入] 终端配置 wt-61c54bbd-c2c6-5271-96e7-009a87ff44bf ← “Windows PowerShell”
+[已导入] 终端配置 wt-0caa0dad-35be-5f56-a8ff-afceeeaa6101 ← “命令提示符”
+[已导入] terminal.copy_on_select = false
+[未支持] profiles.list[2].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] profiles.list[3].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] profiles.list[4].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] profiles.list[5].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] profiles.list[6].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] profiles.list[7].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] profiles.list[8].source：此终端配置属性在 RustShell 中没有对应项。
+[未支持] $help：该顶层设置没有对应的 RustShell 行为；原配置文件不会被改写。
+[未支持] actions：该顶层设置没有对应的 RustShell 行为；原配置文件不会被改写。
+[未支持] copyFormatting：该顶层设置没有对应的 RustShell 行为；原配置文件不会被改写。
+[未支持] keybindings：该顶层设置没有对应的 RustShell 行为；原配置文件不会被改写。
+[未支持] newTabMenu：该顶层设置没有对应的 RustShell 行为；原配置文件不会被改写。
+[未支持] themes：该顶层设置没有对应的 RustShell 行为；原配置文件不会被改写。
+[注意] profiles.list[2].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+[注意] profiles.list[3].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+[注意] profiles.list[4].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+[注意] profiles.list[5].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+[注意] profiles.list[6].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+[注意] profiles.list[7].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+[注意] profiles.list[8].commandline：缺少可直接启动的命令行；动态 source 配置需要由对应的 shell 实现展开，已跳过。
+结果：6 个终端配置，默认终端 pwsh，未支持 13 项，注意 7 项。
+预览完成：未写入任何文件。确认结果后添加 --write 应用到 RustShell 配置。

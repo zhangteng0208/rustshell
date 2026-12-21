@@ -1,0 +1,273 @@
+{
+  "generated_at": "2026-12-18T13:13:24.7616647+08:00",
+  "binary": "target/release/rustshell-desktop.exe",
+  "binary_sha256": "f35be324695e67fce2001109f29e63d959aa0b49021938b2ca4f14c0ccf2ea1c",
+  "total_runs": 12,
+  "passed": 12,
+  "results": [
+    {
+      "kind": "pwsh",
+      "run": 1,
+      "directory": "pwsh-run1",
+      "timestamp": "2026-12-18T13:10:29.0414842+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 37,
+      "report_sha256": "2efdc44360d29625ca254cf8d62084cff3cfafe7233ba19717df60005f675091",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "pwsh",
+      "run": 2,
+      "directory": "pwsh-run2",
+      "timestamp": "2026-12-18T13:10:38.2218011+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 37,
+      "report_sha256": "2efdc44360d29625ca254cf8d62084cff3cfafe7233ba19717df60005f675091",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "pwsh",
+      "run": 3,
+      "directory": "pwsh-run3",
+      "timestamp": "2026-12-18T13:10:47.381669+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 37,
+      "report_sha256": "2efdc44360d29625ca254cf8d62084cff3cfafe7233ba19717df60005f675091",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "powershell",
+      "run": 1,
+      "directory": "powershell-run1",
+      "timestamp": "2026-12-18T13:10:56.40942+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 40,
+      "report_sha256": "8a5f5545f0708a08b372f8a78f1819b0cf03eeeded59c3a8ccbc71c1351b7cb5",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "powershell",
+      "run": 2,
+      "directory": "powershell-run2",
+      "timestamp": "2026-12-18T13:11:05.4321849+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 40,
+      "report_sha256": "8a5f5545f0708a08b372f8a78f1819b0cf03eeeded59c3a8ccbc71c1351b7cb5",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "powershell",
+      "run": 3,
+      "directory": "powershell-run3",
+      "timestamp": "2026-12-18T13:11:14.3577787+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 40,
+      "report_sha256": "8a5f5545f0708a08b372f8a78f1819b0cf03eeeded59c3a8ccbc71c1351b7cb5",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "cmd",
+      "run": 1,
+      "directory": "cmd-run1",
+      "timestamp": "2026-12-18T13:11:23.4449978+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 37,
+      "report_sha256": "2efdc44360d29625ca254cf8d62084cff3cfafe7233ba19717df60005f675091",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "cmd",
+      "run": 2,
+      "directory": "cmd-run2",
+      "timestamp": "2026-12-18T13:11:28.4632405+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 37,
+      "report_sha256": "2efdc44360d29625ca254cf8d62084cff3cfafe7233ba19717df60005f675091",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "cmd",
+      "run": 3,
+      "directory": "cmd-run3",
+      "timestamp": "2026-12-18T13:11:33.4894137+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": true,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 37,
+      "report_sha256": "2efdc44360d29625ca254cf8d62084cff3cfafe7233ba19717df60005f675091",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "bash",
+      "run": 1,
+      "directory": "bash-run1",
+      "timestamp": "2026-12-18T13:11:38.5747101+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": false,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 35,
+      "report_sha256": "93d106b1e3f14323c9ba1644943e3060c023d7be13b2f51f0bda499d529692e6",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "bash",
+      "run": 2,
+      "directory": "bash-run2",
+      "timestamp": "2026-12-18T13:11:44.1459372+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": false,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 35,
+      "report_sha256": "93d106b1e3f14323c9ba1644943e3060c023d7be13b2f51f0bda499d529692e6",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    },
+    {
+      "kind": "bash",
+      "run": 3,
+      "directory": "bash-run3",
+      "timestamp": "2026-12-18T13:11:49.7356787+08:00",
+      "status": "ok",
+      "error": null,
+      "report_exists_before_enter": false,
+      "title_marker_before_enter": false,
+      "title_marker_seen": true,
+      "shell_report_matches": true,
+      "graceful_shell_exit_seen": true,
+      "forced_close": false,
+      "desktop_exit_code": 0,
+      "stderr_length": 0,
+      "report_bytes": 35,
+      "report_sha256": "93d106b1e3f14323c9ba1644943e3060c023d7be13b2f51f0bda499d529692e6",
+      "actual_report_lines": [
+        "PASTE_OK_LINE_1",
+        "你好 PASTE_CJK_2"
+      ]
+    }
+  ]
+}

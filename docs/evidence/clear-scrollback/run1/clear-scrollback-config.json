@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "scrollkeys",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "scrollkeys",
+      "name": "Raw keyboard history probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "scrollkeys",
+        "E:\\RustShell\\target\\clear-scrollback-final-1\\scrollkeys-probe-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

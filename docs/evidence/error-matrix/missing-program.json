@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "default_profile": "test",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "test",
+      "name": "Error Matrix",
+      "program": "C:\\definitely-not-installed\\rustshell-nope.exe",
+      "args": [],
+      "cwd": null,
+      "env": {}
+    }
+  ]
+}

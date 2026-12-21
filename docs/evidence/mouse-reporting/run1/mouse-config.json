@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "mouse",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "mouse",
+      "name": "Mouse Protocol Probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "mouse",
+        "E:\\RustShell\\docs\\evidence\\mouse-reporting\\run1\\probe-mouse-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

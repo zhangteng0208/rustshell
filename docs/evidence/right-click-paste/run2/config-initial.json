@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "default_profile": "probe",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "probe",
+      "name": "Right-click paste probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "bracketed",
+        "60",
+        "E:\\RustShell\\target\\right-click-paste-final-2\\probe-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

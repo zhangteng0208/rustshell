@@ -1,0 +1,8 @@
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)

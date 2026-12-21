@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-12-18T13:03:13.6509740+08:00",
+  "status": "ok",
+  "error": "",
+  "method": "Real system SendInput chords to release RustShell; raw VT bytes read by a protected ConPTY probe until Ctrl+F12 sentinel.",
+  "expected_hex": "1b5b313b35431b5b313b35441b5b313b35411b5b313b35421b5b313b32411b5b313b36461b5b313b35481b5b333b357e1b5b333b327e1b5b353b357e1b5b363b337e1b5b313b32501b5b31353b357e1b5b32343b357e",
+  "actual_hex": "1b5b313b35431b5b313b35441b5b313b35411b5b313b35421b5b313b32411b5b313b36461b5b313b35481b5b333b357e1b5b333b327e1b5b353b357e1b5b363b337e1b5b313b32501b5b31353b357e1b5b32343b357e",
+  "expected_events": [
+    {
+      "name": "Ctrl+Right",
+      "expected_hex": "1b5b313b3543"
+    },
+    {
+      "name": "Ctrl+Left",
+      "expected_hex": "1b5b313b3544"
+    },
+    {
+      "name": "Ctrl+Up",
+      "expected_hex": "1b5b313b3541"
+    },
+    {
+      "name": "Ctrl+Down",
+      "expected_hex": "1b5b313b3542"
+    },
+    {
+      "name": "Shift+Up",
+      "expected_hex": "1b5b313b3241"
+    },
+    {
+      "name": "Ctrl+Shift+End",
+      "expected_hex": "1b5b313b3646"
+    },
+    {
+      "name": "Ctrl+Home",
+      "expected_hex": "1b5b313b3548"
+    },
+    {
+      "name": "Ctrl+Delete",
+      "expected_hex": "1b5b333b357e"
+    },
+    {
+      "name": "Shift+Delete",
+      "expected_hex": "1b5b333b327e"
+    },
+    {
+      "name": "Ctrl+PageUp",
+      "expected_hex": "1b5b353b357e"
+    },
+    {
+      "name": "Alt+PageDown",
+      "expected_hex": "1b5b363b337e"
+    },
+    {
+      "name": "Shift+F1",
+      "expected_hex": "1b5b313b3250"
+    },
+    {
+      "name": "Ctrl+F5",
+      "expected_hex": "1b5b31353b357e"
+    },
+    {
+      "name": "Ctrl+F12 (report sentinel)",
+      "expected_hex": "1b5b32343b357e"
+    }
+  ],
+  "matches_expected_bytes": true,
+  "bytes_received": 86,
+  "probe_elapsed_ms": 5392.998,
+  "probe_report": "KEYS_OK bytes=86 elapsed_ms=5392.998 hex=1b5b313b35431b5b313b35441b5b313b35411b5b313b35421b5b313b32411b5b313b36461b5b313b35481b5b333b357e1b5b333b327e1b5b353b357e1b5b363b337e1b5b313b32501b5b31353b357e1b5b32343b357e",
+  "window_title_at_report": "终端已退出 — RustShell",
+  "app_exit_code": 0,
+  "forced_close": false,
+  "stderr": "",
+  "screenshot": "E:\\RustShell\\docs\\evidence\\keyboard-protocol\\run2\\keys-probe.png"
+}

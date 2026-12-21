@@ -1,0 +1,8 @@
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "\u{1b}[200~printf '%s\\n' 'PASTE_OK_LINE_1' >> \"$RUSTSHELL_PASTE_REPORT\"\rprintf '%s\\n' '你好 PASTE_CJK_2' >> \"$RUSTSHELL_PASTE_REPORT\"\rPROMPT_COMMAND=\"printf '\\033]0;PASTE_OK_GIT_BASH\\007'\"\u{1b}[201~"
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)

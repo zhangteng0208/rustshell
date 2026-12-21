@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "default_profile": "interactive",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "interactive",
+      "name": "Interactive Git Bash",
+      "program": "D:\\Git\\bin\\bash.exe",
+      "args": [
+        "--login",
+        "-i"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {
+        "RUSTSHELL_PASTE_REPORT": "E:/RustShell/docs/evidence/interactive-paste-matrix/bash-run1/shell-report.txt"
+      }
+    }
+  ]
+}

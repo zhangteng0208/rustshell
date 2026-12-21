@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "default_profile": "reorder",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "reorder",
+      "name": "Reorder Smoke",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {
+        "RUSTSHELL_REORDER_REPORT": "E:\\RustShell\\docs\\evidence\\tabs-reorder\\run2\\shell-report.txt"
+      }
+    }
+  ]
+}

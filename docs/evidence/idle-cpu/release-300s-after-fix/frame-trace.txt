@@ -1,0 +1,3 @@
+[rustshell:lat] frame=1 at_us=381521 render_us=8207 out_submit_us=10431
+[rustshell:lat] frame=2 at_us=525255 render_us=3706 out_submit_us=3888
+[rustshell:lat] frame=3 at_us=813887 render_us=4361 out_submit_us=4415

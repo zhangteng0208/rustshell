@@ -1,0 +1,45 @@
+[rustshell:event] font available index=0 name="Consolas"
+[rustshell:event] font available index=1 name="Courier New"
+[rustshell:event] font available index=2 name="FiraCode Nerd Font Mono"
+[rustshell:event] font available index=3 name="LiSu"
+[rustshell:event] font available index=4 name="Lucida Console"
+[rustshell:event] font available index=5 name="Lucida Sans Typewriter"
+[rustshell:event] font available index=6 name="MS Gothic"
+[rustshell:event] font available index=7 name="Maple Mono NF CN"
+[rustshell:event] font available index=8 name="NSimSun"
+[rustshell:event] font available index=9 name="SimSun-ExtB"
+[rustshell:event] font available index=10 name="SimSun-ExtG"
+[rustshell:event] font available index=11 name="YouYuan"
+[rustshell:event] font available index=12 name="ashampoo"
+[rustshell:event] font startup family="Courier New" cell_width=9.001 cell_height=20.000 installed=13
+[rustshell:event] window Focused(true)
+[rustshell:event] window Resized(PhysicalSize { width: 1400, height: 732 })
+[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })
+[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:event] pty received_bytes=4578 closed_events=0
+[rustshell:event] pty received_bytes=1 closed_events=0
+[rustshell:event] window Focused(false)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:event] window RedrawRequested
+[rustshell:event] window RedrawRequested
+[rustshell:event] window Focused(true)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(Comma) logical=Character(",") text=None mods=ModifiersState(CONTROL)
+[rustshell:event] settings open rows=8 selected=0 font="Courier New"
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Comma) logical=Character(",") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(End) logical=Named(End) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(End) logical=Named(End) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(Escape) logical=Named(Escape) text=Some("\u{1b}") mods=ModifiersState(0x0)
+[rustshell:event] settings close
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Escape) logical=Named(Escape) text=None mods=ModifiersState(0x0)
+[rustshell:event] window Focused(false)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:event] window Focused(true)
+[rustshell:input] focus in bytes=[27, 91, 73]

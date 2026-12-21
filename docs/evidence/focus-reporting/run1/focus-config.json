@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "focus",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "focus",
+      "name": "Focus Probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "focus",
+        "E:\\RustShell\\target\\focus-smoke-run1\\probe-focus-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

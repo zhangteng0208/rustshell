@@ -1,0 +1,10 @@
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=21544 size=80x24
+[rustshell:gpui] layout cols=125 rows=32 cell_width=8.789 line_height=20.100
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings adjust row=1 label=行高 value=1.39 × saved=true
+[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.850
+[rustshell:gpui:event] settings activate row=3 label=光标样式 value=细线 saved=true
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings adjust row=0 label=字号 value=16 pt saved=true
+[rustshell:gpui] layout cols=117 rows=29 cell_width=9.375 line_height=22.240

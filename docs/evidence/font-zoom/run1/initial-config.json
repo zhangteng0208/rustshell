@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "zoom-sample",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "zoom-sample",
+      "name": "Font zoom probe",
+      "program": "E:\\RustShell\\target\\font-zoom-formal-bin\\rustshell-pty-probe.exe",
+      "args": [
+        "keys",
+        "E:\\RustShell\\target\\font-zoom-final-1\\zoom-keys-report.txt"
+      ],
+      "cwd": "E:\\RustShell",
+      "env": {}
+    }
+  ]
+}

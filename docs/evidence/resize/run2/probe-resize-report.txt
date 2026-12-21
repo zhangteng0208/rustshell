@@ -1,0 +1,7 @@
+INIT cols=102 rows=35
+CHANGE seq=1 cols=81 rows=35
+CHANGE seq=2 cols=81 rows=34
+CHANGE seq=3 cols=66 rows=34
+CHANGE seq=4 cols=66 rows=27
+CHANGE seq=5 cols=90 rows=38
+RESIZE_OK changes=5 final_cols=90 final_rows=38

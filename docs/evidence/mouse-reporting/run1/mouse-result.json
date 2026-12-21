@@ -1,0 +1,251 @@
+{
+  "timestamp": "2026-12-17T17:12:11.2537252+08:00",
+  "method": "physical mouse input through release RustShell + ConPTY raw probe",
+  "status": "ok",
+  "dpi": 96,
+  "raw_reports": "<ESC>[<35;26;15M<ESC>[<35;7;4M<ESC>[<0;7;4M<ESC>[<0;7;4m<ESC>[<35;11;5M<ESC>[<2;11;5M<ESC>[<2;11;5m<ESC>[<35;15;6M<ESC>[<1;15;6M<ESC>[<1;15;6m<ESC>[<35;5;8M<ESC>[<0;5;8M<ESC>[<32;6;8M<ESC>[<32;7;8M<ESC>[<32;8;8M<ESC>[<32;9;8M<ESC>[<32;10;8M<ESC>[<32;11;8M<ESC>[<32;12;8M<ESC>[<32;13;8M<ESC>[<32;14;8M<ESC>[<32;15;8M<ESC>[<32;16;8M<ESC>[<32;17;8M<ESC>[<0;17;8m<ESC>[<64;17;8M<ESC>[<65;17;8M",
+  "events": [
+    {
+      "kind": "motion",
+      "code": 35,
+      "x": 26,
+      "y": 15,
+      "final": "M"
+    },
+    {
+      "kind": "motion",
+      "code": 35,
+      "x": 7,
+      "y": 4,
+      "final": "M"
+    },
+    {
+      "kind": "left_down",
+      "code": 0,
+      "x": 7,
+      "y": 4,
+      "final": "M"
+    },
+    {
+      "kind": "left_up",
+      "code": 0,
+      "x": 7,
+      "y": 4,
+      "final": "m"
+    },
+    {
+      "kind": "motion",
+      "code": 35,
+      "x": 11,
+      "y": 5,
+      "final": "M"
+    },
+    {
+      "kind": "right_down",
+      "code": 2,
+      "x": 11,
+      "y": 5,
+      "final": "M"
+    },
+    {
+      "kind": "right_up",
+      "code": 2,
+      "x": 11,
+      "y": 5,
+      "final": "m"
+    },
+    {
+      "kind": "motion",
+      "code": 35,
+      "x": 15,
+      "y": 6,
+      "final": "M"
+    },
+    {
+      "kind": "middle_down",
+      "code": 1,
+      "x": 15,
+      "y": 6,
+      "final": "M"
+    },
+    {
+      "kind": "middle_up",
+      "code": 1,
+      "x": 15,
+      "y": 6,
+      "final": "m"
+    },
+    {
+      "kind": "motion",
+      "code": 35,
+      "x": 5,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "left_down",
+      "code": 0,
+      "x": 5,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 6,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 7,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 8,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 9,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 10,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 11,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 12,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 13,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 14,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 15,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 16,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "drag",
+      "code": 32,
+      "x": 17,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "left_up",
+      "code": 0,
+      "x": 17,
+      "y": 8,
+      "final": "m"
+    },
+    {
+      "kind": "wheel_up",
+      "code": 64,
+      "x": 17,
+      "y": 8,
+      "final": "M"
+    },
+    {
+      "kind": "wheel_down",
+      "code": 65,
+      "x": 17,
+      "y": 8,
+      "final": "M"
+    }
+  ],
+  "checks": {
+    "raw_report_bytes": 281,
+    "event_count": 27,
+    "motion_reports": 5,
+    "left_click": true,
+    "right_click": true,
+    "middle_click": true,
+    "drag_reports": 12,
+    "drag_release_column": 17,
+    "drag_release_row": 8,
+    "wheel_up": true,
+    "wheel_down": true,
+    "every_byte_is_sgr_mouse": true
+  },
+  "expected_milestones": [
+    {
+      "name": "click",
+      "zero_based_column": 6,
+      "zero_based_row": 3,
+      "screen_x": 130,
+      "screen_y": 161
+    },
+    {
+      "name": "right",
+      "zero_based_column": 10,
+      "zero_based_row": 4,
+      "screen_x": 184,
+      "screen_y": 181
+    },
+    {
+      "name": "middle",
+      "zero_based_column": 14,
+      "zero_based_row": 5,
+      "screen_x": 237,
+      "screen_y": 201
+    },
+    {
+      "name": "dragStart",
+      "zero_based_column": 4,
+      "zero_based_row": 7,
+      "screen_x": 104,
+      "screen_y": 241
+    },
+    {
+      "name": "dragEnd",
+      "zero_based_column": 16,
+      "zero_based_row": 7,
+      "screen_x": 264,
+      "screen_y": 241
+    }
+  ],
+  "stderr": "",
+  "probe_elapsed_ms": 3509.738
+}

@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-17T16:38:23.3623240+08:00",
+  "fixture": "E:\\RustShell\\target\\bracketed-small.bin",
+  "clipboard_text_bytes": 27,
+  "expected_normalized_bytes": 25,
+  "expected_fnv1a": "ea7b9278097c5c93",
+  "method": "SendInput Ctrl+V into focused release app; probe raw ConPTY input",
+  "liveness_pings": 0,
+  "liveness_failures": 0,
+  "liveness_max_ms": 0.0,
+  "app_working_set_before_paste_mib": 146.7,
+  "dispatch_to_report_ms": 61.923,
+  "app_exited": false,
+  "report": "PROBE_OK_BRACKETED 25 ea7b9278097c5c93 elapsed_ms=0.454",
+  "app_working_set_mib": 150.0,
+  "app_peak_working_set_mib": 150.0,
+  "app_working_set_settled_mib": 150.0,
+  "stderr": "",
+  "received_bytes": 25,
+  "received_fnv1a": "ea7b9278097c5c93",
+  "probe_elapsed_ms": 0.454,
+  "status": "ok"
+}

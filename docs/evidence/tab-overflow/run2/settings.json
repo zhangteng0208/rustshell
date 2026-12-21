@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "default_profile": "tab-label",
+  "auto_discover_profiles": false,
+  "profiles": [
+    {
+      "id": "tab-label",
+      "name": "Tab label probe",
+      "program": "E:\\RustShell\\target\\release\\rustshell-pty-probe.exe",
+      "args": [
+        "tab-label",
+        "E:\\RustShell\\target\\tab-overflow-final-2\\reports"
+      ],
+      "cwd": "E:\\RustShell\\target\\tab-overflow-final-2",
+      "env": {}
+    }
+  ]
+}

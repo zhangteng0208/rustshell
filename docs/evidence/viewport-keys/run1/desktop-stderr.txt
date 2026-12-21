@@ -1,0 +1,70 @@
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(PageUp) logical=Named(PageUp) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=page-up before=0 offset=34 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(PageUp) logical=Named(PageUp) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(PageDown) logical=Named(PageDown) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=page-down before=34 offset=0 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(PageDown) logical=Named(PageDown) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=top before=0 offset=129 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=line-down before=129 offset=128 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(ArrowUp) logical=Named(ArrowUp) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=line-up before=128 offset=129 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(ArrowUp) logical=Named(ArrowUp) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(End) logical=Named(End) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=bottom before=129 offset=0 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(End) logical=Named(End) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT)
+[rustshell:input] key state=Pressed code=Code(PageUp) logical=Named(PageUp) text=None mods=ModifiersState(SHIFT)
+[rustshell:input] viewport key-scroll action=page-up before=0 offset=34 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(PageUp) logical=Named(PageUp) text=None mods=ModifiersState(SHIFT)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT)
+[rustshell:input] key state=Pressed code=Code(PageDown) logical=Named(PageDown) text=None mods=ModifiersState(SHIFT)
+[rustshell:input] viewport key-scroll action=page-down before=34 offset=0 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(PageDown) logical=Named(PageDown) text=None mods=ModifiersState(SHIFT)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(PageUp) logical=Named(PageUp) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] viewport key-scroll action=page-up before=0 offset=34 history=129 alternate=false
+[rustshell:input] key state=Released code=Code(PageUp) logical=Named(PageUp) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyV) logical=Character("v") text=Some("v") mods=ModifiersState(CONTROL)
+[rustshell:input] send "q"
+[rustshell:input] viewport input-return before=34 offset=0
+[rustshell:input] key state=Released code=Code(KeyV) logical=Character("v") text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:input] send "\r"
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)

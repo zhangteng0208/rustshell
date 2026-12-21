@@ -1,0 +1,21 @@
+[package]
+name = "rustshell-gpui"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "rustshell-gpui"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+rustshell-pty-windows = { path = "../../crates/pty-windows" }
+rustshell-settings = { path = "../../crates/settings" }
+rustshell-term-core = { path = "../../crates/term-core" }
+gpui = { version = "=0.2.2", default-features = false, features = ["windows-manifest"] }
+raw-window-handle = "0.6.2"
+
+[dev-dependencies]
+tempfile = "3"

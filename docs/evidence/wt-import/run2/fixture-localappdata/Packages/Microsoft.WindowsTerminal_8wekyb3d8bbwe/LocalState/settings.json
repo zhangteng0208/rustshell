@@ -1,0 +1,50 @@
+{
+  // Synthetic JSONC fixture inherited from a packaged Windows Terminal install.
+  "$schema": "https://aka.ms/terminal-profiles-schema",
+  "defaultProfile": "{61C54BBD-C2C6-5271-96E7-009A87FF44BF}",
+  "copyOnSelect": true,
+  "initialCols": 140, // unsupported viewport option
+  "initialRows": 40,
+  "themes": [],
+  "actions": [],
+  "keybindings": [],
+  "profiles": {
+    "defaults": {
+      "font": { "face": "Consolas", "size": 12, "weight": "normal", },
+      "cursorShape": "underscore",
+      "colorScheme": "WT Fixture Palette",
+    },
+    "list": [
+      {
+        "guid": "{61C54BBD-C2C6-5271-96E7-009A87FF44BF}",
+        "name": "WT Imported ANSI sample",
+        "commandline": "\"C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe\" -NoLogo -NoProfile -File \"E:\\RustShell\\target\\wt-import-final-2\\wt-sample.ps1\" -Marker IMPORTED",
+      },
+      {
+        "guid": "{0CAA0DAD-35BE-5F56-A8FF-AFCEEEAA6101}",
+        "name": "WT Second Profile",
+        "commandline": "%SystemRoot%\\System32\\cmd.exe /D /Q /K \"title WT_SECOND_PROFILE_NEVER_STARTED\"",
+        "font": { "face": "Lucida Console", "size": 11 },
+        "cursorShape": "bar",
+        "colorScheme": "WT Fixture Palette",
+        "icon": "ms-appx:///ProfileIcons/cmd.png",
+      },
+    ],
+  },
+  "schemes": [
+    {
+      "name": "WT Fixture Palette",
+      "foreground": "#e0d0c0",
+      "background": "#102030",
+      "cursorColor": "#ff8800",
+      "selectionBackground": "#334455",
+      "black": "#101418", "red": "#e01020", "green": "#10a020", "yellow": "#dfb020",
+      "blue": "#2070e0", "purple": "#b040c0", "cyan": "#20b0c0", "white": "#d0d8e0",
+      "brightBlack": "#506070", "brightRed": "#ff5566", "brightGreen": "#66ff77",
+      "brightYellow": "#ffee66", "brightBlue": "#6699ff", "brightPurple": "#dd88ff",
+      "brightCyan": "#66e0e8", "brightWhite": "#ffffff",
+      "camp": "#123456", // deliberately unsupported color key
+    },
+  ],
+  // A comment after the last value, then a trailing comma, must remain harmless.
+}

@@ -1,0 +1,119 @@
+[rustshell:event] window Focused(true)
+[rustshell:event] window Resized(PhysicalSize { width: 1400, height: 732 })
+[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })
+[rustshell:event] window Resized(PhysicalSize { width: 1120, height: 700 })
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:event] pty received_bytes=765 closed_events=0
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyN) logical=Character("N") text=Some("N") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:event] profile_picker open count=3 selected=0
+[rustshell:input] key state=Released code=Code(KeyN) logical=Character("N") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:event] window Focused(false)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:event] window RedrawRequested
+[rustshell:event] window Focused(true)
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=1
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=2
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=0
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(End) logical=Named(End) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=2
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(End) logical=Named(End) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=0
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Home) logical=Named(Home) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ArrowUp) logical=Named(ArrowUp) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=2
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(ArrowUp) logical=Named(ArrowUp) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(KeyX) logical=Character("x") text=Some("x") mods=ModifiersState(0x0)
+[rustshell:input] key state=Released code=Code(KeyX) logical=Character("x") text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Escape) logical=Named(Escape) text=Some("\u{1b}") mods=ModifiersState(0x0)
+[rustshell:event] profile_picker cancel
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Escape) logical=Named(Escape) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Unidentified(Windows(0xE058)) logical=Named(F12) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] send "\u{1b}[24;5~"
+[rustshell:event] pty received_bytes=56 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:event] pty received_bytes=16 closed_events=0
+[rustshell:event] pty received_bytes=0 closed_events=1
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Unidentified(Windows(0xE058)) logical=Named(F12) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyN) logical=Character("N") text=Some("N") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:event] profile_picker open count=3 selected=0
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(KeyN) logical=Character("N") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:event] profile_picker select=1
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(ArrowDown) logical=Named(ArrowDown) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(Enter) logical=Named(Enter) text=Some("\r") mods=ModifiersState(0x0)
+[rustshell:event] profile_picker confirm=1
+[rustshell:event] window RedrawRequested
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:event] pty received_bytes=245 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Enter) logical=Named(Enter) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyN) logical=Character("N") text=Some("N") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:event] profile_picker open count=3 selected=1
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(KeyN) logical=Character("N") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(Escape) logical=Named(Escape) text=Some("\u{1b}") mods=ModifiersState(0x0)
+[rustshell:event] profile_picker cancel
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Escape) logical=Named(Escape) text=None mods=ModifiersState(0x0)
+[rustshell:input] key state=Pressed code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Pressed code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Pressed code=Code(KeyT) logical=Character("T") text=Some("T") mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:event] window RedrawRequested
+[rustshell:input] focus in bytes=[27, 91, 73]
+[rustshell:event] pty received_bytes=16 closed_events=0
+[rustshell:event] pty received_bytes=229 closed_events=0
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(KeyT) logical=Character("T") text=None mods=ModifiersState(SHIFT | CONTROL)
+[rustshell:input] key state=Released code=Code(ShiftLeft) logical=Named(Shift) text=None mods=ModifiersState(CONTROL)
+[rustshell:input] key state=Released code=Code(ControlLeft) logical=Named(Control) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Pressed code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Pressed code=Code(Digit1) logical=Character("1") text=Some("1") mods=ModifiersState(ALT)
+[rustshell:input] focus out bytes=[27, 91, 79]
+[rustshell:event] window RedrawRequested
+[rustshell:input] key state=Released code=Code(Digit1) logical=Character("1") text=None mods=ModifiersState(ALT)
+[rustshell:input] key state=Released code=Code(AltLeft) logical=Named(Alt) text=None mods=ModifiersState(0x0)
+[rustshell:event] window RedrawRequested
+[rustshell:event] window Focused(false)
+[rustshell:event] window Focused(true)

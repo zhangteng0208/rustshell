@@ -1,0 +1,924 @@
+{
+  "generated_at": "2026-12-17T16:17:56.9165990+08:00",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-desktop.exe",
+  "terminal_profile": "pwsh",
+  "burst_command": "1..300",
+  "cargo_profile": "release",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "powershell": "7.7.1",
+  "os": "Microsoft Windows NT 10.0.26320.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "samples_requested": 120,
+  "samples_collected": 120,
+  "cleanup": "shell-exit",
+  "trace_log": "E:\\RustShell\\target\\latency\\latency-20261217-161734.log",
+  "analysis_start_frame": 7,
+  "measurement": {
+    "input_to_output": {
+      "count": 120,
+      "min_us": 342,
+      "p50_us": 589,
+      "p95_us": 1115,
+      "p99_us": 11117,
+      "max_us": 16266,
+      "mean_us": 832.4
+    },
+    "input_to_submit": {
+      "count": 120,
+      "min_us": 1198,
+      "p50_us": 1773,
+      "p95_us": 3089,
+      "p99_us": 13647,
+      "max_us": 18904,
+      "mean_us": 2168.1
+    },
+    "input_frame_render": {
+      "count": 120,
+      "min_us": 779,
+      "p50_us": 1141,
+      "p95_us": 2226,
+      "p99_us": 2518,
+      "max_us": 2529,
+      "mean_us": 1281.1
+    },
+    "output_to_submit_all": {
+      "count": 254,
+      "min_us": 823,
+      "p50_us": 1358,
+      "p95_us": 2600,
+      "p99_us": 12053,
+      "max_us": 15708,
+      "mean_us": 1665.2
+    },
+    "output_to_submit_burst_300_lines": {
+      "count": 8,
+      "min_us": 939,
+      "p50_us": 1382,
+      "p95_us": 12494,
+      "p99_us": 12494,
+      "max_us": 12494,
+      "mean_us": 5211.6
+    },
+    "all_frame_render": {
+      "count": 254,
+      "min_us": 779,
+      "p50_us": 1271,
+      "p95_us": 2501,
+      "p99_us": 11811,
+      "max_us": 14500,
+      "mean_us": 1559.8
+    }
+  },
+  "samples": [
+    {
+      "frame": 8,
+      "input_out_us": 622,
+      "input_submit_us": 1603,
+      "output_submit_us": 980,
+      "render_us": 933
+    },
+    {
+      "frame": 10,
+      "input_out_us": 1328,
+      "input_submit_us": 3581,
+      "output_submit_us": 2253,
+      "render_us": 2160
+    },
+    {
+      "frame": 12,
+      "input_out_us": 487,
+      "input_submit_us": 1364,
+      "output_submit_us": 876,
+      "render_us": 841
+    },
+    {
+      "frame": 14,
+      "input_out_us": 865,
+      "input_submit_us": 2318,
+      "output_submit_us": 1452,
+      "render_us": 1411
+    },
+    {
+      "frame": 16,
+      "input_out_us": 792,
+      "input_submit_us": 2053,
+      "output_submit_us": 1260,
+      "render_us": 1203
+    },
+    {
+      "frame": 18,
+      "input_out_us": 520,
+      "input_submit_us": 1453,
+      "output_submit_us": 932,
+      "render_us": 894
+    },
+    {
+      "frame": 20,
+      "input_out_us": 677,
+      "input_submit_us": 1841,
+      "output_submit_us": 1163,
+      "render_us": 1095
+    },
+    {
+      "frame": 22,
+      "input_out_us": 858,
+      "input_submit_us": 2394,
+      "output_submit_us": 1536,
+      "render_us": 1460
+    },
+    {
+      "frame": 24,
+      "input_out_us": 1129,
+      "input_submit_us": 2583,
+      "output_submit_us": 1453,
+      "render_us": 1392
+    },
+    {
+      "frame": 26,
+      "input_out_us": 695,
+      "input_submit_us": 1993,
+      "output_submit_us": 1298,
+      "render_us": 1229
+    },
+    {
+      "frame": 28,
+      "input_out_us": 561,
+      "input_submit_us": 1547,
+      "output_submit_us": 986,
+      "render_us": 954
+    },
+    {
+      "frame": 30,
+      "input_out_us": 826,
+      "input_submit_us": 2036,
+      "output_submit_us": 1210,
+      "render_us": 1171
+    },
+    {
+      "frame": 32,
+      "input_out_us": 1186,
+      "input_submit_us": 3427,
+      "output_submit_us": 2240,
+      "render_us": 2163
+    },
+    {
+      "frame": 34,
+      "input_out_us": 574,
+      "input_submit_us": 1461,
+      "output_submit_us": 887,
+      "render_us": 849
+    },
+    {
+      "frame": 36,
+      "input_out_us": 469,
+      "input_submit_us": 1604,
+      "output_submit_us": 1135,
+      "render_us": 1086
+    },
+    {
+      "frame": 38,
+      "input_out_us": 459,
+      "input_submit_us": 1325,
+      "output_submit_us": 866,
+      "render_us": 835
+    },
+    {
+      "frame": 40,
+      "input_out_us": 1223,
+      "input_submit_us": 2850,
+      "output_submit_us": 1627,
+      "render_us": 1547
+    },
+    {
+      "frame": 42,
+      "input_out_us": 548,
+      "input_submit_us": 1371,
+      "output_submit_us": 823,
+      "render_us": 779
+    },
+    {
+      "frame": 44,
+      "input_out_us": 467,
+      "input_submit_us": 1515,
+      "output_submit_us": 1047,
+      "render_us": 1011
+    },
+    {
+      "frame": 46,
+      "input_out_us": 605,
+      "input_submit_us": 1550,
+      "output_submit_us": 945,
+      "render_us": 896
+    },
+    {
+      "frame": 48,
+      "input_out_us": 979,
+      "input_submit_us": 3006,
+      "output_submit_us": 2026,
+      "render_us": 1961
+    },
+    {
+      "frame": 50,
+      "input_out_us": 642,
+      "input_submit_us": 1751,
+      "output_submit_us": 1108,
+      "render_us": 1067
+    },
+    {
+      "frame": 52,
+      "input_out_us": 710,
+      "input_submit_us": 2759,
+      "output_submit_us": 2048,
+      "render_us": 1970
+    },
+    {
+      "frame": 54,
+      "input_out_us": 764,
+      "input_submit_us": 2347,
+      "output_submit_us": 1583,
+      "render_us": 1501
+    },
+    {
+      "frame": 56,
+      "input_out_us": 669,
+      "input_submit_us": 2597,
+      "output_submit_us": 1928,
+      "render_us": 1843
+    },
+    {
+      "frame": 58,
+      "input_out_us": 681,
+      "input_submit_us": 2021,
+      "output_submit_us": 1339,
+      "render_us": 1295
+    },
+    {
+      "frame": 60,
+      "input_out_us": 674,
+      "input_submit_us": 1708,
+      "output_submit_us": 1033,
+      "render_us": 981
+    },
+    {
+      "frame": 62,
+      "input_out_us": 969,
+      "input_submit_us": 2436,
+      "output_submit_us": 1466,
+      "render_us": 1404
+    },
+    {
+      "frame": 64,
+      "input_out_us": 643,
+      "input_submit_us": 1755,
+      "output_submit_us": 1111,
+      "render_us": 1054
+    },
+    {
+      "frame": 66,
+      "input_out_us": 927,
+      "input_submit_us": 2184,
+      "output_submit_us": 1256,
+      "render_us": 1182
+    },
+    {
+      "frame": 68,
+      "input_out_us": 747,
+      "input_submit_us": 2180,
+      "output_submit_us": 1432,
+      "render_us": 1387
+    },
+    {
+      "frame": 70,
+      "input_out_us": 747,
+      "input_submit_us": 3059,
+      "output_submit_us": 2311,
+      "render_us": 2256
+    },
+    {
+      "frame": 72,
+      "input_out_us": 704,
+      "input_submit_us": 2015,
+      "output_submit_us": 1310,
+      "render_us": 1271
+    },
+    {
+      "frame": 74,
+      "input_out_us": 890,
+      "input_submit_us": 2541,
+      "output_submit_us": 1651,
+      "render_us": 1580
+    },
+    {
+      "frame": 76,
+      "input_out_us": 884,
+      "input_submit_us": 2806,
+      "output_submit_us": 1921,
+      "render_us": 1828
+    },
+    {
+      "frame": 78,
+      "input_out_us": 475,
+      "input_submit_us": 1389,
+      "output_submit_us": 914,
+      "render_us": 884
+    },
+    {
+      "frame": 80,
+      "input_out_us": 446,
+      "input_submit_us": 1347,
+      "output_submit_us": 901,
+      "render_us": 859
+    },
+    {
+      "frame": 82,
+      "input_out_us": 1115,
+      "input_submit_us": 3089,
+      "output_submit_us": 1974,
+      "render_us": 1812
+    },
+    {
+      "frame": 84,
+      "input_out_us": 418,
+      "input_submit_us": 1417,
+      "output_submit_us": 999,
+      "render_us": 956
+    },
+    {
+      "frame": 86,
+      "input_out_us": 502,
+      "input_submit_us": 1813,
+      "output_submit_us": 1311,
+      "render_us": 1262
+    },
+    {
+      "frame": 88,
+      "input_out_us": 664,
+      "input_submit_us": 1911,
+      "output_submit_us": 1246,
+      "render_us": 1207
+    },
+    {
+      "frame": 90,
+      "input_out_us": 631,
+      "input_submit_us": 1809,
+      "output_submit_us": 1178,
+      "render_us": 1114
+    },
+    {
+      "frame": 92,
+      "input_out_us": 455,
+      "input_submit_us": 1634,
+      "output_submit_us": 1178,
+      "render_us": 1133
+    },
+    {
+      "frame": 94,
+      "input_out_us": 738,
+      "input_submit_us": 1635,
+      "output_submit_us": 896,
+      "render_us": 840
+    },
+    {
+      "frame": 96,
+      "input_out_us": 406,
+      "input_submit_us": 1277,
+      "output_submit_us": 870,
+      "render_us": 839
+    },
+    {
+      "frame": 98,
+      "input_out_us": 884,
+      "input_submit_us": 2246,
+      "output_submit_us": 1361,
+      "render_us": 1277
+    },
+    {
+      "frame": 100,
+      "input_out_us": 452,
+      "input_submit_us": 1640,
+      "output_submit_us": 1188,
+      "render_us": 1151
+    },
+    {
+      "frame": 102,
+      "input_out_us": 455,
+      "input_submit_us": 1366,
+      "output_submit_us": 911,
+      "render_us": 867
+    },
+    {
+      "frame": 104,
+      "input_out_us": 665,
+      "input_submit_us": 2449,
+      "output_submit_us": 1784,
+      "render_us": 1737
+    },
+    {
+      "frame": 106,
+      "input_out_us": 580,
+      "input_submit_us": 2033,
+      "output_submit_us": 1453,
+      "render_us": 1392
+    },
+    {
+      "frame": 108,
+      "input_out_us": 627,
+      "input_submit_us": 2200,
+      "output_submit_us": 1572,
+      "render_us": 1501
+    },
+    {
+      "frame": 110,
+      "input_out_us": 526,
+      "input_submit_us": 1512,
+      "output_submit_us": 985,
+      "render_us": 942
+    },
+    {
+      "frame": 112,
+      "input_out_us": 795,
+      "input_submit_us": 2154,
+      "output_submit_us": 1358,
+      "render_us": 1295
+    },
+    {
+      "frame": 114,
+      "input_out_us": 892,
+      "input_submit_us": 2268,
+      "output_submit_us": 1376,
+      "render_us": 1322
+    },
+    {
+      "frame": 116,
+      "input_out_us": 512,
+      "input_submit_us": 1403,
+      "output_submit_us": 891,
+      "render_us": 841
+    },
+    {
+      "frame": 118,
+      "input_out_us": 403,
+      "input_submit_us": 1251,
+      "output_submit_us": 848,
+      "render_us": 818
+    },
+    {
+      "frame": 120,
+      "input_out_us": 757,
+      "input_submit_us": 2556,
+      "output_submit_us": 1799,
+      "render_us": 1714
+    },
+    {
+      "frame": 122,
+      "input_out_us": 421,
+      "input_submit_us": 1266,
+      "output_submit_us": 844,
+      "render_us": 809
+    },
+    {
+      "frame": 124,
+      "input_out_us": 919,
+      "input_submit_us": 3017,
+      "output_submit_us": 2097,
+      "render_us": 2013
+    },
+    {
+      "frame": 126,
+      "input_out_us": 461,
+      "input_submit_us": 2481,
+      "output_submit_us": 2020,
+      "render_us": 1989
+    },
+    {
+      "frame": 128,
+      "input_out_us": 351,
+      "input_submit_us": 1231,
+      "output_submit_us": 880,
+      "render_us": 846
+    },
+    {
+      "frame": 130,
+      "input_out_us": 501,
+      "input_submit_us": 1528,
+      "output_submit_us": 1026,
+      "render_us": 944
+    },
+    {
+      "frame": 132,
+      "input_out_us": 677,
+      "input_submit_us": 2885,
+      "output_submit_us": 2207,
+      "render_us": 2108
+    },
+    {
+      "frame": 134,
+      "input_out_us": 464,
+      "input_submit_us": 1541,
+      "output_submit_us": 1077,
+      "render_us": 1026
+    },
+    {
+      "frame": 136,
+      "input_out_us": 427,
+      "input_submit_us": 1636,
+      "output_submit_us": 1209,
+      "render_us": 1173
+    },
+    {
+      "frame": 138,
+      "input_out_us": 742,
+      "input_submit_us": 2356,
+      "output_submit_us": 1614,
+      "render_us": 1542
+    },
+    {
+      "frame": 140,
+      "input_out_us": 569,
+      "input_submit_us": 1773,
+      "output_submit_us": 1203,
+      "render_us": 1144
+    },
+    {
+      "frame": 142,
+      "input_out_us": 373,
+      "input_submit_us": 1220,
+      "output_submit_us": 846,
+      "render_us": 820
+    },
+    {
+      "frame": 144,
+      "input_out_us": 378,
+      "input_submit_us": 1215,
+      "output_submit_us": 837,
+      "render_us": 805
+    },
+    {
+      "frame": 146,
+      "input_out_us": 583,
+      "input_submit_us": 1716,
+      "output_submit_us": 1132,
+      "render_us": 1057
+    },
+    {
+      "frame": 148,
+      "input_out_us": 399,
+      "input_submit_us": 1242,
+      "output_submit_us": 843,
+      "render_us": 816
+    },
+    {
+      "frame": 150,
+      "input_out_us": 342,
+      "input_submit_us": 1281,
+      "output_submit_us": 939,
+      "render_us": 916
+    },
+    {
+      "frame": 152,
+      "input_out_us": 625,
+      "input_submit_us": 1631,
+      "output_submit_us": 1006,
+      "render_us": 945
+    },
+    {
+      "frame": 154,
+      "input_out_us": 11117,
+      "input_submit_us": 13647,
+      "output_submit_us": 2530,
+      "render_us": 2450
+    },
+    {
+      "frame": 156,
+      "input_out_us": 639,
+      "input_submit_us": 2937,
+      "output_submit_us": 2298,
+      "render_us": 2227
+    },
+    {
+      "frame": 158,
+      "input_out_us": 743,
+      "input_submit_us": 2907,
+      "output_submit_us": 2163,
+      "render_us": 2073
+    },
+    {
+      "frame": 160,
+      "input_out_us": 888,
+      "input_submit_us": 2970,
+      "output_submit_us": 2082,
+      "render_us": 1979
+    },
+    {
+      "frame": 162,
+      "input_out_us": 454,
+      "input_submit_us": 1416,
+      "output_submit_us": 962,
+      "render_us": 886
+    },
+    {
+      "frame": 164,
+      "input_out_us": 759,
+      "input_submit_us": 2586,
+      "output_submit_us": 1826,
+      "render_us": 1709
+    },
+    {
+      "frame": 166,
+      "input_out_us": 517,
+      "input_submit_us": 1820,
+      "output_submit_us": 1303,
+      "render_us": 1245
+    },
+    {
+      "frame": 168,
+      "input_out_us": 449,
+      "input_submit_us": 1300,
+      "output_submit_us": 851,
+      "render_us": 820
+    },
+    {
+      "frame": 170,
+      "input_out_us": 502,
+      "input_submit_us": 1683,
+      "output_submit_us": 1181,
+      "render_us": 1141
+    },
+    {
+      "frame": 172,
+      "input_out_us": 738,
+      "input_submit_us": 3057,
+      "output_submit_us": 2319,
+      "render_us": 2226
+    },
+    {
+      "frame": 174,
+      "input_out_us": 618,
+      "input_submit_us": 2494,
+      "output_submit_us": 1875,
+      "render_us": 1816
+    },
+    {
+      "frame": 176,
+      "input_out_us": 630,
+      "input_submit_us": 1903,
+      "output_submit_us": 1272,
+      "render_us": 1231
+    },
+    {
+      "frame": 178,
+      "input_out_us": 589,
+      "input_submit_us": 2273,
+      "output_submit_us": 1684,
+      "render_us": 1636
+    },
+    {
+      "frame": 180,
+      "input_out_us": 685,
+      "input_submit_us": 2267,
+      "output_submit_us": 1582,
+      "render_us": 1534
+    },
+    {
+      "frame": 182,
+      "input_out_us": 620,
+      "input_submit_us": 2055,
+      "output_submit_us": 1434,
+      "render_us": 1398
+    },
+    {
+      "frame": 184,
+      "input_out_us": 626,
+      "input_submit_us": 1901,
+      "output_submit_us": 1275,
+      "render_us": 1203
+    },
+    {
+      "frame": 186,
+      "input_out_us": 605,
+      "input_submit_us": 2120,
+      "output_submit_us": 1514,
+      "render_us": 1456
+    },
+    {
+      "frame": 188,
+      "input_out_us": 424,
+      "input_submit_us": 1401,
+      "output_submit_us": 977,
+      "render_us": 946
+    },
+    {
+      "frame": 190,
+      "input_out_us": 441,
+      "input_submit_us": 1309,
+      "output_submit_us": 868,
+      "render_us": 840
+    },
+    {
+      "frame": 192,
+      "input_out_us": 572,
+      "input_submit_us": 1985,
+      "output_submit_us": 1413,
+      "render_us": 1365
+    },
+    {
+      "frame": 194,
+      "input_out_us": 649,
+      "input_submit_us": 2712,
+      "output_submit_us": 2062,
+      "render_us": 1994
+    },
+    {
+      "frame": 196,
+      "input_out_us": 369,
+      "input_submit_us": 1266,
+      "output_submit_us": 897,
+      "render_us": 868
+    },
+    {
+      "frame": 198,
+      "input_out_us": 459,
+      "input_submit_us": 1445,
+      "output_submit_us": 985,
+      "render_us": 956
+    },
+    {
+      "frame": 200,
+      "input_out_us": 1004,
+      "input_submit_us": 3567,
+      "output_submit_us": 2563,
+      "render_us": 2481
+    },
+    {
+      "frame": 202,
+      "input_out_us": 440,
+      "input_submit_us": 1423,
+      "output_submit_us": 982,
+      "render_us": 950
+    },
+    {
+      "frame": 204,
+      "input_out_us": 668,
+      "input_submit_us": 1821,
+      "output_submit_us": 1152,
+      "render_us": 1109
+    },
+    {
+      "frame": 206,
+      "input_out_us": 500,
+      "input_submit_us": 1521,
+      "output_submit_us": 1021,
+      "render_us": 978
+    },
+    {
+      "frame": 208,
+      "input_out_us": 356,
+      "input_submit_us": 1228,
+      "output_submit_us": 871,
+      "render_us": 844
+    },
+    {
+      "frame": 210,
+      "input_out_us": 383,
+      "input_submit_us": 1251,
+      "output_submit_us": 868,
+      "render_us": 837
+    },
+    {
+      "frame": 212,
+      "input_out_us": 388,
+      "input_submit_us": 1299,
+      "output_submit_us": 910,
+      "render_us": 886
+    },
+    {
+      "frame": 214,
+      "input_out_us": 363,
+      "input_submit_us": 1520,
+      "output_submit_us": 1157,
+      "render_us": 1123
+    },
+    {
+      "frame": 216,
+      "input_out_us": 748,
+      "input_submit_us": 2125,
+      "output_submit_us": 1376,
+      "render_us": 1330
+    },
+    {
+      "frame": 218,
+      "input_out_us": 397,
+      "input_submit_us": 1260,
+      "output_submit_us": 862,
+      "render_us": 834
+    },
+    {
+      "frame": 220,
+      "input_out_us": 390,
+      "input_submit_us": 1278,
+      "output_submit_us": 888,
+      "render_us": 858
+    },
+    {
+      "frame": 222,
+      "input_out_us": 371,
+      "input_submit_us": 1291,
+      "output_submit_us": 919,
+      "render_us": 886
+    },
+    {
+      "frame": 224,
+      "input_out_us": 488,
+      "input_submit_us": 1808,
+      "output_submit_us": 1319,
+      "render_us": 1281
+    },
+    {
+      "frame": 226,
+      "input_out_us": 378,
+      "input_submit_us": 1334,
+      "output_submit_us": 955,
+      "render_us": 923
+    },
+    {
+      "frame": 228,
+      "input_out_us": 434,
+      "input_submit_us": 1360,
+      "output_submit_us": 925,
+      "render_us": 890
+    },
+    {
+      "frame": 230,
+      "input_out_us": 566,
+      "input_submit_us": 1674,
+      "output_submit_us": 1108,
+      "render_us": 1022
+    },
+    {
+      "frame": 232,
+      "input_out_us": 445,
+      "input_submit_us": 1348,
+      "output_submit_us": 902,
+      "render_us": 867
+    },
+    {
+      "frame": 234,
+      "input_out_us": 359,
+      "input_submit_us": 1198,
+      "output_submit_us": 838,
+      "render_us": 810
+    },
+    {
+      "frame": 236,
+      "input_out_us": 390,
+      "input_submit_us": 1330,
+      "output_submit_us": 939,
+      "render_us": 913
+    },
+    {
+      "frame": 238,
+      "input_out_us": 16266,
+      "input_submit_us": 18904,
+      "output_submit_us": 2637,
+      "render_us": 2529
+    },
+    {
+      "frame": 240,
+      "input_out_us": 349,
+      "input_submit_us": 1205,
+      "output_submit_us": 855,
+      "render_us": 816
+    },
+    {
+      "frame": 242,
+      "input_out_us": 606,
+      "input_submit_us": 3190,
+      "output_submit_us": 2584,
+      "render_us": 2518
+    },
+    {
+      "frame": 244,
+      "input_out_us": 440,
+      "input_submit_us": 1323,
+      "output_submit_us": 882,
+      "render_us": 845
+    },
+    {
+      "frame": 246,
+      "input_out_us": 919,
+      "input_submit_us": 3002,
+      "output_submit_us": 2083,
+      "render_us": 2001
+    }
+  ],
+  "notes": [
+    "CPU-side trace only; not a photon-to-photon, scanout, or hardware VSync measurement.",
+    "input_to_output: application dispatch to PTY (write queued) -> first PTY output chunk consumed by the UI pump.",
+    "input_to_submit: same input dispatch -> Renderer::render returned after queue.submit + queue.present.",
+    "output_to_submit: first PTY output chunk consumed since the previous presented frame -> Renderer::render returned.",
+    "render_us starts at App::redraw entry (snapshot, overlays, layout, text preparation, submit/present call).",
+    "Percentiles use nearest-rank on sorted samples. Warm-up frames are excluded from report aggregates.",
+    "Inputs are injected with Win32 SendInput by scripts/measure-latency.ps1 into the release app launched with --profile pwsh.",
+    "The burst phase sends '1..300' to that shell and counts output-only frames after the final input-bearing echo."
+  ]
+}
