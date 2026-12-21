@@ -16,8 +16,9 @@ use std::{
 use anyhow::{Context as _, Result, bail};
 use gpui::{
     AnyElement, App, Application, Bounds, ClipboardItem, Context, FocusHandle, FontWeight,
-    Keystroke, MouseButton, MouseDownEvent, Render, ScrollDelta, ScrollWheelEvent, Subscription,
-    TitlebarOptions, Window, WindowBounds, WindowOptions, div, prelude::*, px, rgb, rgba,
+    Keystroke, MouseButton, MouseDownEvent, ObjectFit, Render, ScrollDelta, ScrollWheelEvent,
+    Subscription, TitlebarOptions, Window, WindowBounds, WindowOptions, div, img, prelude::*, px,
+    rgb, rgba,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use rustshell_pty_windows::{PtyConfig, PtyEvent, PtySession};
@@ -55,6 +56,26 @@ Usage: rustshell-gpui [OPTIONS]\n\
 
 const STARTUP_COLUMNS: usize = 80;
 const STARTUP_ROWS: usize = 24;
+const BRAND_WORDMARK_HEIGHT: f32 = 27.0;
+
+/// The titlebar mark travels inside the executable so it is available from any
+/// working directory and in a standalone release download.
+struct EmbeddedAssets;
+
+impl gpui::AssetSource for EmbeddedAssets {
+    fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        match path {
+            "branding/rustshell-logo.png" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../../../assets/branding/rustshell-logo.png"
+            )))),
+            _ => Ok(None),
+        }
+    }
+
+    fn list(&self, _path: &str) -> Result<Vec<gpui::SharedString>> {
+        Ok(Vec::new())
+    }
+}
 
 struct Launch {
     config_path: Option<PathBuf>,
@@ -245,7 +266,8 @@ fn run() -> Result<()> {
         profile,
         relaunch_args,
     };
-    Application::new().run(move |cx: &mut App| {
+    let app = Application::new().with_assets(EmbeddedAssets);
+    app.run(move |cx: &mut App| {
         cx.text_system()
             .add_fonts(vec![
                 Cow::Borrowed(include_bytes!("../assets/fonts/Inter-opsz-wght.ttf")),
@@ -2121,14 +2143,22 @@ impl Render for Root {
             Some(None) if self.pty.is_none() => "SESSION ENDED".to_owned(),
             _ => format!("GPUI / CONPTY / {} × {}", geometry.columns, geometry.rows),
         };
-        // The wordmark is typographic: no boxed badge, gradient or shadow.
+        // The application mark and the wordmark share one height token. They
+        // top-align as a lockup, while the subtitle stays under the wordmark.
         // Inter at heavy weight stands in for D-DIN, which is not bundled.
         let brand = div()
             .flex()
             .flex_row()
-            .items_center()
+            .items_start()
             .flex_none()
-            .gap(px(20.0))
+            .gap(px(10.0))
+            .child(
+                img("branding/rustshell-logo.png")
+                    .flex_none()
+                    .w(px(BRAND_WORDMARK_HEIGHT))
+                    .h(px(BRAND_WORDMARK_HEIGHT))
+                    .object_fit(ObjectFit::Contain),
+            )
             .child(
                 div()
                     .flex()
@@ -2138,8 +2168,8 @@ impl Render for Root {
                     .child(
                         div()
                             .font_family(FONT_DISPLAY)
-                            .text_size(px(27.0))
-                            .line_height(px(27.0))
+                            .text_size(px(BRAND_WORDMARK_HEIGHT))
+                            .line_height(px(BRAND_WORDMARK_HEIGHT))
                             .font_weight(FontWeight::EXTRA_BOLD)
                             .text_color(rgb(ON_PRIMARY))
                             .whitespace_nowrap()
@@ -2560,7 +2590,32 @@ impl Render for Root {
 
 #[cfg(test)]
 mod tests {
-    use super::{UpdateStatus, UpdateUi, is_settings_chord, updater};
+    use gpui::AssetSource;
+
+    use super::{
+        BRAND_WORDMARK_HEIGHT, EmbeddedAssets, UpdateStatus, UpdateUi, is_settings_chord, updater,
+    };
+
+    #[test]
+    fn titlebar_logo_is_embedded_as_a_square_brand_mark() {
+        let path = "branding/rustshell-logo.png";
+        let embedded = EmbeddedAssets.load(path).unwrap().unwrap();
+        assert_eq!(
+            embedded.as_ref(),
+            include_bytes!("../../../assets/branding/rustshell-logo.png").as_slice()
+        );
+        assert_eq!(&embedded[..8], b"\x89PNG\r\n\x1a\n");
+        let width = u32::from_be_bytes(embedded[16..20].try_into().unwrap());
+        let height = u32::from_be_bytes(embedded[20..24].try_into().unwrap());
+        assert_eq!((width, height), (1024, 1024));
+        assert_eq!(BRAND_WORDMARK_HEIGHT, 27.0);
+        assert!(
+            EmbeddedAssets
+                .load("branding/missing.png")
+                .unwrap()
+                .is_none()
+        );
+    }
 
     #[test]
     fn settings_chord_accepts_comma_keys_and_excludes_altgr_and_super() {
