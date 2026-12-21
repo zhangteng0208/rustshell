@@ -1,6 +1,6 @@
 # M0 基线与未完成项
 
-- 版本：`0.1.0-alpha.3`
+- 版本：`0.1.0-alpha.4`
 - 状态：**进行中**（M0 退出标准尚未达到；可用性增量继续以单测、真实 GUI 证据与边界记录交付）
 - 最近核对：2026-12-21
 
@@ -117,3 +117,4 @@
 - 所有未覆盖项保持未完成；M0 不因功能数量增加而标记完成。
 - **v0.1.0-alpha.2 更新与可读性修复（2026-12-21）**：设置面板新增后台检查与显式安装 GitHub Release 的应用内更新；独立 helper 校验并原子替换 exe、保留 `.previous.exe` 并带原参数重启；设置行深色悬停态、终端活跃前台窗下真实光标周期均已修复。正式 release SHA-256 `7E9B27FE855444D916F76D3542B95BDB1E04C06EDE7003AB5616C18E6762A4D0`（9,402,368 字节）。默认 147 测通过、1 显式压力测试 ignored，fmt/clippy 通过。M0 仍进行中，unsigned、无系统安装器、旧 legacy 不更新。
 - **v0.1.0-alpha.3 标题栏品牌标识（2026-12-21）**：在 `RUSTSHELL` 字标左侧加入现有 RustShell 图标，采用透明圆角暗炭底、浅灰提示符与橙色光标；图标 27 px，与 27 px 标题行顶部对齐、间距 10 px。PNG 由 `include_bytes!` 资产源内嵌，release 的隔离实例已真实启动并截图，见 [标题栏截图](../evidence/gpui-alpha3/titlebar.png) 与 [测试记录 §2.37](../testing.md)。最终本机 `rustshell-gpui.exe` 10,843,136 字节，SHA-256 `E807DE7FBA71407B81463327AE93C5C029748BFA6F2BDB0E2C4E515814F08732`，`--version` 返回 `RustShell GPUI 0.1.0-alpha.3`。默认 **148 测通过、1 ignored**（GPUI 31，旧壳 117），fmt/clippy 通过。此次增量不改变 M0 进行中状态；alpha 仍为未签名 Windows x64 预发布，没有系统安装器。
+- **v0.1.0-alpha.4 标题栏 Logo 高度对齐（2026-12-21）**：品牌图标从 27 px 方形调整为 38 px 方形，与 `RUSTSHELL` 字标 27 px 行高加副标题 11 px 行高的总和一致；Logo 与两行文字顶部对齐、底部齐平，间距仍为 10 px。最终本机 `rustshell-gpui.exe` 10,843,136 字节，SHA-256 `ACA870A641131777057DBFFF40793C603C0544BDE21EB48DE5D533E2A016F114`，`--version` 返回 `RustShell GPUI 0.1.0-alpha.4`。最终 release 在隔离配置和真实 `pwsh` 下启动并由 `PrintWindow` 实拍，标题栏、样例文本与设置入口可见，见 [标题栏截图](../evidence/gpui-alpha4/titlebar.png) 与 [测试记录 §2.38](../testing.md)。默认 **148 测通过、1 ignored**（GPUI 31，旧壳 117），fmt/clippy 通过。M0 保持进行中；alpha 仍为未签名 Windows x64 预发布，没有系统安装器。

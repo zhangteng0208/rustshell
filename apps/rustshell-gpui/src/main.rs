@@ -57,6 +57,8 @@ Usage: rustshell-gpui [OPTIONS]\n\
 const STARTUP_COLUMNS: usize = 80;
 const STARTUP_ROWS: usize = 24;
 const BRAND_WORDMARK_HEIGHT: f32 = 27.0;
+const BRAND_SUBTITLE_HEIGHT: f32 = 11.0;
+const BRAND_LOGO_HEIGHT: f32 = BRAND_WORDMARK_HEIGHT + BRAND_SUBTITLE_HEIGHT;
 
 /// The titlebar mark travels inside the executable so it is available from any
 /// working directory and in a standalone release download.
@@ -2143,8 +2145,8 @@ impl Render for Root {
             Some(None) if self.pty.is_none() => "SESSION ENDED".to_owned(),
             _ => format!("GPUI / CONPTY / {} × {}", geometry.columns, geometry.rows),
         };
-        // The application mark and the wordmark share one height token. They
-        // top-align as a lockup, while the subtitle stays under the wordmark.
+        // The mark spans the full lockup: wordmark line height plus subtitle
+        // line height. Both columns start at the same top edge and end together.
         // Inter at heavy weight stands in for D-DIN, which is not bundled.
         let brand = div()
             .flex()
@@ -2155,8 +2157,8 @@ impl Render for Root {
             .child(
                 img("branding/rustshell-logo.png")
                     .flex_none()
-                    .w(px(BRAND_WORDMARK_HEIGHT))
-                    .h(px(BRAND_WORDMARK_HEIGHT))
+                    .w(px(BRAND_LOGO_HEIGHT))
+                    .h(px(BRAND_LOGO_HEIGHT))
                     .object_fit(ObjectFit::Contain),
             )
             .child(
@@ -2179,7 +2181,7 @@ impl Render for Root {
                         div()
                             .font_family(FONT_DISPLAY)
                             .text_size(px(9.0))
-                            .line_height(px(11.0))
+                            .line_height(px(BRAND_SUBTITLE_HEIGHT))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(ON_PRIMARY_MUTE))
                             .whitespace_nowrap()
@@ -2593,7 +2595,8 @@ mod tests {
     use gpui::AssetSource;
 
     use super::{
-        BRAND_WORDMARK_HEIGHT, EmbeddedAssets, UpdateStatus, UpdateUi, is_settings_chord, updater,
+        BRAND_LOGO_HEIGHT, BRAND_SUBTITLE_HEIGHT, BRAND_WORDMARK_HEIGHT, EmbeddedAssets,
+        TITLE_BAR_HEIGHT, UpdateStatus, UpdateUi, is_settings_chord, updater,
     };
 
     #[test]
@@ -2609,6 +2612,19 @@ mod tests {
         let height = u32::from_be_bytes(embedded[20..24].try_into().unwrap());
         assert_eq!((width, height), (1024, 1024));
         assert_eq!(BRAND_WORDMARK_HEIGHT, 27.0);
+        assert_eq!(BRAND_SUBTITLE_HEIGHT, 11.0);
+        assert_eq!(
+            BRAND_LOGO_HEIGHT,
+            BRAND_WORDMARK_HEIGHT + BRAND_SUBTITLE_HEIGHT,
+            "the logo must match the stacked wordmark and subtitle height"
+        );
+        assert_eq!(BRAND_LOGO_HEIGHT, 38.0);
+        const {
+            assert!(
+                BRAND_LOGO_HEIGHT <= TITLE_BAR_HEIGHT,
+                "the square mark must fit inside the title bar"
+            );
+        }
         assert!(
             EmbeddedAssets
                 .load("branding/missing.png")
