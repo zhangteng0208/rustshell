@@ -1,6 +1,6 @@
 # 发布与更新源
 
-公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；当前版本是 `v0.1.0-alpha.4`，对应 workspace 版本 `0.1.0-alpha.4`。
+公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；当前版本是 `v0.1.0-alpha.6`，对应 workspace 版本 `0.1.0-alpha.6`。
 
 ## 当前状态
 

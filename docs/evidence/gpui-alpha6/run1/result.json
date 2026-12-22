@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "name": "rustshell-gpui-alpha6-chrome",
+  "started_at": "2026-12-22T09:25:52.4176484+08:00",
+  "executable": "E:\\RustShell\\target\\release\\rustshell-gpui.exe",
+  "executable_bytes": 10836480,
+  "executable_sha256": "0290b3284965bbdfc70389e24f870988de8d25720b91ca2c17fbc68131b62135",
+  "isolated_config": "E:\\RustShell\\target\\gpui-alpha6-run1\\settings.json",
+  "input_method": "Windows SendInput: real mouse clicks and drag, keyboard Ctrl+comma, Escape and terminal text",
+  "checks": {
+    "version_is_alpha6": true,
+    "r1_real_shell_ready": true,
+    "r1_real_window_foreground_before_input": true,
+    "r1_mouse_settings_opens_modal": true,
+    "r1_escape_closes_modal": true,
+    "r1_keyboard_shortcut_still_opens_modal": true,
+    "r1_escape_after_shortcut_closes": true,
+    "r1_terminal_still_receives_real_keys": true,
+    "r1_custom_close_exits_cleanly": true,
+    "r1_fixture_shell_reaped": true,
+    "r1_first_stdout_empty": true,
+    "r1_expected_console_traces_only": true,
+    "r1_restart_loads_real_fixture": true,
+    "r1_blank_titlebar_drag_still_moves_window": true,
+    "r1_restart_closes_normally": true,
+    "r1_restarted_fixture_shell_reaped": true,
+    "r1_second_stdout_empty": true,
+    "r1_read_only_round_preserves_config": true,
+    "r2_real_shell_ready": true,
+    "r2_real_window_foreground_before_input": true,
+    "r2_mouse_settings_opens_modal": true,
+    "r2_escape_closes_modal": true,
+    "r2_keyboard_shortcut_still_opens_modal": true,
+    "r2_escape_after_shortcut_closes": true,
+    "r2_terminal_still_receives_real_keys": true,
+    "r2_custom_close_exits_cleanly": true,
+    "r2_fixture_shell_reaped": true,
+    "r2_first_stdout_empty": true,
+    "r2_expected_console_traces_only": true,
+    "r2_restart_loads_real_fixture": true,
+    "r2_blank_titlebar_drag_still_moves_window": true,
+    "r2_restart_closes_normally": true,
+    "r2_restarted_fixture_shell_reaped": true,
+    "r2_second_stdout_empty": true,
+    "r2_read_only_round_preserves_config": true
+  },
+  "rounds": {
+    "1": {
+      "number": 1,
+      "started_at": "2026-12-22T09:25:52.6056051+08:00",
+      "instances": [
+        {
+          "child_pid": 4552,
+          "shell_pid": 17736,
+          "window_handle": 1115974,
+          "started_at": "2026-12-22T09:25:53.8977307+08:00",
+          "window_title": "RustShell GPUI",
+          "initial_rect": {
+            "Left": 392,
+            "Top": 200,
+            "Right": 1528,
+            "Bottom": 929,
+            "Width": 1136,
+            "Height": 729
+          },
+          "client_rect": {
+            "Left": 400,
+            "Top": 201,
+            "Right": 1520,
+            "Bottom": 921,
+            "Width": 1120,
+            "Height": 720
+          },
+          "close_method": "clicked custom titlebar close control",
+          "settings_click_relative": {
+            "x": 892,
+            "y": 32
+          },
+          "settings_hit_test": 1,
+          "exit_code": 0,
+          "child_gone": true,
+          "stdout_bytes": 0,
+          "stderr_bytes": 464,
+          "stderr_sha256": "ba2a52f333fd872ed5641ec785283640a00537a766a8584a85eba268782dea59",
+          "finished_at": "2026-12-22T09:26:02.3675417+08:00"
+        },
+        {
+          "child_pid": 15452,
+          "shell_pid": 17952,
+          "window_handle": 2099194,
+          "started_at": "2026-12-22T09:26:06.0595582+08:00",
+          "window_title": "RustShell GPUI",
+          "initial_rect": {
+            "Left": 392,
+            "Top": 200,
+            "Right": 1528,
+            "Bottom": 929,
+            "Width": 1136,
+            "Height": 729
+          },
+          "client_rect": {
+            "Left": 400,
+            "Top": 201,
+            "Right": 1520,
+            "Bottom": 921,
+            "Width": 1120,
+            "Height": 720
+          },
+          "close_method": "normal WM_CLOSE after real titlebar drag",
+          "drag": {
+            "dispatched": true,
+            "before": {
+              "Left": 392,
+              "Top": 200,
+              "Right": 1528,
+              "Bottom": 929,
+              "Width": 1136,
+              "Height": 729
+            },
+            "after": {
+              "Left": 440,
+              "Top": 232,
+              "Right": 1576,
+              "Bottom": 961,
+              "Width": 1136,
+              "Height": 729
+            },
+            "native_events_before": 0,
+            "native_events_after": 1
+          },
+          "exit_code": 0,
+          "child_gone": true,
+          "stdout_bytes": 0,
+          "stderr_bytes": 316,
+          "stderr_sha256": "117643114071e2e414daf9347a7115d2c8983612e4a9ba4fd78a16206ee7f487",
+          "finished_at": "2026-12-22T09:26:06.3680851+08:00",
+          "isolated_config_unchanged": true
+        }
+      ],
+      "screenshots": [
+        "r1-i1-terminal-clean-header.png",
+        "r1-i1-settings-open-by-mouse.png",
+        "r1-i1-terminal-after-mouse-settings.png",
+        "r1-i1-settings-open-by-keyboard.png",
+        "r1-i1-terminal-input-acknowledged.png",
+        "r1-i2-restarted-clean-header.png",
+        "r1-i2-after-titlebar-drag.png"
+      ],
+      "completed_at": "2026-12-22T09:26:06.3699548+08:00"
+    },
+    "2": {
+      "number": 2,
+      "started_at": "2026-12-22T09:26:06.3705669+08:00",
+      "instances": [
+        {
+          "child_pid": 17648,
+          "shell_pid": 11920,
+          "window_handle": 1115494,
+          "started_at": "2026-12-22T09:26:07.4543642+08:00",
+          "window_title": "RustShell GPUI",
+          "initial_rect": {
+            "Left": 392,
+            "Top": 200,
+            "Right": 1528,
+            "Bottom": 929,
+            "Width": 1136,
+            "Height": 729
+          },
+          "client_rect": {
+            "Left": 400,
+            "Top": 201,
+            "Right": 1520,
+            "Bottom": 921,
+            "Width": 1120,
+            "Height": 720
+          },
+          "close_method": "clicked custom titlebar close control",
+          "settings_click_relative": {
+            "x": 892,
+            "y": 32
+          },
+          "settings_hit_test": 1,
+          "exit_code": 0,
+          "child_gone": true,
+          "stdout_bytes": 0,
+          "stderr_bytes": 464,
+          "stderr_sha256": "33beebc42950623fa76fa94d32fb9dd83d1df8e522e99cbf91d1131358c811e6",
+          "finished_at": "2026-12-22T09:26:15.5094045+08:00"
+        },
+        {
+          "child_pid": 5856,
+          "shell_pid": 1596,
+          "window_handle": 67756,
+          "started_at": "2026-12-22T09:26:18.9727178+08:00",
+          "window_title": "RustShell GPUI",
+          "initial_rect": {
+            "Left": 392,
+            "Top": 200,
+            "Right": 1528,
+            "Bottom": 929,
+            "Width": 1136,
+            "Height": 729
+          },
+          "client_rect": {
+            "Left": 400,
+            "Top": 201,
+            "Right": 1520,
+            "Bottom": 921,
+            "Width": 1120,
+            "Height": 720
+          },
+          "close_method": "normal WM_CLOSE after real titlebar drag",
+          "drag": {
+            "dispatched": true,
+            "before": {
+              "Left": 392,
+              "Top": 200,
+              "Right": 1528,
+              "Bottom": 929,
+              "Width": 1136,
+              "Height": 729
+            },
+            "after": {
+              "Left": 440,
+              "Top": 232,
+              "Right": 1576,
+              "Bottom": 961,
+              "Width": 1136,
+              "Height": 729
+            },
+            "native_events_before": 0,
+            "native_events_after": 1
+          },
+          "exit_code": 0,
+          "child_gone": true,
+          "stdout_bytes": 0,
+          "stderr_bytes": 315,
+          "stderr_sha256": "8e5f6196d69f69900ec62811a4afb2d779e5e18221d2c43bf2ba64a11604a00a",
+          "finished_at": "2026-12-22T09:26:19.0540570+08:00",
+          "isolated_config_unchanged": true
+        }
+      ],
+      "screenshots": [
+        "r2-i1-terminal-clean-header.png",
+        "r2-i1-settings-open-by-mouse.png",
+        "r2-i1-terminal-after-mouse-settings.png",
+        "r2-i1-settings-open-by-keyboard.png",
+        "r2-i1-terminal-input-acknowledged.png",
+        "r2-i2-restarted-clean-header.png",
+        "r2-i2-after-titlebar-drag.png"
+      ],
+      "completed_at": "2026-12-22T09:26:19.0543201+08:00"
+    }
+  },
+  "screenshots": [
+    "r1-i1-terminal-clean-header.png",
+    "r1-i1-settings-open-by-mouse.png",
+    "r1-i1-terminal-after-mouse-settings.png",
+    "r1-i1-settings-open-by-keyboard.png",
+    "r1-i1-terminal-input-acknowledged.png",
+    "r1-i2-restarted-clean-header.png",
+    "r1-i2-after-titlebar-drag.png",
+    "r2-i1-terminal-clean-header.png",
+    "r2-i1-settings-open-by-mouse.png",
+    "r2-i1-terminal-after-mouse-settings.png",
+    "r2-i1-settings-open-by-keyboard.png",
+    "r2-i1-terminal-input-acknowledged.png",
+    "r2-i2-restarted-clean-header.png",
+    "r2-i2-after-titlebar-drag.png"
+  ],
+  "status": "ok",
+  "passed": true,
+  "version": "RustShell GPUI 0.1.0-alpha.6",
+  "completed_at": "2026-12-22T09:26:19.0712320+08:00",
+  "checks_total": 35,
+  "checks_true": 35,
+  "png_files": 14,
+  "screenshot_hashes": {
+    "r1-i1-terminal-clean-header.png": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "r1-i1-settings-open-by-mouse.png": "5bc06d2965de32d38ff85e117ca45245ac53121f16fb2e15ce3caa6178e0796a",
+    "r1-i1-terminal-after-mouse-settings.png": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "r1-i1-settings-open-by-keyboard.png": "5bc06d2965de32d38ff85e117ca45245ac53121f16fb2e15ce3caa6178e0796a",
+    "r1-i1-terminal-input-acknowledged.png": "3d8b20bae90668f5b20c22c6e8bfdee9952f019b6d70ed9bddcb35a64d161b0e",
+    "r1-i2-restarted-clean-header.png": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "r1-i2-after-titlebar-drag.png": "71fd3a72fc6a27a40d23cd9acec58f212c1152458f3b82087630d1c50184fea7",
+    "r2-i1-terminal-clean-header.png": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "r2-i1-settings-open-by-mouse.png": "5bc06d2965de32d38ff85e117ca45245ac53121f16fb2e15ce3caa6178e0796a",
+    "r2-i1-terminal-after-mouse-settings.png": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "r2-i1-settings-open-by-keyboard.png": "5bc06d2965de32d38ff85e117ca45245ac53121f16fb2e15ce3caa6178e0796a",
+    "r2-i1-terminal-input-acknowledged.png": "3d8b20bae90668f5b20c22c6e8bfdee9952f019b6d70ed9bddcb35a64d161b0e",
+    "r2-i2-restarted-clean-header.png": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "r2-i2-after-titlebar-drag.png": "71fd3a72fc6a27a40d23cd9acec58f212c1152458f3b82087630d1c50184fea7"
+  }
+}

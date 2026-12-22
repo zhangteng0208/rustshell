@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "description": "Client-area PrintWindow pixel comparison; coordinates are physical pixels of the captured 1136x729 frame. The top 8 rows and the final edge row are excluded from the title-bar content band.",
+  "before_alpha5": {
+    "source_sha256": "9ac448a8ae278278589f20ee8c5b367eff7dcbc0941d4915f63ca8e5df7072dc",
+    "dimensions": [
+      1136,
+      729
+    ],
+    "sampled_band_y_inclusive": [
+      8,
+      63
+    ],
+    "nonblack_x_spans": [
+      [
+        40,
+        73
+      ],
+      [
+        86,
+        176
+      ],
+      [
+        178,
+        228
+      ],
+      [
+        230,
+        243
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        266,
+        298
+      ],
+      [
+        302,
+        324
+      ],
+      [
+        326,
+        343
+      ],
+      [
+        346,
+        353
+      ],
+      [
+        355,
+        361
+      ],
+      [
+        602,
+        606
+      ],
+      [
+        617,
+        624
+      ],
+      [
+        626,
+        631
+      ],
+      [
+        633,
+        639
+      ],
+      [
+        641,
+        642
+      ],
+      [
+        646,
+        650
+      ],
+      [
+        653,
+        668
+      ],
+      [
+        670,
+        699
+      ],
+      [
+        703,
+        707
+      ],
+      [
+        710,
+        713
+      ],
+      [
+        715,
+        726
+      ],
+      [
+        730,
+        735
+      ],
+      [
+        740,
+        745
+      ],
+      [
+        747,
+        753
+      ],
+      [
+        778,
+        965
+      ],
+      [
+        986,
+        1019
+      ],
+      [
+        1028,
+        1061
+      ],
+      [
+        1070,
+        1103
+      ]
+    ],
+    "brand_x30_380": {
+      "nonblack_pixels": 4647,
+      "bbox_inclusive": [
+        40,
+        14,
+        361,
+        49
+      ]
+    },
+    "middle_x362_833": {
+      "nonblack_pixels": 976,
+      "bbox_inclusive": [
+        602,
+        15,
+        832,
+        50
+      ]
+    },
+    "settings_and_controls_x830_1120": {
+      "nonblack_pixels": 1513,
+      "bbox_inclusive": [
+        830,
+        15,
+        1103,
+        50
+      ]
+    }
+  },
+  "after_alpha6": {
+    "source_sha256": "285adb0ea68bde36f4552abbccc44f2f805a64b8bbf5d4474ffffcf6d0cd06a4",
+    "dimensions": [
+      1136,
+      729
+    ],
+    "sampled_band_y_inclusive": [
+      8,
+      63
+    ],
+    "nonblack_x_spans": [
+      [
+        40,
+        73
+      ],
+      [
+        86,
+        176
+      ],
+      [
+        178,
+        228
+      ],
+      [
+        230,
+        243
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        266,
+        298
+      ],
+      [
+        302,
+        324
+      ],
+      [
+        326,
+        343
+      ],
+      [
+        346,
+        353
+      ],
+      [
+        355,
+        361
+      ],
+      [
+        834,
+        965
+      ],
+      [
+        986,
+        1019
+      ],
+      [
+        1028,
+        1061
+      ],
+      [
+        1070,
+        1103
+      ]
+    ],
+    "brand_x30_380": {
+      "nonblack_pixels": 4647,
+      "bbox_inclusive": [
+        40,
+        14,
+        361,
+        49
+      ]
+    },
+    "middle_x362_833": {
+      "nonblack_pixels": 0,
+      "bbox_inclusive": null
+    },
+    "settings_and_controls_x830_1120": {
+      "nonblack_pixels": 1539,
+      "bbox_inclusive": [
+        834,
+        15,
+        1103,
+        50
+      ]
+    }
+  },
+  "brand_crop_40_8_362_64_identical": true,
+  "controls_crop_980_8_1110_64_identical": true,
+  "checks": {
+    "clean_initial_matches_restarted_process_alpha6": true,
+    "mouse_open_matches_keyboard_open_alpha6": true,
+    "clean_initial_matches_restarted_round_alpha6": true,
+    "drag_changed_pixels": {
+      "bbox_exclusive": [
+        492,
+        0,
+        538,
+        1
+      ],
+      "changed_pixels": 46
+    }
+  }
+}

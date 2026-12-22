@@ -2140,11 +2140,6 @@ impl Render for Root {
             }
             screen = screen.child(line);
         }
-        let status = match self.exit_status {
-            Some(Some(code)) => format!("EXITED / CODE {code}"),
-            Some(None) if self.pty.is_none() => "SESSION ENDED".to_owned(),
-            _ => format!("GPUI / CONPTY / {} × {}", geometry.columns, geometry.rows),
-        };
         // The mark spans the full lockup: wordmark line height plus subtitle
         // line height. Both columns start at the same top edge and end together.
         // Inter at heavy weight stands in for D-DIN, which is not bundled.
@@ -2231,7 +2226,6 @@ impl Render for Root {
             .flex()
             .flex_row()
             .items_center()
-            .justify_between()
             .flex_1()
             .h_full()
             .pl(px(30.0))
@@ -2247,45 +2241,17 @@ impl Render for Root {
                     },
                 ),
             )
-            .child(brand)
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .flex_none()
-                    .gap(px(10.0))
-                    .child(
-                        div()
-                            .flex_none()
-                            .w(px(5.0))
-                            .h(px(5.0))
-                            .rounded(px(999.0))
-                            .bg(rgb(ON_PRIMARY)),
-                    )
-                    .child(
-                        div()
-                            .font_family(FONT_DISPLAY)
-                            .text_size(px(11.0))
-                            .line_height(px(16.0))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(rgb(ON_PRIMARY_MUTE))
-                            .whitespace_nowrap()
-                            .child(status),
-                    ),
-            );
-        // One outlined pill for the primary action, as specified by the
-        // SpaceX brief: transparent black, white hairline and white caps,
-        // with a cooled-white fill and black ink on hover.
+            .child(brand);
+        // The title bar keeps one quiet, outlined action. Its hover and press
+        // states raise the dark surface while keeping the white label legible.
         let settings_button = div()
             .id("settings-trigger")
             .flex()
             .flex_row()
             .items_center()
             .flex_none()
-            .gap(px(10.0))
             .h(px(36.0))
-            .w(px(188.0))
+            .w(px(132.0))
             .justify_center()
             .mr(px(20.0))
             .rounded(px(999.0))
@@ -2311,13 +2277,6 @@ impl Render for Root {
                     .text_color(rgb(ON_PRIMARY))
             })
             .child("SETTINGS")
-            .child(
-                div()
-                    .text_size(px(10.5))
-                    .line_height(px(14.0))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child("CTRL+,"),
-            )
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(

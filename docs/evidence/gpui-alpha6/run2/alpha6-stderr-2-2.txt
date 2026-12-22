@@ -1,0 +1,3 @@
+[rustshell:gpui] started profile=gpui-sample program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=17552 size=80x24
+[rustshell:gpui] layout cols=114 rows=29 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] window control=drag native_queued=true
