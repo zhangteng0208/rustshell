@@ -117,6 +117,7 @@ pub struct GridGeometry {
 
 /// Fit whole cells inside the area below the title strip. The padding is
 /// symmetric; no partial row/column is ever advertised to the PTY.
+#[cfg(test)]
 pub fn fit_grid(
     viewport_width: f32,
     viewport_height: f32,
@@ -124,8 +125,27 @@ pub fn fit_grid(
     line_height: f32,
     padding: f32,
 ) -> GridGeometry {
-    let terminal_height = (viewport_height - TITLE_BAR_HEIGHT).max(1.0);
-    let usable_width = (viewport_width - padding * 2.0).max(cell_width);
+    fit_pane_grid(
+        viewport_width,
+        (viewport_height - TITLE_BAR_HEIGHT).max(1.0),
+        cell_width,
+        line_height,
+        padding,
+    )
+}
+
+/// Fit whole terminal cells into one already-positioned pane. Unlike
+/// `fit_grid`, the supplied height is the pane itself rather than the whole
+/// window: the title strip and sibling panes have already been accounted for.
+pub fn fit_pane_grid(
+    pane_width: f32,
+    pane_height: f32,
+    cell_width: f32,
+    line_height: f32,
+    padding: f32,
+) -> GridGeometry {
+    let terminal_height = pane_height.max(1.0);
+    let usable_width = (pane_width - padding * 2.0).max(cell_width);
     let usable_height = (terminal_height - padding * 2.0).max(line_height);
     let columns = if cell_width > 0.0 {
         (usable_width / cell_width).floor().max(1.0) as usize

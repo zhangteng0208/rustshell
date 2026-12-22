@@ -1,0 +1,76 @@
+[rustshell:gpui] started profile=pane-release program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=5788 size=80x24
+[rustshell:gpui] layout cols=114 rows=29 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_spawned pane=2 profile=pane-release pid=19896 size=80x24
+[rustshell:gpui:event] pane_split axis=horizontal pane=2 total=2
+[rustshell:gpui:event] pane_layout pane=1 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_focus pane=1 total=2
+[rustshell:gpui:event] pane_focus pane=2 total=2
+[rustshell:gpui:event] pane_focus_requested direction=left pane=1
+[rustshell:gpui:event] pane_focus_requested direction=right pane=2
+[rustshell:gpui:event] pane_scroll pane=1 lines=3
+[rustshell:gpui:event] pane_scroll pane=2 lines=3
+[rustshell:gpui:event] pane_drag_start split=1 axis=horizontal position=560.0
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4893
+[rustshell:gpui:event] pane_layout pane=1 cols=55 rows=29 x=548.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=57 rows=29 x=572.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4786
+[rustshell:gpui:event] pane_layout pane=1 cols=54 rows=29 x=536.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=59 rows=29 x=584.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4679
+[rustshell:gpui:event] pane_layout pane=1 cols=52 rows=29 x=524.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=60 rows=29 x=596.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4571
+[rustshell:gpui:event] pane_layout pane=1 cols=51 rows=29 x=512.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=61 rows=29 x=608.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4464
+[rustshell:gpui:event] pane_layout pane=1 cols=50 rows=29 x=500.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=62 rows=29 x=620.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4357
+[rustshell:gpui:event] pane_layout pane=1 cols=49 rows=29 x=488.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=64 rows=29 x=632.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4250
+[rustshell:gpui:event] pane_layout pane=1 cols=47 rows=29 x=476.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=65 rows=29 x=644.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4143
+[rustshell:gpui:event] pane_layout pane=1 cols=46 rows=29 x=464.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=66 rows=29 x=656.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.4036
+[rustshell:gpui:event] pane_layout pane=1 cols=45 rows=29 x=452.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=67 rows=29 x=668.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_move split=1 ratio=0.3929
+[rustshell:gpui:event] pane_layout pane=1 cols=44 rows=29 x=440.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=69 rows=29 x=680.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_drag_end split=1 ratio=0.3929
+[rustshell:gpui:event] pane_equalize splits=1
+[rustshell:gpui:event] pane_layout pane=1 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_resize direction=left split=1 ratio=0.4500
+[rustshell:gpui:event] pane_layout pane=1 cols=50 rows=29 x=504.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=62 rows=29 x=616.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_equalize splits=1
+[rustshell:gpui:event] pane_layout pane=1 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_spawned pane=3 profile=pane-release pid=13412 size=80x24
+[rustshell:gpui:event] pane_split axis=vertical pane=3 total=3
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=14 x=560.0 y=328.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=3 cols=56 rows=14 x=560.0 y=328.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_focus_requested direction=up pane=2
+[rustshell:gpui:event] pane_focus_requested direction=down pane=3
+[rustshell:gpui:event] pane_resize direction=up split=2 ratio=0.4500
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=12 x=560.0 y=295.2 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=3 cols=56 rows=15 x=560.0 y=360.8 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_equalize splits=2
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=14 x=560.0 y=328.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=3 cols=56 rows=14 x=560.0 y=328.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_zoom zoomed=true pane=3 total=3
+[rustshell:gpui:event] pane_layout pane=3 cols=114 rows=29 x=1120.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_zoom zoomed=false pane=3 total=3
+[rustshell:gpui:event] pane_layout pane=3 cols=56 rows=14 x=560.0 y=328.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] settings open rows=10
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] pane_closed pane=3 remaining=2 active=2
+[rustshell:gpui:event] pane_layout pane=2 cols=56 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_closed pane=2 remaining=1 active=1
+[rustshell:gpui] layout cols=114 rows=29 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] window control=close

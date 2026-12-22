@@ -1,0 +1,998 @@
+{
+  "schema": 1,
+  "scope": "Published-format local alpha.7 release build; PrintWindow captures; no screenshot pixel is used as a substitute for PTY acknowledgements or process checks.",
+  "method": {
+    "terminal_region_screenshot_xy": [
+      8,
+      65,
+      1127,
+      720
+    ],
+    "outline_threshold": "A column or row is reported when it contains more than 500 pixels of the exact RGB color within the terminal region.",
+    "colors": {
+      "control_outline": [
+        107,
+        107,
+        120
+      ],
+      "cool": [
+        240,
+        240,
+        250
+      ]
+    },
+    "note": "Short active-pane borders are visible below the threshold; reported rows/columns describe detected outlines, not a full list of every border pixel."
+  },
+  "runs": {
+    "run1": {
+      "result_sha256": "ab0ecad848498cf06bf87e1e27f6bc03dc89c532b931712cee9be74414197fc7",
+      "checks_true": 114,
+      "checks_total": 114,
+      "screenshots": 32,
+      "all_1136x729": true,
+      "image_dimensions_and_sha256": {
+        "r1-01-single.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "e4ffa70afd48436eb87f3f28e03ddf6dc8dd7ff6a29c0f3e46d380738cbad206"
+        },
+        "r1-02-two-columns.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "418f1e71a303a5575e53b25eed8ac185669d448e37568bc460c4e1afbc4f14fa"
+        },
+        "r1-03-before-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "5249f856918020d88f2dd244ddb8417627799c8c849b93442533d39529454df1"
+        },
+        "r1-04-left-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "6a3e1772f83321adf0e6d5570d8307eee1373eecdee1742e35ca2f6ea2992bdd"
+        },
+        "r1-05-right-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "0f81a618a6eccb96d2fccd699d8cd94270b4b626640ce639301df9efb144d05b"
+        },
+        "r1-06-divider-dragged.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "c819eb5bd95af386e7f5372be5b6dcf438ab4a7c94becb32eb0bda596ed4709e"
+        },
+        "r1-07-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "293790fcb485a272921c90d8fb9d4d6af123728d192a339c79c99f0ff060ccf7"
+        },
+        "r1-08-keyboard-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "5aa0ab7951def843fbdd650f20c1956a749cd32a1d844bc60788b76c18c9137b"
+        },
+        "r1-09-nested-three-panes.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "1c5e084594cfd488c5e4c1b0f8643b1926dfd286e2cd3dd26ec5e8804560450b"
+        },
+        "r1-10-nested-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "c90e7b841a48712a0ba78fb36793c4b811a98ed0264cfe31d2344b4f77936c1f"
+        },
+        "r1-10b-nested-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "6d326a113c4a578f61636d698b2c8ff15f25ace7ea9c2de4149664b08b7db87f"
+        },
+        "r1-11-zoomed.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "96b1ee6f977c5b3d62c29e4835a0d85b37817865b83c76cf92106ba30a6150e9"
+        },
+        "r1-12-restored.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "b9758a045be0d162424b6bb01d29db6f6e43bdb025655177338bf5e28212c09e"
+        },
+        "r1-13-settings-over-split.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "2dcc7910d9dae94e46e8e10796e896128e27b20356f4372dad4e0bfe6476e0ee"
+        },
+        "r1-14-after-close-bottom.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "02a200d41e1479fc8ed99ae6015a1638847fc3cbb672af2a80071b9363227b9e"
+        },
+        "r1-15-last-pane.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "587d8e5e01ec0225d831a7d07825d464d69f1448486b86e43bc5bcd3125671ba"
+        },
+        "r2-01-single.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "3d9f8ffd0db50a1f19c21273724a37b01ae7ec3a496a28873f6851f9012b9f1a"
+        },
+        "r2-02-two-columns.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "1461e253a22984c580c88265c5ecd67f6595553ee3401e125cf387bd7f7253b1"
+        },
+        "r2-03-before-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "d330a34e2b1e805898bf57c6cabf86519d278651b437fe2e2e05be4dd39ce95f"
+        },
+        "r2-04-left-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "a284c3e03cea04ee94408f16a3b896400de24f63a4aac5d70d0afbb2b7bbe254"
+        },
+        "r2-05-right-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "4552424412591994144a06f43395f33cc9a8bb7cfe1f7cb2ce1e520ab6c0fe8b"
+        },
+        "r2-06-divider-dragged.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "e9a27402bb80e0ac1e81cadc82aec01c2a42f5397069f51244a3504076012e8d"
+        },
+        "r2-07-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "556b727ea79d99918662df57f1504e90e26f27d1e291d55665ea897ae1810865"
+        },
+        "r2-08-keyboard-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "424ac9e937b0b0bf90ae80fe90bf5f7c610aed17f4c4d48a1495979b5a6dd05a"
+        },
+        "r2-09-nested-three-panes.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "b1ca8de3e3f3f6acb3662fcec30a3ce4bfd69748bdecd1eb76ff1520a0af79df"
+        },
+        "r2-10-nested-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "725216d4eea7dded1f888d3c6a0761cc0ca8a1f8c2410962213cb90b5d2b4200"
+        },
+        "r2-10b-nested-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "964e64b6185ca7fa928476d4a40f453704c11d03f16fdd8e7b4e5544cbaa7114"
+        },
+        "r2-11-zoomed.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "2fd1c9acda373cee2f8c95adac7e687dbed1b20083ba171ef9064a37c9bb9c7c"
+        },
+        "r2-12-restored.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "06459985488d4cb7dcaafef64755a761d54ccd3653ca3ef46d0e41852ca98ea8"
+        },
+        "r2-13-settings-over-split.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "a299c59ddf52ee8c8c91cdc7c9b222d603e19c56b5e2721bc13c7aee1da65ed5"
+        },
+        "r2-14-after-close-bottom.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "7d2e12d014a9046f3fa1d1a467a64619a7ad3adb4b82e18fa6f4f6ceccb78c12"
+        },
+        "r2-15-last-pane.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "d670916f5b57c35f8114075f723cf9db1e08ecbb809729fa1f5609d249efc9cd"
+        }
+      },
+      "outline_measurements": {
+        "r1-01-single.png": {},
+        "r1-02-two-columns.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-03-before-wheel.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-04-left-wheel.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-05-right-wheel.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-06-divider-dragged.png": {
+          "control_outline": {
+            "columns": [
+              447,
+              448,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-07-equalized.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-08-keyboard-resized.png": {
+          "control_outline": {
+            "columns": [
+              512,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-09-nested-three-panes.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              393,
+              720
+            ]
+          }
+        },
+        "r1-10-nested-resized.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              720
+            ]
+          },
+          "cool": {
+            "columns": [],
+            "rows": [
+              360
+            ]
+          }
+        },
+        "r1-10b-nested-equalized.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              393,
+              720
+            ]
+          }
+        },
+        "r1-11-zoomed.png": {
+          "cool": {
+            "columns": [
+              8,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-12-restored.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              393,
+              720
+            ]
+          }
+        },
+        "r1-14-after-close-bottom.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-15-last-pane.png": {}
+      },
+      "rgb_differences": [
+        {
+          "before": "r1-03-before-wheel.png",
+          "after": "r1-04-left-wheel.png",
+          "bbox": [
+            17,
+            77,
+            447,
+            697
+          ],
+          "changed_pixels": 11329
+        },
+        {
+          "before": "r1-04-left-wheel.png",
+          "after": "r1-05-right-wheel.png",
+          "bbox": [
+            578,
+            78,
+            1008,
+            698
+          ],
+          "changed_pixels": 11976
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-10b-nested-equalized.png",
+          "bbox": [
+            578,
+            406,
+            1008,
+            680
+          ],
+          "changed_pixels": 11141
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-10-nested-resized.png",
+          "bbox": [
+            568,
+            335,
+            1128,
+            704
+          ],
+          "changed_pixels": 57058
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-11-zoomed.png",
+          "bbox": [
+            8,
+            65,
+            1128,
+            721
+          ],
+          "changed_pixels": 113099
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-12-restored.png",
+          "bbox": [
+            578,
+            406,
+            1008,
+            680
+          ],
+          "changed_pixels": 16205
+        },
+        {
+          "before": "r1-12-restored.png",
+          "after": "r1-14-after-close-bottom.png",
+          "bbox": [
+            569,
+            65,
+            1128,
+            704
+          ],
+          "changed_pixels": 67542
+        },
+        {
+          "before": "r1-14-after-close-bottom.png",
+          "after": "r1-15-last-pane.png",
+          "bbox": [
+            131,
+            65,
+            1128,
+            721
+          ],
+          "changed_pixels": 31350
+        }
+      ]
+    },
+    "run2": {
+      "result_sha256": "817a7453fe64a228fe812469a0065036843ee12ad39d13055861945c2b326e44",
+      "checks_true": 114,
+      "checks_total": 114,
+      "screenshots": 32,
+      "all_1136x729": true,
+      "image_dimensions_and_sha256": {
+        "r1-01-single.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "4ade17a30bf5d2c979e9bad5d46e99c4899e0bc2c51d3a4e7ba66fa589d6e292"
+        },
+        "r1-02-two-columns.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "50d79460b5f6720a9a9689843f07b7f916acaa2a9191341807dcc955bb4392d2"
+        },
+        "r1-03-before-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "b56477cb6aabc54c830c320629ac6c5bf6a77989fad4f4d8d0df6c5e406e18e6"
+        },
+        "r1-04-left-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "79c1c3d2b563d2fb0e1d0b2cd31c045730589df39f4e8eb17e8d3ac11ead0911"
+        },
+        "r1-05-right-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "da6a1efc5ab34b542cd8c7c00908137a2aa5c52f92e352d7bb54574bdc51bac3"
+        },
+        "r1-06-divider-dragged.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "bdc50e3160f24810bd3b87c3ddc4251f6875f95fb9d380ed0e8528c0a5c43484"
+        },
+        "r1-07-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "bf2aa831d765a98768bb9a5e781fef4eb35e7b8adce0e4b7bff2b0fbf6f85e52"
+        },
+        "r1-08-keyboard-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "1c9d0d5efdd498adf3ee8b6fe9b53e9de30b2077b705bf89c6741ff0186619ad"
+        },
+        "r1-09-nested-three-panes.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "40e2a124b75e0884745013a6d3522b309de75268c7345513e79cbd350ba69e0f"
+        },
+        "r1-10-nested-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "3561bc0b60ac2e4a892b8877ebd23114c913e8cfc67ec4e398bef7421b920c86"
+        },
+        "r1-10b-nested-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "25244bfd9b91ee9ed7c138b2aaeee84da3b24aca5fee2e11e5306af2a32d86a5"
+        },
+        "r1-11-zoomed.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "e5406c816f3568c43f497ba7ca3f4bf819f3fcd2e786bc5ad1b706b727482a01"
+        },
+        "r1-12-restored.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "75dd216641e2ec355f00c323247a9f8dac55a2bee8aabcc60904e4dab3e027bc"
+        },
+        "r1-13-settings-over-split.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "34593cfbd946f640cccb36278a9916ce7a8cdaf0e715fa9857182657fcb28c79"
+        },
+        "r1-14-after-close-bottom.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "8e662bd9521ca5b5e21b639f3e18f3842a9860dabe6f07017a864afbfd2385f8"
+        },
+        "r1-15-last-pane.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "db51aa8406ebefaf0d487bdda62e7933831e3b50fc03d05f326fdf1f4db286bf"
+        },
+        "r2-01-single.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "cb168055122981340e21a8794f5beffcdeff353e88e11fbf0a84d17c9acb8a15"
+        },
+        "r2-02-two-columns.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "6c69b98e0e2b4a29aeb753cdef08c3ff629f1ccb1fbe007dfad1721a01fb58a3"
+        },
+        "r2-03-before-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "887aa26322bbabf0529bdacf901ff9136bc5953029d94e4fd116fd7ee379e0e3"
+        },
+        "r2-04-left-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "dc4d8205b8bec252815e55126be4c4681d6320ff70c6c940734a1ed13d3ced3d"
+        },
+        "r2-05-right-wheel.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "4bc5f678ff3c7ef6ef0fb97be4f62d58728e7843c931e08019d89ab8cefc5759"
+        },
+        "r2-06-divider-dragged.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "20eb5fbf4bc4a9b6c5bc0c743f3809f9d46fda32c871d2b8b78eb1ff9408bba7"
+        },
+        "r2-07-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "8bf7c74e9df645c26746009040c1c9c4a632976e674e6f85840740e7c6d1fe36"
+        },
+        "r2-08-keyboard-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "b8020679119fc732084afbcca7727ec0d45ee8e00cb085ab7808ca4fb55ed5b2"
+        },
+        "r2-09-nested-three-panes.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "eed58c40e49f440256c514a502550bd6f3c34f4f73394cdb3638bfa04680c2dd"
+        },
+        "r2-10-nested-resized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "3fca1e40366986204a644d371739716442916bcf2414157a138677a96f22b9e2"
+        },
+        "r2-10b-nested-equalized.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "63758b18fe9e2602b6e8c9f87e5e4ef582a52e2240930608863ea1b8cf8eec21"
+        },
+        "r2-11-zoomed.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "72b024a9b6aa5ac5c2da0b0bd0d24cf55882b9ac0ba9eee5edaa39f0c9f6f359"
+        },
+        "r2-12-restored.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "c678d576d5626cec7b20eb487fab74c3d62c689c915cf94bd4e13f01a90f0589"
+        },
+        "r2-13-settings-over-split.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "8d1f8102ec8a17feef5bc216d49688660154b02bc9295e918b9f6dbfd04aabe5"
+        },
+        "r2-14-after-close-bottom.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "7642148994ee963ec383e1ab28dd2a7bf0184746d775701d4ca355d4c7c2d759"
+        },
+        "r2-15-last-pane.png": {
+          "size": [
+            1136,
+            729
+          ],
+          "sha256": "499be05f5bee8860d7cbc8f025ceace5fa5a2cf89b68b40957993364faa403f2"
+        }
+      },
+      "outline_measurements": {
+        "r1-01-single.png": {},
+        "r1-02-two-columns.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-03-before-wheel.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-04-left-wheel.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-05-right-wheel.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-06-divider-dragged.png": {
+          "control_outline": {
+            "columns": [
+              447,
+              448,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-07-equalized.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-08-keyboard-resized.png": {
+          "control_outline": {
+            "columns": [
+              512,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-09-nested-three-panes.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              393,
+              720
+            ]
+          }
+        },
+        "r1-10-nested-resized.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              720
+            ]
+          },
+          "cool": {
+            "columns": [],
+            "rows": [
+              360
+            ]
+          }
+        },
+        "r1-10b-nested-equalized.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              393,
+              720
+            ]
+          }
+        },
+        "r1-11-zoomed.png": {
+          "cool": {
+            "columns": [
+              8,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-12-restored.png": {
+          "control_outline": {
+            "columns": [
+              568
+            ],
+            "rows": [
+              393,
+              720
+            ]
+          }
+        },
+        "r1-14-after-close-bottom.png": {
+          "control_outline": {
+            "columns": [
+              568,
+              1127
+            ],
+            "rows": [
+              65,
+              720
+            ]
+          }
+        },
+        "r1-15-last-pane.png": {}
+      },
+      "rgb_differences": [
+        {
+          "before": "r1-03-before-wheel.png",
+          "after": "r1-04-left-wheel.png",
+          "bbox": [
+            17,
+            77,
+            447,
+            697
+          ],
+          "changed_pixels": 10829
+        },
+        {
+          "before": "r1-04-left-wheel.png",
+          "after": "r1-05-right-wheel.png",
+          "bbox": [
+            578,
+            78,
+            1008,
+            698
+          ],
+          "changed_pixels": 12034
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-10b-nested-equalized.png",
+          "bbox": [
+            578,
+            406,
+            1008,
+            680
+          ],
+          "changed_pixels": 11149
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-10-nested-resized.png",
+          "bbox": [
+            568,
+            335,
+            1128,
+            704
+          ],
+          "changed_pixels": 57088
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-11-zoomed.png",
+          "bbox": [
+            8,
+            65,
+            1128,
+            721
+          ],
+          "changed_pixels": 112980
+        },
+        {
+          "before": "r1-09-nested-three-panes.png",
+          "after": "r1-12-restored.png",
+          "bbox": [
+            578,
+            406,
+            1008,
+            680
+          ],
+          "changed_pixels": 16217
+        },
+        {
+          "before": "r1-12-restored.png",
+          "after": "r1-14-after-close-bottom.png",
+          "bbox": [
+            569,
+            65,
+            1128,
+            704
+          ],
+          "changed_pixels": 67795
+        },
+        {
+          "before": "r1-14-after-close-bottom.png",
+          "after": "r1-15-last-pane.png",
+          "bbox": [
+            122,
+            65,
+            1128,
+            721
+          ],
+          "changed_pixels": 31625
+        }
+      ]
+    }
+  }
+}

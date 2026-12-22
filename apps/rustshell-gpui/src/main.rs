@@ -2,6 +2,7 @@
 
 mod cursor;
 mod design;
+mod panes;
 mod settings_dialog;
 mod terminal_view;
 mod updater;
@@ -16,9 +17,9 @@ use std::{
 use anyhow::{Context as _, Result, bail};
 use gpui::{
     AnyElement, App, Application, Bounds, ClipboardItem, Context, FocusHandle, FontWeight,
-    Keystroke, MouseButton, MouseDownEvent, ObjectFit, Render, ScrollDelta, ScrollWheelEvent,
-    Subscription, TitlebarOptions, Window, WindowBounds, WindowOptions, div, img, prelude::*, px,
-    rgb, rgba,
+    Keystroke, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, Render,
+    ScrollDelta, ScrollWheelEvent, Subscription, TitlebarOptions, Window, WindowBounds,
+    WindowOptions, div, img, prelude::*, px, rgb, rgba,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use rustshell_pty_windows::{PtyConfig, PtyEvent, PtySession};
@@ -37,14 +38,17 @@ use crate::design::{
     SETTINGS_UPDATE_GAP, SETTINGS_UPDATE_HEIGHT, SWITCH_OFF, settings_display_size,
     settings_header_height, settings_menu_placement, settings_sheet_width,
 };
+use crate::panes::{
+    Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
+};
 use crate::settings_dialog::{
     SETTINGS_ROW_COUNT, SETTINGS_VISUAL_ORDER, SettingsDialog, SettingsMenu, is_select_row,
     is_stepper_row, is_toggle_row, monospace_candidates_shape, setting_description, setting_label,
     setting_options, setting_value,
 };
 use crate::terminal_view::{
-    GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_grid, packed_color,
-    paste_bytes, shape_frame,
+    GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_pane_grid,
+    packed_color, paste_bytes, shape_frame,
 };
 
 const HELP: &str = "RustShell GPUI — experimental native GPUI front end\n\n\
@@ -463,22 +467,107 @@ fn begin_window_drag(window: &mut Window) -> bool {
     true
 }
 
-struct Root {
-    settings: Settings,
-    settings_path: PathBuf,
-    profile: Profile,
+struct PaneView {
+    id: PaneId,
     terminal: Terminal,
     pty: Option<PtySession>,
     events: Option<Receiver<PtyEvent>>,
     exit_status: Option<Option<u32>>,
-    families: Vec<String>,
-    dialog: SettingsDialog,
-    focus_handle: FocusHandle,
-    key_interceptor: Option<Subscription>,
     geometry_columns: usize,
     geometry_rows: usize,
     wheel: WheelAccumulator,
     cursor_blink: CursorBlinkState,
+}
+
+impl PaneView {
+    fn spawn(id: PaneId, profile: &Profile, settings: &Settings, announce: bool) -> Self {
+        let theme = settings
+            .appearance
+            .theme
+            .to_terminal_theme()
+            .expect("validated settings theme");
+        let mut terminal = Terminal::new(
+            STARTUP_COLUMNS,
+            STARTUP_ROWS,
+            settings.terminal.scrollback,
+            theme,
+        );
+        let mut config = PtyConfig::new(
+            PathBuf::from(&profile.program),
+            STARTUP_COLUMNS as u16,
+            STARTUP_ROWS as u16,
+        );
+        config.args = profile.args.clone();
+        config.cwd = profile.cwd.as_deref().map(PathBuf::from);
+        config.env = profile
+            .env
+            .iter()
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect();
+        let (pty, events, exit_status) = match PtySession::spawn(&config, None) {
+            Ok((session, receiver)) => {
+                if announce {
+                    eprintln!(
+                        "[rustshell:gpui] started profile={} program={} pid={} size={}x{}",
+                        profile.id,
+                        profile.program,
+                        session.pid(),
+                        STARTUP_COLUMNS,
+                        STARTUP_ROWS
+                    );
+                } else {
+                    eprintln!(
+                        "[rustshell:gpui:event] pane_spawned pane={id} profile={} pid={} size={}x{}",
+                        profile.id,
+                        session.pid(),
+                        STARTUP_COLUMNS,
+                        STARTUP_ROWS
+                    );
+                }
+                (Some(session), Some(receiver), None)
+            }
+            Err(error) => {
+                let message = format!("无法启动终端：{error}\r\n");
+                terminal.feed(message.as_bytes());
+                eprintln!(
+                    "[rustshell:gpui] spawn_failed pane={id} profile={} error={error}",
+                    profile.id
+                );
+                (None, None, Some(None))
+            }
+        };
+        Self {
+            id,
+            terminal,
+            pty,
+            events,
+            exit_status,
+            geometry_columns: STARTUP_COLUMNS,
+            geometry_rows: STARTUP_ROWS,
+            wheel: WheelAccumulator::default(),
+            cursor_blink: CursorBlinkState::default(),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PaneDrag {
+    split: SplitId,
+    axis: Axis,
+    last_position: f32,
+}
+
+struct Root {
+    settings: Settings,
+    settings_path: PathBuf,
+    profile: Profile,
+    workspace: Workspace,
+    panes: Vec<PaneView>,
+    pane_drag: Option<PaneDrag>,
+    families: Vec<String>,
+    dialog: SettingsDialog,
+    focus_handle: FocusHandle,
+    key_interceptor: Option<Subscription>,
     update_ui: UpdateUi,
     update_events: Option<Receiver<UpdateEvent>>,
     update_dir: PathBuf,
@@ -488,57 +577,18 @@ struct Root {
 
 impl Root {
     fn new(window: &mut Window, cx: &mut Context<Self>, startup: Startup) -> Self {
-        let theme = startup
-            .settings
-            .appearance
-            .theme
-            .to_terminal_theme()
-            .expect("validated settings theme");
-        let mut terminal = Terminal::new(
-            STARTUP_COLUMNS,
-            STARTUP_ROWS,
-            startup.settings.terminal.scrollback,
-            theme.clone(),
-        );
         let families = monospace_candidates_shape(
             &cx.text_system().all_font_names(),
             &startup.settings.appearance.font_family,
         );
-        let mut config = PtyConfig::new(
-            PathBuf::from(&startup.profile.program),
-            STARTUP_COLUMNS as u16,
-            STARTUP_ROWS as u16,
+        let workspace = Workspace::new();
+        let first_pane = PaneView::spawn(
+            workspace.active(),
+            &startup.profile,
+            &startup.settings,
+            true,
         );
-        config.args = startup.profile.args.clone();
-        config.cwd = startup.profile.cwd.as_deref().map(PathBuf::from);
-        config.env = startup
-            .profile
-            .env
-            .iter()
-            .map(|(key, value)| (key.clone(), value.clone()))
-            .collect();
-        let (pty, events, exit_status) = match PtySession::spawn(&config, None) {
-            Ok((session, receiver)) => {
-                eprintln!(
-                    "[rustshell:gpui] started profile={} program={} pid={} size={}x{}",
-                    startup.profile.id,
-                    startup.profile.program,
-                    session.pid(),
-                    STARTUP_COLUMNS,
-                    STARTUP_ROWS
-                );
-                (Some(session), Some(receiver), None)
-            }
-            Err(error) => {
-                let message = format!("无法启动终端：{error}\r\n");
-                terminal.feed(message.as_bytes());
-                eprintln!(
-                    "[rustshell:gpui] spawn_failed profile={} error={error}",
-                    startup.profile.id
-                );
-                (None, None, Some(None))
-            }
-        };
+        let has_live_event_stream = first_pane.events.is_some();
         let title = format!("{} — RustShell GPUI", startup.profile.name);
         window.set_window_title(&title);
         let focus_handle = cx.focus_handle();
@@ -547,25 +597,20 @@ impl Root {
             settings: startup.settings,
             settings_path: startup.config_path,
             profile: startup.profile,
-            terminal,
-            pty,
-            events,
-            exit_status,
+            workspace,
+            panes: vec![first_pane],
+            pane_drag: None,
             families,
             dialog: SettingsDialog::default(),
             focus_handle,
             key_interceptor: None,
-            geometry_columns: STARTUP_COLUMNS,
-            geometry_rows: STARTUP_ROWS,
-            wheel: WheelAccumulator::default(),
-            cursor_blink: CursorBlinkState::default(),
             update_ui: UpdateUi::default(),
             update_events: None,
             update_dir: updater::update_directory(),
             relaunch_args: startup.relaunch_args,
             window_hwnd: native_window_handle(window),
         };
-        if root.events.is_some() {
+        if has_live_event_stream {
             let task = cx.spawn(async move |this, cx| {
                 loop {
                     cx.background_executor()
@@ -575,7 +620,7 @@ impl Root {
                         if root.drain_pty() {
                             cx.notify();
                         }
-                        root.events.is_some()
+                        root.panes.iter().any(|pane| pane.events.is_some())
                     });
                     if !matches!(keep_going, Ok(true)) {
                         break;
@@ -593,10 +638,15 @@ impl Root {
                     let blink_enabled = root.settings.terminal.cursor_blink;
                     let terminal_visible = !root.dialog.open;
                     let window_active = native_window_is_active(root.window_hwnd);
-                    if root
-                        .cursor_blink
-                        .refresh(blink_enabled, terminal_visible, window_active)
-                    {
+                    let mut changed = false;
+                    for pane in &mut root.panes {
+                        changed |= pane.cursor_blink.refresh(
+                            blink_enabled,
+                            terminal_visible,
+                            window_active,
+                        );
+                    }
+                    if changed {
                         cx.notify();
                     }
                 });
@@ -628,52 +678,69 @@ impl Root {
     /// Move all currently available ConPTY events into the VT engine. The
     /// receiver is nonblocking; no I/O worker ever enters the UI thread.
     fn drain_pty(&mut self) -> bool {
-        let mut changed = false;
-        let mut closed = None;
-        if let Some(events) = &self.events {
-            loop {
-                match events.try_recv() {
-                    Ok(PtyEvent::Output(bytes)) => {
-                        if !bytes.is_empty() {
-                            self.terminal.feed(&bytes);
-                            changed = true;
+        let mut any_changed = false;
+        for pane in &mut self.panes {
+            let mut changed = false;
+            let mut closed = None;
+            if let Some(events) = &pane.events {
+                loop {
+                    match events.try_recv() {
+                        Ok(PtyEvent::Output(bytes)) => {
+                            if !bytes.is_empty() {
+                                pane.terminal.feed(&bytes);
+                                changed = true;
+                            }
                         }
-                    }
-                    Ok(PtyEvent::Closed(code)) => {
-                        closed = Some(code);
-                        break;
-                    }
-                    Err(TryRecvError::Empty) => break,
-                    Err(TryRecvError::Disconnected) => {
-                        closed = Some(None);
-                        break;
+                        Ok(PtyEvent::Closed(code)) => {
+                            closed = Some(code);
+                            break;
+                        }
+                        Err(TryRecvError::Empty) => break,
+                        Err(TryRecvError::Disconnected) => {
+                            closed = Some(None);
+                            break;
+                        }
                     }
                 }
             }
+            if let Some(code) = closed {
+                pane.events = None;
+                pane.exit_status = Some(code);
+                pane.pty = None;
+                changed = true;
+                eprintln!("[rustshell:gpui] pty_closed pane={} code={code:?}", pane.id);
+            }
+            if changed {
+                pane.cursor_blink.wake();
+                any_changed = true;
+            }
         }
-        if let Some(code) = closed {
-            self.events = None;
-            self.exit_status = Some(code);
-            self.pty = None;
-            changed = true;
-            eprintln!("[rustshell:gpui] pty_closed code={code:?}");
-        }
-        if changed {
-            self.cursor_blink.wake();
-        }
-        changed
+        any_changed
+    }
+
+    fn active_index(&self) -> usize {
+        self.panes
+            .iter()
+            .position(|pane| pane.id == self.workspace.active())
+            .unwrap_or(0)
+    }
+
+    fn active_pane(&self) -> &PaneView {
+        &self.panes[self.active_index()]
     }
 
     fn write_pty(&mut self, bytes: &[u8]) -> bool {
-        if self.exit_status.is_some() || bytes.is_empty() {
+        let index = self.active_index();
+        let pane = &mut self.panes[index];
+        if pane.exit_status.is_some() || bytes.is_empty() {
             return false;
         }
-        let written = self
+        let written = pane
             .pty
             .as_ref()
             .is_some_and(|pty| pty.write(bytes).is_ok());
         if written {
-            self.cursor_blink.wake();
+            pane.cursor_blink.wake();
         }
         written
     }
@@ -696,20 +763,36 @@ impl Root {
         )
     }
 
-    fn update_layout(&mut self, width: f32, height: f32, cx: &mut Context<Self>) -> GridGeometry {
+    fn resize_pane(
+        &mut self,
+        index: usize,
+        width: f32,
+        height: f32,
+        cx: &mut Context<Self>,
+    ) -> GridGeometry {
         let (cell_width, line_height, padding) = self.font_metrics(cx);
-        let geometry = fit_grid(width, height, cell_width, line_height, padding);
-        if geometry.columns != self.geometry_columns || geometry.rows != self.geometry_rows {
-            self.terminal.resize(geometry.columns, geometry.rows);
-            self.geometry_columns = geometry.columns;
-            self.geometry_rows = geometry.rows;
-            if let Some(pty) = self.pty.as_mut() {
+        let geometry = fit_pane_grid(width, height, cell_width, line_height, padding);
+        let legacy_layout =
+            index == 0 && self.panes.len() == 1 && self.workspace.zoomed().is_none();
+        let pane = &mut self.panes[index];
+        if geometry.columns != pane.geometry_columns || geometry.rows != pane.geometry_rows {
+            pane.terminal.resize(geometry.columns, geometry.rows);
+            pane.geometry_columns = geometry.columns;
+            pane.geometry_rows = geometry.rows;
+            if let Some(pty) = pane.pty.as_mut() {
                 let _ = pty.resize(geometry.columns as u16, geometry.rows as u16);
             }
-            eprintln!(
-                "[rustshell:gpui] layout cols={} rows={} cell_width={cell_width:.3} line_height={line_height:.3}",
-                geometry.columns, geometry.rows
-            );
+            if legacy_layout {
+                eprintln!(
+                    "[rustshell:gpui] layout cols={} rows={} cell_width={cell_width:.3} line_height={line_height:.3}",
+                    geometry.columns, geometry.rows
+                );
+            } else {
+                eprintln!(
+                    "[rustshell:gpui:event] pane_layout pane={} cols={} rows={} x={width:.1} y={height:.1} cell_width={cell_width:.3} line_height={line_height:.3}",
+                    pane.id, geometry.columns, geometry.rows
+                );
+            }
         }
         geometry
     }
@@ -721,10 +804,127 @@ impl Root {
             .theme
             .to_terminal_theme()
             .expect("validated settings theme");
-        self.terminal.set_theme(theme);
-        self.terminal
-            .set_scrollback(self.settings.terminal.scrollback);
-        self.cursor_blink.wake();
+        for pane in &mut self.panes {
+            pane.terminal.set_theme(theme.clone());
+            pane.terminal
+                .set_scrollback(self.settings.terminal.scrollback);
+            pane.cursor_blink.wake();
+        }
+    }
+
+    fn focus_pane(&mut self, pane: PaneId) -> bool {
+        let changed = self.workspace.focus(pane);
+        if let Some(view) = self.panes.iter_mut().find(|view| view.id == pane) {
+            view.cursor_blink.wake();
+        }
+        if changed {
+            eprintln!(
+                "[rustshell:gpui:event] pane_focus pane={pane} total={}",
+                self.panes.len()
+            );
+        }
+        changed
+    }
+
+    fn split_active(&mut self, axis: Axis) -> bool {
+        let Some(new_id) = self.workspace.split_active(axis) else {
+            eprintln!(
+                "[rustshell:gpui:event] pane_split_refused axis={} panes={}",
+                axis.label(),
+                self.panes.len()
+            );
+            return false;
+        };
+        let pane = PaneView::spawn(new_id, &self.profile, &self.settings, false);
+        self.panes.push(pane);
+        eprintln!(
+            "[rustshell:gpui:event] pane_split axis={} pane={new_id} total={}",
+            axis.label(),
+            self.panes.len()
+        );
+        true
+    }
+
+    fn close_active_pane(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(closed) = self.workspace.close_active() else {
+            eprintln!("[rustshell:gpui:event] pane_close_refused last=true");
+            return false;
+        };
+        self.panes.retain(|pane| pane.id != closed);
+        self.pane_drag = None;
+        self.focus_pane(self.workspace.active());
+        eprintln!(
+            "[rustshell:gpui:event] pane_closed pane={closed} remaining={} active={}",
+            self.panes.len(),
+            self.workspace.active()
+        );
+        cx.notify();
+        true
+    }
+
+    fn run_pane_shortcut(
+        &mut self,
+        command: PaneShortcut,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match command {
+            PaneShortcut::New(axis) => {
+                if self.split_active(axis) {
+                    cx.notify();
+                }
+            }
+            PaneShortcut::Focus(direction) => {
+                if let Some(pane) = self.workspace.focus_direction(direction) {
+                    self.focus_pane(pane);
+                    eprintln!(
+                        "[rustshell:gpui:event] pane_focus_requested direction={} pane={pane}",
+                        direction.label()
+                    );
+                    cx.notify();
+                } else {
+                    eprintln!(
+                        "[rustshell:gpui:event] pane_focus_noop direction={}",
+                        direction.label()
+                    );
+                }
+            }
+            PaneShortcut::Resize(direction) => {
+                if let Some((split, ratio)) = self
+                    .workspace
+                    .resize_active(direction, KEYBOARD_RESIZE_STEP)
+                {
+                    eprintln!(
+                        "[rustshell:gpui:event] pane_resize direction={} split={split} ratio={ratio:.4}",
+                        direction.label()
+                    );
+                    cx.notify();
+                }
+            }
+            PaneShortcut::ToggleZoom => {
+                if let Some(zoomed) = self.workspace.toggle_zoom() {
+                    self.focus_pane(self.workspace.active());
+                    eprintln!(
+                        "[rustshell:gpui:event] pane_zoom zoomed={zoomed} pane={} total={}",
+                        self.workspace.active(),
+                        self.panes.len()
+                    );
+                    cx.notify();
+                }
+            }
+            PaneShortcut::Equalize => {
+                let count = self.workspace.equalize();
+                eprintln!("[rustshell:gpui:event] pane_equalize splits={count}");
+                cx.notify();
+            }
+            PaneShortcut::Close => {
+                if self.panes.len() > 1 {
+                    self.close_active_pane(cx);
+                } else {
+                    self.close_from_titlebar(window);
+                }
+            }
+        }
     }
 
     fn adjust_dialog_row(&mut self, row: usize, direction: i8, cx: &mut Context<Self>) {
@@ -1028,18 +1228,19 @@ impl Root {
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
             return;
         };
-        let input = paste_bytes(&text, self.terminal.bracketed_paste());
+        let bracketed = self.active_pane().terminal.bracketed_paste();
+        let input = paste_bytes(&text, bracketed);
         let written = self.write_pty(&input);
         eprintln!(
             "[rustshell:gpui:event] paste chars={} bytes={} bracketed={} written={written}",
             text.chars().count(),
             input.len(),
-            self.terminal.bracketed_paste()
+            bracketed
         );
     }
 
     fn copy_selection(&mut self, cx: &mut Context<Self>) {
-        if let Some(text) = self.terminal.selection_text()
+        if let Some(text) = self.active_pane().terminal.selection_text()
             && !text.is_empty()
         {
             cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
@@ -1136,6 +1337,11 @@ impl Root {
             }
             return;
         }
+        let has_text = character.as_deref().is_some_and(|text| !text.is_empty());
+        if let Some(command) = pane_shortcut(&key, ctrl, alt, shift, has_text) {
+            self.run_pane_shortcut(command, window, cx);
+            return;
+        }
         if ctrl && shift && key == "v" {
             self.paste_clipboard(cx);
             return;
@@ -1150,8 +1356,10 @@ impl Root {
         }
         if shift && !ctrl && !alt && (key == "pageup" || key == "pagedown") {
             let direction = if key == "pageup" { 1 } else { -1 };
-            self.terminal
-                .scroll_display(direction * self.geometry_rows.max(1) as i32);
+            let active = self.active_index();
+            let pane = &mut self.panes[active];
+            let rows = pane.geometry_rows.max(1) as i32;
+            pane.terminal.scroll_display(direction * rows);
             cx.notify();
             return;
         }
@@ -1162,7 +1370,8 @@ impl Root {
             alt,
             shift,
         };
-        if let Some(bytes) = encode_key(&chord, self.terminal.application_cursor()) {
+        let application_cursor = self.active_pane().terminal.application_cursor();
+        if let Some(bytes) = encode_key(&chord, application_cursor) {
             // write_pty logs a failed write. Shell output wakes the timer; no
             // window update is fabricated here.
             let _ = self.write_pty(&bytes);
@@ -1187,25 +1396,142 @@ impl Root {
             self.paste_clipboard(cx);
         } else if event.button == MouseButton::Left {
             self.focus_handle.focus(window);
+            self.pane_drag = None;
+            let viewport = window.viewport_size();
+            let width = f32::from(viewport.width).max(1.0);
+            let content_height = (f32::from(viewport.height) - TITLE_BAR_HEIGHT).max(1.0);
+            let x = f32::from(event.position.x);
+            let y = f32::from(event.position.y) - TITLE_BAR_HEIGHT;
+            if y >= 0.0 && y <= content_height && x >= 0.0 && x <= width {
+                let nx = x / width;
+                let ny = y / content_height;
+                if let Some(handle) = self.workspace.split_handles().into_iter().find(|handle| {
+                    let cross = if handle.axis == Axis::Horizontal {
+                        ny
+                    } else {
+                        nx
+                    };
+                    let on_cross = cross >= handle.cross_start
+                        && cross <= handle.cross_start + handle.cross_extent;
+                    on_cross
+                        && match handle.axis {
+                            Axis::Horizontal => (x - handle.boundary * width).abs() <= 5.0,
+                            Axis::Vertical => (y - handle.boundary * content_height).abs() <= 5.0,
+                        }
+                }) {
+                    let position = if handle.axis == Axis::Horizontal {
+                        x
+                    } else {
+                        y
+                    };
+                    self.pane_drag = Some(PaneDrag {
+                        split: handle.id,
+                        axis: handle.axis,
+                        last_position: position,
+                    });
+                    eprintln!(
+                        "[rustshell:gpui:event] pane_drag_start split={} axis={} position={position:.1}",
+                        handle.id,
+                        handle.axis.label()
+                    );
+                    return;
+                }
+                if let Some(pane) = self.workspace.pane_at(nx, ny) {
+                    self.focus_pane(pane);
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    fn on_mouse_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(mut drag) = self.pane_drag else {
+            return;
+        };
+        if self.dialog.open || event.pressed_button != Some(MouseButton::Left) {
+            self.pane_drag = None;
+            return;
+        }
+        let viewport = window.viewport_size();
+        let axis_length = if drag.axis == Axis::Horizontal {
+            f32::from(viewport.width)
+        } else {
+            f32::from(viewport.height) - TITLE_BAR_HEIGHT
+        }
+        .max(1.0);
+        let position = if drag.axis == Axis::Horizontal {
+            f32::from(event.position.x)
+        } else {
+            f32::from(event.position.y)
+        };
+        let delta = position - drag.last_position;
+        drag.last_position = position;
+        self.pane_drag = Some(drag);
+        if delta != 0.0
+            && let Some(ratio) = self.workspace.split_ratio(drag.split)
+            && let Some(ratio) = self
+                .workspace
+                .set_split_ratio(drag.split, ratio + delta / axis_length)
+        {
+            eprintln!(
+                "[rustshell:gpui:event] pane_drag_move split={} ratio={ratio:.4}",
+                drag.split
+            );
+            cx.notify();
         }
     }
 
-    fn on_scroll(
-        &mut self,
-        event: &ScrollWheelEvent,
-        _window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn on_mouse_up(&mut self, _event: &MouseUpEvent, cx: &mut Context<Self>) {
+        if let Some(drag) = self.pane_drag.take() {
+            let ratio = self.workspace.split_ratio(drag.split).unwrap_or(0.0);
+            eprintln!(
+                "[rustshell:gpui:event] pane_drag_end split={} ratio={ratio:.4}",
+                drag.split
+            );
+            cx.notify();
+        }
+    }
+
+    fn on_scroll(&mut self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut Context<Self>) {
         if self.dialog.open {
             return;
         }
         let (_cell_width, line_height, _padding) = self.font_metrics(cx);
+        let viewport = window.viewport_size();
+        let width = f32::from(viewport.width).max(1.0);
+        let content_height = (f32::from(viewport.height) - TITLE_BAR_HEIGHT).max(1.0);
+        let x = f32::from(event.position.x);
+        let y = f32::from(event.position.y) - TITLE_BAR_HEIGHT;
+        let target = if x >= 0.0 && x <= width && y >= 0.0 && y <= content_height {
+            self.workspace
+                .pane_at(x / width, y / content_height)
+                .unwrap_or_else(|| self.workspace.active())
+        } else {
+            self.workspace.active()
+        };
+        let target_index = self
+            .panes
+            .iter()
+            .position(|pane| pane.id == target)
+            .unwrap_or(0);
+        let pane = &mut self.panes[target_index];
         let lines = match event.delta {
             ScrollDelta::Lines(delta) => delta.y.trunc() as i32,
-            ScrollDelta::Pixels(delta) => self.wheel.push_pixels(f32::from(delta.y), line_height),
+            ScrollDelta::Pixels(delta) => pane.wheel.push_pixels(f32::from(delta.y), line_height),
         };
         if lines != 0 {
-            self.terminal.scroll_display(lines);
+            let max_rows = pane.geometry_rows.max(1);
+            let lines = lines.clamp(-(max_rows as i32), max_rows as i32);
+            pane.terminal.scroll_display(lines);
+            eprintln!(
+                "[rustshell:gpui:event] pane_scroll pane={} lines={lines}",
+                pane.id
+            );
             cx.notify();
         }
     }
@@ -2084,61 +2410,143 @@ impl Render for Root {
         let viewport = window.viewport_size();
         let width = f32::from(viewport.width);
         let height = f32::from(viewport.height);
-        let geometry = self.update_layout(width, height, cx);
         let theme = self
             .settings
             .appearance
             .theme
             .to_terminal_theme()
             .expect("validated settings theme");
-        let snapshot = self.terminal.snapshot();
-        let shaped = shape_frame(&snapshot, &theme);
         let background = theme.background;
         let size = self.settings.appearance.font_size;
         let family = self.settings.appearance.font_family.clone();
-        let mut screen = div()
-            .flex()
-            .flex_col()
-            .w_full()
-            .h_full()
-            .p(px(geometry.padding))
-            .font_family(family)
-            .text_size(px(size))
-            .overflow_hidden();
-        for row in shaped {
-            let mut line = div()
+        let content_height = (height - TITLE_BAR_HEIGHT).max(1.0);
+        let placements = self.workspace.pane_rects();
+        let mut pane_elements: Vec<AnyElement> = Vec::with_capacity(placements.len());
+        for placement in placements {
+            let Some(index) = self.panes.iter().position(|pane| pane.id == placement.id) else {
+                continue;
+            };
+            let left = placement.rect.x * width;
+            let top = placement.rect.y * content_height;
+            let pane_width = placement.rect.width * width;
+            let pane_height = placement.rect.height * content_height;
+            let geometry = self.resize_pane(index, pane_width, pane_height, cx);
+            let pane = &self.panes[index];
+            let snapshot = pane.terminal.snapshot();
+            let shaped = shape_frame(&snapshot, &theme);
+            let mut screen = div()
                 .flex()
-                .flex_row()
-                .flex_none()
-                .h(px(geometry.line_height))
-                .line_height(px(geometry.line_height))
-                .w_full();
-            for run in row {
-                let mut span = div()
+                .flex_col()
+                .w_full()
+                .h_full()
+                .p(px(geometry.padding))
+                .font_family(family.clone())
+                .text_size(px(size))
+                .overflow_hidden();
+            for row in shaped {
+                let mut line = div()
                     .flex()
+                    .flex_row()
                     .flex_none()
-                    .items_center()
-                    .h_full()
-                    .w(px(run.columns as f32 * geometry.cell_width))
-                    .overflow_hidden()
-                    .bg(rgb(run.bg))
-                    .text_color(rgb(run.fg))
-                    .child(run.text);
-                if run.bold {
-                    span = span.font_weight(FontWeight::BOLD);
+                    .h(px(geometry.line_height))
+                    .line_height(px(geometry.line_height))
+                    .w_full();
+                for run in row {
+                    let mut span = div()
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .h_full()
+                        .w(px(run.columns as f32 * geometry.cell_width))
+                        .overflow_hidden()
+                        .bg(rgb(run.bg))
+                        .text_color(rgb(run.fg))
+                        .child(run.text);
+                    if run.bold {
+                        span = span.font_weight(FontWeight::BOLD);
+                    }
+                    if run.italic {
+                        span = span.italic();
+                    }
+                    if run.underline {
+                        span = span.underline();
+                    }
+                    if run.struck {
+                        span = span.line_through();
+                    }
+                    line = line.child(span);
                 }
-                if run.italic {
-                    span = span.italic();
-                }
-                if run.underline {
-                    span = span.underline();
-                }
-                if run.struck {
-                    span = span.line_through();
-                }
-                line = line.child(span);
+                screen = screen.child(line);
             }
-            screen = screen.child(line);
+            let active = pane.id == self.workspace.active();
+            let cursor_layer: Option<AnyElement> = snapshot
+                .cursor
+                .as_ref()
+                .filter(|_| {
+                    active
+                        && !self.dialog.open
+                        && pane.exit_status.is_none()
+                        && pane.cursor_blink.visible()
+                })
+                .map(|cursor| {
+                    let ink = rgb(packed_color(theme.cursor));
+                    let x = geometry.padding + cursor.column as f32 * geometry.cell_width;
+                    let y = geometry.padding + cursor.row as f32 * geometry.line_height;
+                    match self.settings.terminal.cursor_style {
+                        ConfiguredCursor::Block => div()
+                            .absolute()
+                            .left(px(x))
+                            .top(px(y))
+                            .w(px(geometry.cell_width))
+                            .h(px(geometry.line_height))
+                            .bg(ink)
+                            .into_any_element(),
+                        ConfiguredCursor::Beam => {
+                            let thickness = (geometry.cell_width * 0.18).clamp(1.5, 3.0);
+                            div()
+                                .absolute()
+                                .left(px(x))
+                                .top(px(y))
+                                .w(px(thickness))
+                                .h(px(geometry.line_height))
+                                .bg(ink)
+                                .into_any_element()
+                        }
+                        ConfiguredCursor::Underline => {
+                            let thickness = (geometry.cell_width * 0.18).clamp(1.5, 3.0);
+                            div()
+                                .absolute()
+                                .left(px(x))
+                                .top(px(y + geometry.line_height - thickness))
+                                .w(px(geometry.cell_width))
+                                .h(px(thickness))
+                                .bg(ink)
+                                .into_any_element()
+                        }
+                    }
+                });
+            let pane_element = div()
+                .id(("terminal-pane", pane.id as usize))
+                .absolute()
+                .left(px(left))
+                .top(px(top))
+                .w(px(pane_width))
+                .h(px(pane_height))
+                .overflow_hidden()
+                .bg(rgb((u32::from(background.r) << 16)
+                    | (u32::from(background.g) << 8)
+                    | u32::from(background.b)))
+                .child(screen)
+                .children(cursor_layer)
+                .when(self.workspace.zoomed() == Some(pane.id), |element| {
+                    element.border_1().border_color(rgb(CANVAS_COOL))
+                })
+                .when(
+                    self.panes.len() > 1 && active && self.workspace.zoomed().is_none(),
+                    |element| element.border_1().border_color(rgb(CONTROL_OUTLINE)),
+                )
+                .into_any_element();
+            pane_elements.push(pane_element);
         }
         // The mark spans the full lockup: wordmark line height plus subtitle
         // line height. Both columns start at the same top edge and end together.
@@ -2441,62 +2849,53 @@ impl Render for Root {
             .child(drag_surface)
             .child(settings_button)
             .child(window_controls);
-        let cursor_layer: Option<AnyElement> = snapshot
-            .cursor
-            .as_ref()
-            .filter(|_| {
-                !self.dialog.open && self.exit_status.is_none() && self.cursor_blink.visible()
-            })
-            .map(|cursor| {
-                let ink = rgb(packed_color(theme.cursor));
-                let x = geometry.padding + cursor.column as f32 * geometry.cell_width;
-                let y = geometry.padding + cursor.row as f32 * geometry.line_height;
-                match self.settings.terminal.cursor_style {
-                    ConfiguredCursor::Block => div()
-                        .absolute()
-                        .left(px(x))
-                        .top(px(y))
-                        .w(px(geometry.cell_width))
-                        .h(px(geometry.line_height))
-                        .bg(ink)
-                        .into_any_element(),
-                    ConfiguredCursor::Beam => {
-                        let thickness = (geometry.cell_width * 0.18).clamp(1.5, 3.0);
-                        div()
-                            .absolute()
-                            .left(px(x))
-                            .top(px(y))
-                            .w(px(thickness))
-                            .h(px(geometry.line_height))
-                            .bg(ink)
-                            .into_any_element()
-                    }
-                    ConfiguredCursor::Underline => {
-                        let thickness = (geometry.cell_width * 0.18).clamp(1.5, 3.0);
-                        div()
-                            .absolute()
-                            .left(px(x))
-                            .top(px(y + geometry.line_height - thickness))
-                            .w(px(geometry.cell_width))
-                            .h(px(thickness))
-                            .bg(ink)
-                            .into_any_element()
-                    }
+        let divider_elements: Vec<AnyElement> = self
+            .workspace
+            .split_handles()
+            .into_iter()
+            .map(|handle| {
+                let (left, top, width, height) = match handle.axis {
+                    Axis::Horizontal => (
+                        handle.boundary * width - 0.5,
+                        handle.cross_start * content_height,
+                        1.0,
+                        handle.cross_extent * content_height,
+                    ),
+                    Axis::Vertical => (
+                        handle.cross_start * width,
+                        handle.boundary * content_height - 0.5,
+                        handle.cross_extent * width,
+                        1.0,
+                    ),
+                };
+                let divider = div()
+                    .id(("pane-divider", handle.id as usize))
+                    .absolute()
+                    .left(px(left))
+                    .top(px(top))
+                    .w(px(width))
+                    .h(px(height))
+                    .bg(rgb(CONTROL_OUTLINE))
+                    .hover(|style| style.bg(rgb(CANVAS_COOL)));
+                match handle.axis {
+                    Axis::Horizontal => divider.cursor_col_resize().into_any_element(),
+                    Axis::Vertical => divider.cursor_row_resize().into_any_element(),
                 }
-            });
+            })
+            .collect();
         let terminal_area = div()
             .relative()
             .flex()
             .flex_col()
             .flex_none()
             .w_full()
-            .h(px(geometry.terminal_height))
+            .h(px(content_height))
             .overflow_hidden()
             .bg(rgb((u32::from(background.r) << 16)
                 | (u32::from(background.g) << 8)
                 | u32::from(background.b)))
-            .child(screen)
-            .children(cursor_layer);
+            .children(pane_elements)
+            .children(divider_elements);
         let overlay: Option<AnyElement> = if self.dialog.open {
             Some(self.render_dialog(width, height, cx).into_any_element())
         } else {
@@ -2535,6 +2934,22 @@ impl Render for Root {
                     },
                 ),
             )
+            .on_mouse_move(cx.listener(
+                |root: &mut Root,
+                 event: &MouseMoveEvent,
+                 window: &mut Window,
+                 cx: &mut Context<Self>| {
+                    root.on_mouse_move(event, window, cx);
+                },
+            ))
+            .capture_any_mouse_up(cx.listener(
+                |root: &mut Root,
+                 event: &MouseUpEvent,
+                 _window: &mut Window,
+                 cx: &mut Context<Self>| {
+                    root.on_mouse_up(event, cx);
+                },
+            ))
             .on_scroll_wheel(cx.listener(
                 |root: &mut Root,
                  event: &ScrollWheelEvent,
