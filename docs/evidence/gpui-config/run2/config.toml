@@ -1,0 +1,119 @@
+# RustShell 配置文件
+# 修改后直接保存，无需重新打开设置窗口。有效的修改会自动生效；
+# 格式或取值有误时，继续使用上一次有效的配置。
+#
+# 外观、终端和 Starship 设置会即时生效；终端配置（profiles）用于
+# 新打开的窗格。修改后请新建窗格，或重启 RustShell 以应用新配置。
+# 颜色使用 #RRGGBB 或 #RGB；palette 按普通色 0–7、明亮色 8–15 的
+# 顺序保存 16 种 ANSI 颜色，每一项都可以单独修改。
+# 以 # 开头的内容是注释，不会影响设置。
+
+# 配置格式版本，请保留当前值，以便后续版本正确读取。
+version = 1
+# 默认终端配置的 `id`；省略或删除时使用第一个可用配置。
+default_profile = "pwsh"
+# 自动发现系统中的 PowerShell、CMD 和 WSL，并与下方终端配置合并。
+# 相同 `id` 的配置以本文件为准。
+auto_discover_profiles = true
+
+# 外观：终端字体、字号、行距、内边距与配色。
+[appearance]
+# 终端字体族名称，例如 `Maple Mono NF CN`。
+font_family = "Cascadia Mono"
+# 终端字号（逻辑像素）。
+font_size = 23.0
+# 行高倍数，相对于字号。
+line_height = 1.34
+# 终端内容四周的内边距（逻辑像素）。
+padding = 10.0
+
+# 终端配色：以下颜色均可独立修改。
+[appearance.theme]
+# 配色名称，仅用于标识，不会自动切换内置配色。
+name = "rustshell-dark"
+# 默认前景色，用于终端文字。
+foreground = "#f0f0fa"
+# 默认背景色。
+background = "#123456"
+# 光标颜色。
+cursor = "#f0f0fa"
+# 选中文本时的背景色。
+selection = "#34343c"
+# 16 色 ANSI 调色板，依次为普通色和明亮色：
+# 黑、红、绿、黄、蓝、品红、青、白。
+palette = [
+    "#17171b",
+    "#e06c75",
+    "#98c379",
+    "#e5c07b",
+    "#61afef",
+    "#c678dd",
+    "#56b6c2",
+    "#d7dae0",
+    "#5c6370",
+    "#ff7b86",
+    "#b4dc8b",
+    "#f5d38f",
+    "#82c4ff",
+    "#dc96f0",
+    "#7dd6e0",
+    "#ffffff",
+]
+
+# 终端行为。
+[terminal]
+# 回滚缓冲区最多保留的行数。
+scrollback = 10000
+# 光标形状：`block`（方块）、`beam`（竖线）或 `underline`（下划线）。
+cursor_style = "block"
+# 是否让光标闪烁。
+cursor_blink = false
+# 松开鼠标选中文本后，是否立即复制到剪贴板。
+copy_on_select = false
+# 是否允许在终端区域单击右键粘贴；默认关闭。
+right_click_paste = false
+
+# Starship 提示符。
+[starship]
+# Starship 提示符预设：`off`（原生）、`night`（品牌橙）、`mono`（冷白）或 `spacex`（黑白斜切）。
+# 切换后对新打开的 PowerShell 窗格生效。
+preset = "off"
+
+# 终端配置：每组 [[profiles]] 描述一个可用终端，`id` 必须唯一。
+# 可复制一组并按需要修改；下方为自动发现的终端及自定义配置。
+[[profiles]]
+# 终端配置的唯一标识，用于菜单和 `default_profile`。
+id = "pwsh"
+# 显示在终端菜单中的名称。
+name = "PowerShell 7"
+# 要启动的可执行文件路径，支持 `%变量名%` 环境变量引用。
+program = 'C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe'
+# 启动参数列表，每个参数占一项。
+args = ["-NoLogo"]
+
+# 仅对此终端进程追加的环境变量，例如 `RUST_LOG = "info"`。
+[profiles.env]
+
+[[profiles]]
+id = "powershell"
+name = "Windows PowerShell"
+program = 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe'
+args = ["-NoLogo"]
+
+[profiles.env]
+
+[[profiles]]
+id = "cmd"
+name = "Command Prompt"
+program = 'C:\WINDOWS\system32\cmd.exe'
+args = ["/D"]
+
+[profiles.env]
+
+[[profiles]]
+id = "wsl"
+name = "WSL"
+program = 'C:\WINDOWS\System32\wsl.exe'
+args = []
+
+[profiles.env]

@@ -1,0 +1,12 @@
+[rustshell:gpui:event] starship probe_ready version=1.27.0 path=C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\starship.exe applied=false preset=off
+[rustshell:gpui] started profile=pwsh program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=14568 size=80x24
+[rustshell:gpui] layout cols=125 rows=31 cell_width=8.789 line_height=20.100
+[rustshell:gpui:event] config reloaded appearance_changed=true terminal_changed=false starship_changed=false profiles_changed=false active_profile=pwsh preset=off font=Cascadia Mono size=21.0
+[rustshell:gpui] layout cols=89 rows=21 cell_width=12.305 line_height=28.140
+[rustshell:gpui] layout cols=89 rows=22 cell_width=12.305 line_height=28.140
+[rustshell:gpui:event] config reload_failed active_unchanged=true error=invalid setting: invalid configuration in E:\RustShell\target\alpha9-release-run2\config.toml: invalid type: string "huge", expected f32 in `appearance.font_size` 
+[rustshell:gpui] layout cols=89 rows=21 cell_width=12.305 line_height=28.140
+[rustshell:gpui:event] paste chars=109 bytes=109 bracketed=false written=true
+[rustshell:gpui:event] config reloaded appearance_changed=true terminal_changed=false starship_changed=false profiles_changed=false active_profile=pwsh preset=off font=Cascadia Mono size=23.0
+[rustshell:gpui] layout cols=81 rows=19 cell_width=13.477 line_height=30.820
+[rustshell:gpui] layout cols=81 rows=20 cell_width=13.477 line_height=30.820

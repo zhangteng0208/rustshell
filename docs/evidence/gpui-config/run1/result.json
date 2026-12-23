@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "name": "rustshell-gpui-config-file-smoke",
+  "started_at": "2026-12-23T16:15:43.4049838+08:00",
+  "executable": "E:\\RustShell\\target\\alpha9-release-target\\release\\rustshell-gpui.exe",
+  "executable_bytes": 11340800,
+  "executable_sha256": "72d3de54aec1f93f06edc07c2bc1707b546ad9d51994bc0f380b12d5acbcf553",
+  "isolated_config": "E:\\RustShell\\target\\alpha9-release-run1\\config.toml",
+  "input_method": "Real owned-window SendInput shortcuts plus terminal clipboard paste; external file edits on disk; isolated TOML and --config only",
+  "checks": {
+    "starts_without_existing_config": true,
+    "first_launch_window": true,
+    "towards_toml_first_run_creates_file": true,
+    "created_header_and_sections": true,
+    "created_typed_toml_not_json": true,
+    "created_defaults_present": true,
+    "created_clean_float_spelling": true,
+    "created_chinese_comments_complete": true,
+    "created_chinese_field_guidance": true,
+    "created_no_legacy_english_guide": true,
+    "initial_layout_observed": true,
+    "capture_01-created-default.png": true,
+    "capture_bytes_01-created-default.png": true,
+    "config_button_is_icon_only_three_sliders": true,
+    "update_button_is_icon_only_circular_arrows": true,
+    "titlebar_hover_focus": true,
+    "capture_bytes_07-settings-hover.png": true,
+    "settings_hover_reveals_white_tooltip": true,
+    "capture_bytes_08-update-hover.png": true,
+    "update_hover_reveals_white_tooltip": true,
+    "capture_bytes_09-hover-dismissed.png": true,
+    "hover_tooltip_dismisses_when_pointer_leaves": true,
+    "initial_default_black_canvas": true,
+    "valid_hand_edit_reloaded": true,
+    "appearance_live_trace_size21": true,
+    "capture_02-valid-live-appearance.png": true,
+    "capture_bytes_02-valid-live-appearance.png": true,
+    "live_theme_visible_blue": true,
+    "live_theme_replaced_black_terminal": true,
+    "invalid_hand_edit_rejected": true,
+    "invalid_trace_names_type_and_retains_settings": true,
+    "capture_03-invalid-keeps-last-valid.png": true,
+    "capture_bytes_03-invalid-keeps-last-valid.png": true,
+    "invalid_keeps_blue_live_theme": true,
+    "invalid_shows_orange_status_strip": true,
+    "ack_file_absent_before_terminal_probe": true,
+    "pty_accepts_real_input_while_config_invalid": true,
+    "repaired_hand_edit_reloaded": true,
+    "repaired_trace_size23": true,
+    "capture_04-repaired-success.png": true,
+    "capture_bytes_04-repaired-success.png": true,
+    "repaired_keeps_blue_live_theme": true,
+    "nonmodal_success_notice_clears": true,
+    "capture_05-notice-cleared.png": true,
+    "capture_bytes_05-notice-cleared.png": true,
+    "error_strip_disappears_after_recovery": true,
+    "1_normal_exit_zero": true,
+    "config_bytes_not_rewritten_by_app": true,
+    "repaired_disk_document_persisted": true,
+    "restart_window": true,
+    "restart_layout_observed": true,
+    "restart_reads_larger_font": true,
+    "capture_06-restart-persisted.png": true,
+    "capture_bytes_06-restart-persisted.png": true,
+    "restart_draws_persisted_blue_theme": true,
+    "restart_has_no_error_strip": true,
+    "restart_does_not_rewrite_toml": true,
+    "owned_window_focus_for_config_icon": true,
+    "config_icon_click_spawns_notepad_window": true,
+    "config_icon_opens_toml_in_external_editor": true,
+    "owned_editor_closes_normally": true,
+    "config_app_still_running_after_editor_closes": true,
+    "update_click_focus": true,
+    "update_icon_click_starts_real_check": true,
+    "2_normal_exit_zero": true,
+    "stdout_one_empty": true,
+    "stdout_two_empty": true,
+    "logs_have_no_warnings_panics_or_probe_failure": true,
+    "app_loaded_the_edited_file_again": true
+  },
+  "observations": {
+    "initial_layout": {
+      "cols": 125,
+      "rows": 31,
+      "cell_width": 8.789,
+      "line_height": 20.1
+    },
+    "config_button": {
+      "kind": "embedded SVG sliders",
+      "label_text": false,
+      "pixels": {
+        "nonzero_pixels": 221,
+        "bright_pixels": 176,
+        "pure_white_pixels": 26,
+        "all_neutral": true,
+        "bounds": [
+          871,
+          20,
+          901,
+          46
+        ]
+      }
+    },
+    "update_button": {
+      "kind": "embedded SVG circular refresh arrows",
+      "label_text": false,
+      "pixels": {
+        "nonzero_pixels": 188,
+        "bright_pixels": 140,
+        "pure_white_pixels": 50,
+        "all_neutral": true,
+        "bounds": [
+          930,
+          22,
+          949,
+          43
+        ]
+      }
+    },
+    "tooltips": {
+      "idle_white_sampled": 452,
+      "settings_hover_white_sampled": 6109,
+      "update_hover_white_sampled": 4962,
+      "dismissed_white_sampled": 551,
+      "expected_settings": "设置 / 打开 config.toml，修改外观、终端和 Starship；保存后自动应用 / Ctrl + ,",
+      "expected_update_idle": "检查更新 / 从 GitHub Releases 检查新版本"
+    },
+    "initial_palette": {
+      "black": {
+        "rgb": "#000000",
+        "sampled_pixels": 207320,
+        "matching_pixels": 204598
+      },
+      "target_blue": {
+        "rgb": "#123456",
+        "sampled_pixels": 207320,
+        "matching_pixels": 0
+      },
+      "error_orange": {
+        "rgb": "#fe7715",
+        "sampled_pixels": 207320,
+        "matching_pixels": 0
+      }
+    },
+    "valid_live_palette": {
+      "black": {
+        "rgb": "#000000",
+        "sampled_pixels": 207320,
+        "matching_pixels": 20968
+      },
+      "target_blue": {
+        "rgb": "#123456",
+        "sampled_pixels": 207320,
+        "matching_pixels": 172912
+      }
+    },
+    "terminal_while_invalid": {
+      "ack_file": "E:\\RustShell\\target\\alpha9-release-run1\\alive-while-invalid.txt",
+      "content": "alive",
+      "command": "Set-Content -LiteralPath 'E:/RustShell/target/alpha9-release-run1/alive-while-invalid.txt' 'alive' -NoNewline"
+    },
+    "error_and_recovery_palette": {
+      "black": {
+        "rgb": "#000000",
+        "sampled_pixels": 207320,
+        "matching_pixels": 20968
+      },
+      "blue_after_21": {
+        "rgb": "#123456",
+        "sampled_pixels": 207320,
+        "matching_pixels": 172912
+      },
+      "blue_while_invalid": {
+        "rgb": "#123456",
+        "sampled_pixels": 207320,
+        "matching_pixels": 172912
+      },
+      "blue_after_23": {
+        "rgb": "#123456",
+        "sampled_pixels": 207320,
+        "matching_pixels": 169651
+      },
+      "orange_error": {
+        "rgb": "#fe7715",
+        "sampled_pixels": 207320,
+        "matching_pixels": 902
+      },
+      "orange_after_clear": {
+        "rgb": "#fe7715",
+        "sampled_pixels": 207320,
+        "matching_pixels": 0
+      }
+    },
+    "restart_layout": {
+      "cols": 81,
+      "rows": 20,
+      "cell_width": 13.477,
+      "line_height": 30.82
+    },
+    "restart_palette": {
+      "black": {
+        "rgb": "#000000",
+        "sampled_pixels": 207320,
+        "matching_pixels": 20968
+      },
+      "target_blue": {
+        "rgb": "#123456",
+        "sampled_pixels": 207320,
+        "matching_pixels": 183575
+      },
+      "error_orange": {
+        "rgb": "#fe7715",
+        "sampled_pixels": 207320,
+        "matching_pixels": 0
+      }
+    },
+    "config_icon_click": {
+      "attempts": 1,
+      "focus_confirmed": true
+    },
+    "external_editor": {
+      "trigger": "icon click",
+      "name": "notepad",
+      "pid": 2148,
+      "title": "config.toml - Notepad",
+      "target": "E:\\RustShell\\target\\alpha9-release-run1\\config.toml"
+    },
+    "update_icon_click": {
+      "check_started_events": 1,
+      "current_version": "0.1.0-alpha.9",
+      "no_install_confirmed": true
+    },
+    "starts": {
+      "first": {
+        "exit_code": 0,
+        "stderr_sha256": "782627270a5c1f71a9db89b4799a59931405099da5fbb766de0c438a8bec413b"
+      },
+      "second": {
+        "exit_code": 0,
+        "stderr_sha256": "164915d331f2684d22a00a03ab261b79e37025396d8b02e3b57c639e644aef08"
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "file": "01-created-default.png",
+      "bytes": 13756,
+      "sha256": "ec6b454cd4f4c70c8fd3c74cd918143fef0058b9c555cccff8992bae0da8b1c1"
+    },
+    {
+      "file": "07-settings-hover.png",
+      "bytes": 25986,
+      "sha256": "6590640425753ccc2c724a893a4672b044210067b4ab756b805078e4fd8afe2f"
+    },
+    {
+      "file": "08-update-hover.png",
+      "bytes": 24600,
+      "sha256": "21d322d519c90305a99077f63b6e8613184f5230833dcc5065934c307af58bd0"
+    },
+    {
+      "file": "09-hover-dismissed.png",
+      "bytes": 21883,
+      "sha256": "5226647ad65def983a8241895105b20cda2596a53e009bb5cc792da7a442e6bb"
+    },
+    {
+      "file": "02-valid-live-appearance.png",
+      "bytes": 25132,
+      "sha256": "72b76059cd62bc71570906d26da4dcd2d3368c32edbcde97308f03e241b7dd71"
+    },
+    {
+      "file": "03-invalid-keeps-last-valid.png",
+      "bytes": 28202,
+      "sha256": "dc5edf7a947d01fcc103f277fb29f8b5dbf05f73af922555d8086bb5d19e265c"
+    },
+    {
+      "file": "04-repaired-success.png",
+      "bytes": 34452,
+      "sha256": "39f6c6515a3bd133ab4106b915e71c58fb8bd5f743cf92942cd5b0ff8f777ef8"
+    },
+    {
+      "file": "05-notice-cleared.png",
+      "bytes": 31829,
+      "sha256": "5006363bff5ef90a59027c5ca9f23e2cc18c35459c599bce8837f39efa92073c"
+    },
+    {
+      "file": "06-restart-persisted.png",
+      "bytes": 16851,
+      "sha256": "d4898dc4c4d29ed4d67c71fc6bca43a5f94ff3788b8e5a672022d04307169196"
+    }
+  ],
+  "status": "completed",
+  "passed": true,
+  "finished_at": "2026-12-23T16:16:26.3778019+08:00",
+  "checks_passed": 69
+}

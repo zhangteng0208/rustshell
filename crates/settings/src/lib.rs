@@ -14,7 +14,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use rustshell_term_core::{RgbColor, TerminalTheme};
 use serde::{Deserialize, Serialize};
 
+pub mod config;
 pub mod wt_import;
+pub use config::{default_gui_config_path, ConfigPoll, ConfigWatcher, GUI_CONFIG_FILE_NAME};
 
 pub const CURRENT_VERSION: u32 = 1;
 /// Default terminal type size, shared by the appearance defaults, the editor
@@ -335,11 +337,16 @@ impl Settings {
         if settings.version == 0 || settings.version > CURRENT_VERSION {
             return Err(SettingsError::UnsupportedVersion(settings.version));
         }
-        if settings.auto_discover_profiles {
+        settings.prepare_loaded()?;
+        Ok(settings)
+    }
+
+    fn prepare_loaded(&mut self) -> Result<(), SettingsError> {
+        if self.auto_discover_profiles {
             let discovered = discover_profiles();
-            settings.add_missing_profiles(discovered);
+            self.add_missing_profiles(discovered);
         }
-        for profile in &mut settings.profiles {
+        for profile in &mut self.profiles {
             profile.program = expand_windows_env(&profile.program);
             if let Some(cwd) = &mut profile.cwd {
                 *cwd = expand_windows_env(cwd);
@@ -348,9 +355,9 @@ impl Settings {
                 profile.cwd = None;
             }
         }
-        settings.validate()?;
-        settings.choose_default_profile();
-        Ok(settings)
+        self.validate()?;
+        self.choose_default_profile();
+        Ok(())
     }
 
     /// Load a missing file as defaults and persist it once. Existing files are

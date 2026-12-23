@@ -1,6 +1,6 @@
 # ADR-0002：以 GPUI 建立新前端，并把设置迁移为窗内模态弹窗
 
-- 状态：已采纳；新前端迁移进行中
+- 状态：GPUI 前端选择仍有效；其中「设置使用窗内模态弹窗」的决策已由 [ADR-0003](0003-toml-config-hot-reload.md) 取代（公开 alpha.9 已移除弹窗，alpha.8 及更早版本保留历史实现）
 - 日期：2026-12-19
 - 范围：`apps/rustshell-gpui`；不覆盖终端核心、ConPTY 或设置数据层
 - 关系：只重新评估并取代 [ADR-0001](0001-native-rust-windows-terminal.md) 的前端选型；核心、PTY、配置边界继续有效。

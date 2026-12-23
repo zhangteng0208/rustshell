@@ -3,7 +3,6 @@
 mod cursor;
 mod design;
 mod panes;
-mod settings_dialog;
 mod starship;
 mod terminal_view;
 mod updater;
@@ -12,40 +11,31 @@ use std::{
     borrow::Cow,
     path::PathBuf,
     sync::mpsc::{Receiver, TryRecvError, channel},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use anyhow::{Context as _, Result, bail};
 use gpui::{
-    AnyElement, App, Application, Bounds, ClipboardItem, Context, FocusHandle, FontWeight,
-    Keystroke, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, Render,
-    ScrollDelta, ScrollWheelEvent, Subscription, TitlebarOptions, Window, WindowBounds,
-    WindowOptions, div, img, prelude::*, px, rgb, rgba,
+    AnyElement, AnyView, App, AppContext as _, Application, Bounds, ClipboardItem, Context,
+    FocusHandle, FontWeight, Keystroke, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    ObjectFit, Render, ScrollDelta, ScrollWheelEvent, Subscription, TitlebarOptions, Window,
+    WindowBounds, WindowOptions, div, img, prelude::*, px, rgb, svg,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use rustshell_pty_windows::{PtyConfig, PtyEvent, PtySession};
 use rustshell_settings::{
-    CursorStyle as ConfiguredCursor, Profile, Settings, default_settings_path,
+    ConfigPoll, ConfigWatcher, CursorStyle as ConfiguredCursor, Profile, Settings,
+    default_gui_config_path, default_settings_path,
 };
 use rustshell_term_core::Terminal;
 
 use crate::cursor::CursorBlinkState;
 use crate::design::{
     CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CONTROL_OUTLINE, FONT_DISPLAY, HAIRLINE_ON_DARK,
-    HAIRLINE_SUBTLE, INK, NIGHT_CONTROL, NIGHT_CONTROL_ACTIVE, NIGHT_CONTROL_HOVER, NIGHT_MENU,
-    NIGHT_PANEL, NIGHT_ROW_SELECTED, ON_DARK_SECONDARY, ON_PRIMARY, ON_PRIMARY_MUTE,
-    SETTINGS_CARD_PADDING, SETTINGS_COLUMN_GAP, SETTINGS_CONTROL_SIZE,
-    SETTINGS_GROUP_HEADER_HEIGHT, SETTINGS_MENU_OPTION_HEIGHT, SETTINGS_ROW_HEIGHT,
-    SETTINGS_UPDATE_GAP, SETTINGS_UPDATE_HEIGHT, SWITCH_OFF, settings_display_size,
-    settings_header_height, settings_menu_placement, settings_sheet_width,
+    NIGHT_CONTROL_ACTIVE, NIGHT_CONTROL_HOVER, ON_PRIMARY, ON_PRIMARY_MUTE,
 };
 use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
-};
-use crate::settings_dialog::{
-    SETTINGS_ROW_COUNT, SETTINGS_VISUAL_ORDER, STARSHIP_SETTING_ROW, SettingsDialog, SettingsMenu,
-    is_select_row, is_stepper_row, is_toggle_row, monospace_candidates_shape, setting_description,
-    setting_label, setting_options, setting_value,
 };
 use crate::starship::{ProbeOutcome, StarshipManager};
 use crate::terminal_view::{
@@ -55,7 +45,7 @@ use crate::terminal_view::{
 
 const HELP: &str = "RustShell GPUI — experimental native GPUI front end\n\n\
 Usage: rustshell-gpui [OPTIONS]\n\
-  --config <PATH>   use this JSON settings file\n\
+  --config <PATH>   use this TOML configuration (explicit legacy JSON is read-only)\n\
   --profile <ID>    start this terminal profile\n\
   --version         print version\n\
   -h, --help        show this help\n";
@@ -76,6 +66,12 @@ impl gpui::AssetSource for EmbeddedAssets {
             "branding/rustshell-logo.png" => Ok(Some(Cow::Borrowed(include_bytes!(
                 "../../../assets/branding/rustshell-logo.png"
             )))),
+            "icons/config.svg" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../../../assets/icons/config.svg"
+            )))),
+            "icons/update.svg" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../../../assets/icons/update.svg"
+            )))),
             _ => Ok(None),
         }
     }
@@ -93,8 +89,10 @@ struct Launch {
 #[derive(Clone)]
 struct Startup {
     config_path: PathBuf,
+    config_bytes: Vec<u8>,
     settings: Settings,
     profile: Profile,
+    profile_override: Option<String>,
     relaunch_args: Vec<String>,
 }
 
@@ -131,19 +129,61 @@ impl UpdateUi {
         )
     }
 
-    fn button_label(&self) -> String {
+    fn tooltip(&self) -> TitlebarHint {
         match &self.status {
-            UpdateStatus::Idle => "检查更新".to_owned(),
-            UpdateStatus::Checking => "正在检查…".to_owned(),
-            UpdateStatus::UpToDate => "再次检查".to_owned(),
-            UpdateStatus::Available => self.candidate.as_ref().map_or_else(
-                || "下载并安装".to_owned(),
-                |r| format!("安装 v{}", r.version),
-            ),
-            UpdateStatus::Downloading => "下载中…".to_owned(),
-            UpdateStatus::Installing => "正在重启…".to_owned(),
-            UpdateStatus::Failed(_) if self.candidate.is_some() => "重试安装".to_owned(),
-            UpdateStatus::Failed(_) => "重试检查".to_owned(),
+            UpdateStatus::Idle => TitlebarHint {
+                title: "检查更新".to_owned(),
+                detail: "从 GitHub Releases 检查新版本".to_owned(),
+                shortcut: None,
+            },
+            UpdateStatus::Checking => TitlebarHint {
+                title: "正在检查更新".to_owned(),
+                detail: "正在连接 GitHub Releases…".to_owned(),
+                shortcut: None,
+            },
+            UpdateStatus::UpToDate => TitlebarHint {
+                title: "已是最新版本".to_owned(),
+                detail: "点击再次检查 GitHub Releases".to_owned(),
+                shortcut: None,
+            },
+            UpdateStatus::Available => match &self.candidate {
+                Some(release) => TitlebarHint {
+                    title: format!("安装 v{}", release.version),
+                    detail: format!(
+                        "发现新版本，约 {:.1} MB；下载后校验并重启",
+                        release.size as f64 / 1_048_576.0
+                    ),
+                    shortcut: None,
+                },
+                None => TitlebarHint {
+                    title: "安装更新".to_owned(),
+                    detail: "下载后校验并重启以应用更新".to_owned(),
+                    shortcut: None,
+                },
+            },
+            UpdateStatus::Downloading => TitlebarHint {
+                title: "正在下载更新".to_owned(),
+                detail: self.candidate.as_ref().map_or_else(
+                    || "更新完成后将校验文件".to_owned(),
+                    |r| format!("正在下载 v{}，完成后校验并重启", r.version),
+                ),
+                shortcut: None,
+            },
+            UpdateStatus::Installing => TitlebarHint {
+                title: "正在重启".to_owned(),
+                detail: "更新助手正在替换程序，等待当前窗口关闭".to_owned(),
+                shortcut: None,
+            },
+            UpdateStatus::Failed(_) if self.candidate.is_some() => TitlebarHint {
+                title: "重试安装".to_owned(),
+                detail: "现有版本没有被修改；点击重新下载并安装".to_owned(),
+                shortcut: None,
+            },
+            UpdateStatus::Failed(_) => TitlebarHint {
+                title: "重试检查".to_owned(),
+                detail: "现有版本与终端会话未受影响".to_owned(),
+                shortcut: None,
+            },
         }
     }
 
@@ -200,6 +240,78 @@ impl UpdateUi {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct TitlebarHint {
+    title: String,
+    detail: String,
+    shortcut: Option<&'static str>,
+}
+
+impl TitlebarHint {
+    fn settings() -> Self {
+        Self {
+            title: "设置".to_owned(),
+            detail: "打开 config.toml，修改外观、终端和 Starship；保存后自动应用".to_owned(),
+            shortcut: Some("Ctrl + ,"),
+        }
+    }
+}
+
+struct TitlebarHintView(TitlebarHint);
+
+impl TitlebarHintView {
+    fn into_any_view(hint: TitlebarHint, cx: &mut App) -> AnyView {
+        cx.new(move |_| Self(hint)).into()
+    }
+}
+
+impl Render for TitlebarHintView {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let title = div()
+            .font_weight(FontWeight::BOLD)
+            .text_size(px(13.0))
+            .line_height(px(19.0))
+            .text_color(rgb(CANVAS_NIGHT))
+            .child(self.0.title.clone());
+        let heading = match self.0.shortcut {
+            Some(shortcut) => div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(16.0))
+                .child(title)
+                .child(
+                    div()
+                        .flex_none()
+                        .text_color(rgb(0x5a5a5f))
+                        .text_size(px(11.0))
+                        .line_height(px(18.0))
+                        .child(shortcut),
+                ),
+            None => div().flex().flex_row().items_center().child(title),
+        };
+        div()
+            .w(px(292.0))
+            .p(px(12.0))
+            .rounded(px(10.0))
+            .border_1()
+            .border_color(rgb(0xe0e0e8))
+            .bg(rgb(ON_PRIMARY))
+            .text_color(rgb(CANVAS_NIGHT))
+            .child(heading)
+            .child(
+                div()
+                    .mt(px(4.0))
+                    .font_family(FONT_DISPLAY)
+                    .text_size(px(12.0))
+                    .line_height(px(19.0))
+                    .text_color(rgb(0x3a3a3f))
+                    .child(self.0.detail.clone()),
+            )
+    }
+}
+
 enum UpdateEvent {
     Checked(Result<Option<updater::ReleaseInfo>, String>),
     Installed(Result<PathBuf, String>),
@@ -252,9 +364,16 @@ fn run() -> Result<()> {
         return Ok(());
     };
     let relaunch_args = raw_args.into_iter().skip(1).collect();
-    let config_path = launch.config_path.unwrap_or_else(default_settings_path);
-    let settings = Settings::ensure_file(&config_path)
-        .with_context(|| format!("load settings {}", config_path.display()))?;
+    let explicit_config = launch.config_path.is_some();
+    let config_path = launch.config_path.unwrap_or_else(default_gui_config_path);
+    let settings = if explicit_config {
+        Settings::load_gui(&config_path)
+    } else {
+        Settings::ensure_gui_config(&config_path, &default_settings_path())
+    }
+    .with_context(|| format!("load configuration {}", config_path.display()))?;
+    let config_bytes = std::fs::read(&config_path)
+        .with_context(|| format!("read configuration {}", config_path.display()))?;
     let profile = match launch.profile_id.as_deref() {
         Some(id) => settings
             .profile(id)
@@ -270,8 +389,10 @@ fn run() -> Result<()> {
     }
     let startup = Startup {
         config_path,
+        config_bytes,
         settings,
         profile,
+        profile_override: launch.profile_id,
         relaunch_args,
     };
     let app = Application::new().with_assets(EmbeddedAssets);
@@ -572,12 +693,16 @@ struct PaneDrag {
 struct Root {
     settings: Settings,
     settings_path: PathBuf,
+    config_watcher: ConfigWatcher,
+    config_last_poll: Instant,
+    config_notice: Option<String>,
+    config_notice_error: bool,
+    config_notice_until: Option<Instant>,
+    profile_override: Option<String>,
     profile: Profile,
     workspace: Workspace,
     panes: Vec<PaneView>,
     pane_drag: Option<PaneDrag>,
-    families: Vec<String>,
-    dialog: SettingsDialog,
     focus_handle: FocusHandle,
     key_interceptor: Option<Subscription>,
     update_ui: UpdateUi,
@@ -590,10 +715,6 @@ struct Root {
 
 impl Root {
     fn new(window: &mut Window, cx: &mut Context<Self>, startup: Startup) -> Self {
-        let families = monospace_candidates_shape(
-            &cx.text_system().all_font_names(),
-            &startup.settings.appearance.font_family,
-        );
         let workspace = Workspace::new();
         let mut starship = StarshipManager::new(
             startup
@@ -632,15 +753,20 @@ impl Root {
         window.set_window_title(&title);
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window);
+        let config_watcher = ConfigWatcher::new(startup.config_path.clone(), startup.config_bytes);
         let root = Self {
             settings: startup.settings,
             settings_path: startup.config_path,
+            config_watcher,
+            config_last_poll: Instant::now(),
+            config_notice: None,
+            config_notice_error: false,
+            config_notice_until: None,
+            profile_override: startup.profile_override,
             profile: startup.profile,
             workspace,
             panes: vec![first_pane],
             pane_drag: None,
-            families,
-            dialog: SettingsDialog::default(),
             focus_handle,
             key_interceptor: None,
             update_ui: UpdateUi::default(),
@@ -676,7 +802,7 @@ impl Root {
                     .await;
                 let keep_going = this.update(cx, |root, cx| {
                     let blink_enabled = root.settings.terminal.cursor_blink;
-                    let terminal_visible = !root.dialog.open;
+                    let terminal_visible = true;
                     let window_active = native_window_is_active(root.window_hwnd);
                     let mut changed = false;
                     for pane in &mut root.panes {
@@ -706,6 +832,9 @@ impl Root {
                         cx.notify();
                     }
                     if root.poll_starship() {
+                        cx.notify();
+                    }
+                    if root.poll_config() {
                         cx.notify();
                     }
                 });
@@ -970,113 +1099,6 @@ impl Root {
         }
     }
 
-    fn adjust_dialog_row(&mut self, row: usize, direction: i8, cx: &mut Context<Self>) {
-        if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
-            return;
-        }
-        if row == STARSHIP_SETTING_ROW && !self.starship.can_select() {
-            self.start_starship_probe(cx);
-            return;
-        }
-        self.dialog.close_menu();
-        let result = self.dialog.adjust(
-            &mut self.settings,
-            row,
-            direction,
-            &self.families,
-            &self.settings_path,
-        );
-        match result {
-            Ok(true) => {
-                self.apply_live_settings();
-                if row == STARSHIP_SETTING_ROW {
-                    self.prepare_starship_runtime();
-                }
-                eprintln!(
-                    "[rustshell:gpui:event] settings adjust row={row} label={} value={} saved=true",
-                    setting_label(row),
-                    setting_value(&self.settings, row, &self.families)
-                );
-            }
-            Ok(false) => {}
-            Err(error) => eprintln!(
-                "[rustshell:gpui:event] settings save_failed row={row} rolled_back=true error={error}"
-            ),
-        }
-        cx.notify();
-    }
-
-    fn activate_dialog_row(&mut self, row: usize, cx: &mut Context<Self>) {
-        if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
-            return;
-        }
-        if row == STARSHIP_SETTING_ROW && !self.starship.can_select() {
-            self.start_starship_probe(cx);
-            return;
-        }
-        if is_select_row(row) {
-            let opened = self.dialog.open_menu(&self.settings, row, &self.families);
-            eprintln!(
-                "[rustshell:gpui:event] settings menu_toggle row={row} label={} open={opened}",
-                setting_label(row)
-            );
-            cx.notify();
-            return;
-        }
-        let result =
-            self.dialog
-                .activate(&mut self.settings, row, &self.families, &self.settings_path);
-        match result {
-            Ok(true) => {
-                self.apply_live_settings();
-                if row == STARSHIP_SETTING_ROW {
-                    self.prepare_starship_runtime();
-                }
-                eprintln!(
-                    "[rustshell:gpui:event] settings activate row={row} label={} value={} saved=true",
-                    setting_label(row),
-                    setting_value(&self.settings, row, &self.families)
-                );
-            }
-            Ok(false) => {}
-            Err(error) => eprintln!(
-                "[rustshell:gpui:event] settings save_failed row={row} rolled_back=true error={error}"
-            ),
-        }
-        cx.notify();
-    }
-
-    fn choose_dialog_option(&mut self, row: usize, index: usize, cx: &mut Context<Self>) {
-        if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
-            return;
-        }
-        let result = self.dialog.choose(
-            &mut self.settings,
-            row,
-            index,
-            &self.families,
-            &self.settings_path,
-        );
-        match result {
-            Ok(true) => {
-                self.apply_live_settings();
-                if row == STARSHIP_SETTING_ROW {
-                    self.prepare_starship_runtime();
-                }
-                eprintln!(
-                    "[rustshell:gpui:event] settings choose row={row} label={} value={} saved=true",
-                    setting_label(row),
-                    setting_value(&self.settings, row, &self.families)
-                );
-            }
-            Ok(false) => {}
-            Err(error) => eprintln!(
-                "[rustshell:gpui:event] settings save_failed row={row} rolled_back=true error={error}"
-            ),
-        }
-        cx.notify();
-    }
-
     fn on_update_action(&mut self, cx: &mut Context<Self>) {
         if self.update_ui.busy() {
             return;
@@ -1114,6 +1136,12 @@ impl Root {
             eprintln!("[rustshell:gpui:event] update check_worker_failed error={error}");
         }
         cx.notify();
+    }
+
+    fn chrome_height(&self) -> f32 {
+        let has_banner =
+            self.config_notice.is_some() || self.update_ui.status != UpdateStatus::Idle;
+        TITLE_BAR_HEIGHT + if has_banner { 34.0 } else { 0.0 }
     }
 
     fn start_update_install(&mut self, cx: &mut Context<Self>) {
@@ -1215,18 +1243,6 @@ impl Root {
         true
     }
 
-    fn start_starship_probe(&mut self, cx: &mut Context<Self>) {
-        let was_checking = self.starship.is_checking();
-        if self.starship.start_probe() {
-            eprintln!("[rustshell:gpui:event] starship probe_started");
-        } else if !was_checking {
-            eprintln!("[rustshell:gpui:event] starship probe_start_failed");
-        }
-        cx.notify();
-    }
-
-    /// Refresh the optional tool check while the settings sheet or terminal is
-    /// visible. A result is applied only to panes spawned after this point.
     fn poll_starship(&mut self) -> bool {
         let preset = self.settings.starship.preset;
         let Some(outcome) = self.starship.poll_probe(preset) else {
@@ -1265,14 +1281,112 @@ impl Root {
         }
     }
 
-    fn toggle_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog.open {
-            self.dialog.close();
-            eprintln!("[rustshell:gpui:event] settings close");
-        } else {
-            self.dialog.open();
-            eprintln!("[rustshell:gpui:event] settings open rows={SETTINGS_ROW_COUNT}");
-            self.start_starship_probe(cx);
+    fn set_config_notice(&mut self, message: String, error: bool, now: Instant) {
+        let compact = message.split_whitespace().collect::<Vec<_>>().join(" ");
+        let mut shown: String = compact.chars().take(180).collect();
+        if compact.chars().count() > 180 {
+            shown.push('…');
+        }
+        self.config_notice = Some(shown);
+        self.config_notice_error = error;
+        self.config_notice_until = (!error).then(|| now + Duration::from_millis(3000));
+    }
+
+    /// Poll the user's file, never the reverse. Only a complete, valid document
+    /// replaces the active settings; a failed parse keeps the terminal usable
+    /// and presents a dismissible-by-repair status strip, not a modal dialog.
+    fn poll_config(&mut self) -> bool {
+        let now = Instant::now();
+        if now.duration_since(self.config_last_poll) < Duration::from_millis(300) {
+            if !self.config_notice_error
+                && self.config_notice_until.is_some_and(|until| now >= until)
+            {
+                self.config_notice = None;
+                self.config_notice_until = None;
+                return true;
+            }
+            return false;
+        }
+        self.config_last_poll = now;
+        let mut changed = false;
+        match self.config_watcher.poll() {
+            ConfigPoll::Unchanged => {}
+            ConfigPoll::Reloaded(next) => {
+                let next = *next;
+                let previous = std::mem::replace(&mut self.settings, next);
+                let preset_changed = previous.starship.preset != self.settings.starship.preset;
+                let appearance_changed = previous.appearance != self.settings.appearance;
+                let terminal_changed = previous.terminal != self.settings.terminal;
+                if preset_changed {
+                    self.prepare_starship_runtime();
+                }
+                self.apply_live_settings();
+                let desired = self
+                    .profile_override
+                    .as_deref()
+                    .and_then(|id| self.settings.profile(id))
+                    .cloned()
+                    .or_else(|| self.settings.active_profile().cloned());
+                let profiles_changed = previous.profiles != self.settings.profiles
+                    || previous.default_profile != self.settings.default_profile;
+                if let Some(profile) = desired {
+                    self.profile = profile;
+                }
+                eprintln!(
+                    "[rustshell:gpui:event] config reloaded appearance_changed={appearance_changed} terminal_changed={terminal_changed} starship_changed={preset_changed} profiles_changed={profiles_changed} active_profile={} preset={} font={} size={:.1}",
+                    self.profile.id,
+                    self.settings.starship.preset.id(),
+                    self.settings.appearance.font_family,
+                    self.settings.appearance.font_size,
+                );
+                self.set_config_notice(
+                    "配置已重新加载 · 外观、终端与 Starship 已生效；Profiles 用于新窗格".into(),
+                    false,
+                    now,
+                );
+                changed = true;
+            }
+            ConfigPoll::Invalid(error) => {
+                // Keep last valid settings and all running PTYs untouched.
+                eprintln!(
+                    "[rustshell:gpui:event] config reload_failed active_unchanged=true error={}",
+                    error.replace(['\r', '\n'], " ")
+                );
+                self.set_config_notice(format!("配置未应用 · {error}"), true, now);
+                changed = true;
+            }
+        }
+        if !self.config_notice_error && self.config_notice_until.is_some_and(|until| now >= until) {
+            self.config_notice = None;
+            self.config_notice_until = None;
+            changed = true;
+        }
+        changed
+    }
+
+    fn open_config_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        #[cfg(target_os = "windows")]
+        let launched = std::process::Command::new("notepad.exe")
+            .arg(&self.settings_path)
+            .spawn();
+        #[cfg(not(target_os = "windows"))]
+        let launched: std::io::Result<std::process::Child> = Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "no editor launcher",
+        ));
+        match launched {
+            Ok(child) => eprintln!(
+                "[rustshell:gpui:event] config editor_opened path={} pid={}",
+                self.settings_path.display(),
+                child.id()
+            ),
+            Err(error) => {
+                eprintln!(
+                    "[rustshell:gpui:event] config editor_failed path={} error={error}",
+                    self.settings_path.display()
+                );
+                self.set_config_notice(format!("启动记事本失败 · {error}"), true, Instant::now());
+            }
         }
         self.focus_handle.focus(window);
         cx.notify();
@@ -1308,7 +1422,7 @@ impl Root {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.dialog.open || event.button != MouseButton::Left {
+        if event.button != MouseButton::Left {
             return;
         }
         self.focus_handle.focus(window);
@@ -1324,15 +1438,6 @@ impl Root {
     fn close_from_titlebar(&mut self, window: &mut Window) {
         eprintln!("[rustshell:gpui:event] window control=close");
         window.remove_window();
-    }
-
-    fn close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog.open {
-            self.dialog.close();
-            eprintln!("[rustshell:gpui:event] settings close");
-            self.focus_handle.focus(window);
-            cx.notify();
-        }
     }
 
     fn paste_clipboard(&mut self, cx: &mut Context<Self>) {
@@ -1372,80 +1477,7 @@ impl Root {
             alt,
             keystroke.modifiers.platform,
         ) {
-            self.toggle_dialog(window, cx);
-            return;
-        }
-        if self.dialog.open {
-            if let Some(menu) = self.dialog.menu {
-                match key.as_str() {
-                    "escape" if !ctrl && !alt => {
-                        self.dialog.close_menu();
-                        eprintln!(
-                            "[rustshell:gpui:event] settings menu_close row={} reason=escape",
-                            menu.row
-                        );
-                    }
-                    "up" if !ctrl && !alt => {
-                        self.dialog
-                            .move_menu_highlight(&self.settings, &self.families, -1);
-                    }
-                    "down" if !ctrl && !alt => {
-                        self.dialog
-                            .move_menu_highlight(&self.settings, &self.families, 1);
-                    }
-                    "home" if !ctrl && !alt => {
-                        self.dialog
-                            .select_menu_option(&self.settings, &self.families, 0);
-                    }
-                    "end" if !ctrl && !alt => {
-                        let count = setting_options(&self.settings, menu.row, &self.families).len();
-                        if count > 0 {
-                            self.dialog.select_menu_option(
-                                &self.settings,
-                                &self.families,
-                                count - 1,
-                            );
-                        }
-                    }
-                    "enter" | "space" if !ctrl && !alt => {
-                        if let Some(open) = self.dialog.menu {
-                            self.choose_dialog_option(open.row, open.highlight, cx);
-                        }
-                    }
-                    _ => {}
-                }
-                cx.notify();
-                return;
-            }
-            match key.as_str() {
-                "escape" if !ctrl && !alt => self.close_dialog(window, cx),
-                "up" if !ctrl && !alt => {
-                    self.dialog.move_selection(-1);
-                    cx.notify();
-                }
-                "down" if !ctrl && !alt => {
-                    self.dialog.move_selection(1);
-                    cx.notify();
-                }
-                "home" if !ctrl && !alt => {
-                    self.dialog.select_first();
-                    cx.notify();
-                }
-                "end" if !ctrl && !alt => {
-                    self.dialog.select_last();
-                    cx.notify();
-                }
-                "tab" if !ctrl && !alt => {
-                    self.dialog.move_selection(if shift { -1 } else { 1 });
-                    cx.notify();
-                }
-                "left" if !ctrl && !alt => self.adjust_dialog_row(self.dialog.selected, -1, cx),
-                "right" if !ctrl && !alt => self.adjust_dialog_row(self.dialog.selected, 1, cx),
-                "enter" | "space" if !ctrl && !alt => {
-                    self.activate_dialog_row(self.dialog.selected, cx)
-                }
-                _ => {}
-            }
+            self.open_config_file(window, cx);
             return;
         }
         let has_text = character.as_deref().is_some_and(|text| !text.is_empty());
@@ -1495,13 +1527,6 @@ impl Root {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.dialog.open {
-            if event.button == MouseButton::Left && self.dialog.menu.take().is_some() {
-                cx.notify();
-            }
-            self.focus_handle.focus(window);
-            return;
-        }
         if event.button == MouseButton::Right && self.settings.terminal.right_click_paste {
             self.focus_handle.focus(window);
             self.paste_clipboard(cx);
@@ -1510,9 +1535,9 @@ impl Root {
             self.pane_drag = None;
             let viewport = window.viewport_size();
             let width = f32::from(viewport.width).max(1.0);
-            let content_height = (f32::from(viewport.height) - TITLE_BAR_HEIGHT).max(1.0);
+            let content_height = (f32::from(viewport.height) - self.chrome_height()).max(1.0);
             let x = f32::from(event.position.x);
-            let y = f32::from(event.position.y) - TITLE_BAR_HEIGHT;
+            let y = f32::from(event.position.y) - self.chrome_height();
             if y >= 0.0 && y <= content_height && x >= 0.0 && x <= width {
                 let nx = x / width;
                 let ny = y / content_height;
@@ -1564,7 +1589,7 @@ impl Root {
         let Some(mut drag) = self.pane_drag else {
             return;
         };
-        if self.dialog.open || event.pressed_button != Some(MouseButton::Left) {
+        if event.pressed_button != Some(MouseButton::Left) {
             self.pane_drag = None;
             return;
         }
@@ -1572,7 +1597,7 @@ impl Root {
         let axis_length = if drag.axis == Axis::Horizontal {
             f32::from(viewport.width)
         } else {
-            f32::from(viewport.height) - TITLE_BAR_HEIGHT
+            f32::from(viewport.height) - self.chrome_height()
         }
         .max(1.0);
         let position = if drag.axis == Axis::Horizontal {
@@ -1609,15 +1634,12 @@ impl Root {
     }
 
     fn on_scroll(&mut self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.dialog.open {
-            return;
-        }
         let (_cell_width, line_height, _padding) = self.font_metrics(cx);
         let viewport = window.viewport_size();
         let width = f32::from(viewport.width).max(1.0);
-        let content_height = (f32::from(viewport.height) - TITLE_BAR_HEIGHT).max(1.0);
+        let content_height = (f32::from(viewport.height) - self.chrome_height()).max(1.0);
         let x = f32::from(event.position.x);
-        let y = f32::from(event.position.y) - TITLE_BAR_HEIGHT;
+        let y = f32::from(event.position.y) - self.chrome_height();
         let target = if x >= 0.0 && x <= width && y >= 0.0 && y <= content_height {
             self.workspace
                 .pane_at(x / width, y / content_height)
@@ -1646,932 +1668,6 @@ impl Root {
             cx.notify();
         }
     }
-
-    fn render_dialog(
-        &self,
-        viewport_width: f32,
-        viewport_height: f32,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        let card_width = settings_sheet_width(viewport_width);
-        let card_left = (viewport_width - card_width) / 2.0;
-        let compact = viewport_height < 700.0;
-        let display_size = settings_display_size(viewport_height);
-        let header_height = settings_header_height(viewport_height);
-        let column_width = (card_width - 2.0 * SETTINGS_CARD_PADDING - SETTINGS_COLUMN_GAP) / 2.0;
-        let roomy = column_width >= 360.0;
-        let select_width = if roomy { 204.0 } else { 144.0 };
-        let menu_width = if roomy { 256.0 } else { 220.0 };
-        const PANEL_PADDING: f32 = 4.0;
-        const ROW_GAP: f32 = 2.0;
-        const PANEL_BORDER: f32 = 1.0;
-        let panel_height = 2.0 * (PANEL_PADDING + PANEL_BORDER)
-            + SETTINGS_GROUP_HEADER_HEIGHT
-            + 6.0 * SETTINGS_ROW_HEIGHT
-            + 6.0 * ROW_GAP;
-        let footer_detail = if self.dialog.failed {
-            format!("{}  ·  {}", self.dialog.status, self.profile.name)
-        } else {
-            self.dialog.status.clone()
-        };
-
-        let mut panels = Vec::with_capacity(2);
-        for column in 0..2 {
-            let heading = if column == 0 {
-                ("外观", "APPEARANCE")
-            } else {
-                ("终端", "TERMINAL")
-            };
-            let group_header = div()
-                .flex()
-                .flex_row()
-                .items_center()
-                .justify_between()
-                .flex_none()
-                .w_full()
-                .h(px(SETTINGS_GROUP_HEADER_HEIGHT))
-                .px(px(12.0))
-                .child(
-                    div()
-                        .text_size(px(15.0))
-                        .line_height(px(20.0))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(ON_PRIMARY))
-                        .child(heading.0),
-                )
-                .child(
-                    div()
-                        .text_size(px(10.0))
-                        .line_height(px(14.0))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(ON_DARK_SECONDARY))
-                        .child(heading.1),
-                );
-            let start_index = if column == 0 { 0 } else { 5 };
-            let row_count = if column == 0 { 5 } else { 6 };
-            let mut panel_rows = Vec::with_capacity(row_count);
-            for offset in 0..row_count {
-                let row = SETTINGS_VISUAL_ORDER[start_index + offset];
-                let selected = row == self.dialog.selected;
-                let foreground = ON_PRIMARY;
-                let quiet = ON_DARK_SECONDARY;
-                let value = setting_value(&self.settings, row, &self.families).to_ascii_uppercase();
-
-                let mut label = div()
-                    .id(("setting-label", row))
-                    .flex()
-                    .flex_col()
-                    .justify_center()
-                    .flex_1()
-                    .min_w(px(0.0))
-                    .gap(px(1.0))
-                    .child(
-                        div()
-                            .text_size(px(14.0))
-                            .line_height(px(18.0))
-                            .font_weight(if selected {
-                                FontWeight::BOLD
-                            } else {
-                                FontWeight::MEDIUM
-                            })
-                            .text_color(rgb(foreground))
-                            .child(setting_label(row)),
-                    );
-                if roomy {
-                    label = label.child(
-                        div()
-                            .text_size(px(11.0))
-                            .line_height(px(14.0))
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(quiet))
-                            .whitespace_nowrap()
-                            .child(if row == STARSHIP_SETTING_ROW {
-                                self.starship.status_description()
-                            } else {
-                                setting_description(row).to_owned()
-                            }),
-                    );
-                }
-
-                let control: AnyElement = if is_stepper_row(row) {
-                    let value_width = if row == 6 {
-                        if roomy { 104.0 } else { 84.0 }
-                    } else {
-                        64.0
-                    };
-                    let mut stepper = div()
-                        .flex()
-                        .flex_row()
-                        .flex_none()
-                        .items_center()
-                        .gap(px(8.0))
-                        .child(
-                            div()
-                                .flex_none()
-                                .w(px(value_width))
-                                .text_right()
-                                .text_size(px(14.0))
-                                .line_height(px(20.0))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(foreground))
-                                .child(value.clone()),
-                        );
-                    for (kind, glyph, direction) in
-                        [("setting-minus", "−", -1_i8), ("setting-plus", "+", 1_i8)]
-                    {
-                        let button = div()
-                            .id((kind, row))
-                            .flex()
-                            .flex_none()
-                            .items_center()
-                            .justify_center()
-                            .w(px(SETTINGS_CONTROL_SIZE))
-                            .h(px(SETTINGS_CONTROL_SIZE))
-                            .rounded(px(8.0))
-                            .border_1()
-                            .border_color(rgb(CONTROL_OUTLINE))
-                            .bg(rgb(NIGHT_CONTROL))
-                            .text_size(px(19.0))
-                            .line_height(px(22.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(ON_PRIMARY))
-                            .cursor_pointer()
-                            .hover(|style| {
-                                style
-                                    .bg(rgb(NIGHT_CONTROL_HOVER))
-                                    .border_color(rgb(CANVAS_COOL))
-                                    .text_color(rgb(ON_PRIMARY))
-                            })
-                            .active(|style| {
-                                style
-                                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                                    .border_color(rgb(ON_PRIMARY))
-                                    .text_color(rgb(ON_PRIMARY))
-                            })
-                            .child(glyph)
-                            .on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(
-                                    move |root: &mut Root,
-                                          _: &MouseDownEvent,
-                                          _: &mut Window,
-                                          cx: &mut Context<Self>| {
-                                        cx.stop_propagation();
-                                        root.dialog.selected = row;
-                                        root.adjust_dialog_row(row, direction, cx);
-                                    },
-                                ),
-                            );
-                        stepper = stepper.child(button);
-                    }
-                    stepper.into_any_element()
-                } else if is_toggle_row(row) {
-                    let enabled = match row {
-                        4 => self.settings.terminal.copy_on_select,
-                        5 => self.settings.terminal.cursor_blink,
-                        _ => self.settings.terminal.right_click_paste,
-                    };
-                    let track = div()
-                        .id(("setting-switch", row))
-                        .relative()
-                        .flex_none()
-                        .w(px(46.0))
-                        .h(px(26.0))
-                        .rounded(px(999.0))
-                        .border_1()
-                        .border_color(rgb(if enabled {
-                            CANVAS_COOL
-                        } else {
-                            CONTROL_OUTLINE
-                        }))
-                        .bg(rgb(if enabled { CANVAS_COOL } else { SWITCH_OFF }))
-                        .child(
-                            div()
-                                .absolute()
-                                .left(px(if enabled { 24.0 } else { 2.0 }))
-                                .top(px(3.0))
-                                .w(px(18.0))
-                                .h(px(18.0))
-                                .rounded(px(999.0))
-                                .bg(rgb(if enabled { INK } else { ON_PRIMARY_MUTE })),
-                        );
-                    div()
-                        .id(("setting-switch-control", row))
-                        .flex()
-                        .flex_row()
-                        .flex_none()
-                        .items_center()
-                        .justify_end()
-                        .gap(px(10.0))
-                        .h(px(SETTINGS_CONTROL_SIZE))
-                        .cursor_pointer()
-                        .child(
-                            div()
-                                .flex_none()
-                                .w(px(42.0))
-                                .text_right()
-                                .text_size(px(12.0))
-                                .line_height(px(16.0))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(if enabled {
-                                    ON_PRIMARY
-                                } else {
-                                    ON_DARK_SECONDARY
-                                }))
-                                .child(if enabled { "已开启" } else { "已关闭" }),
-                        )
-                        .child(track)
-                        .on_mouse_down(
-                            MouseButton::Left,
-                            cx.listener(
-                                move |root: &mut Root,
-                                      _: &MouseDownEvent,
-                                      _: &mut Window,
-                                      cx: &mut Context<Self>| {
-                                    cx.stop_propagation();
-                                    root.dialog.selected = row;
-                                    root.dialog.close_menu();
-                                    root.activate_dialog_row(row, cx);
-                                },
-                            ),
-                        )
-                        .into_any_element()
-                } else if row == STARSHIP_SETTING_ROW && !self.starship.can_select() {
-                    let checking = self.starship.is_checking();
-                    div()
-                        .id("setting-starship-probe")
-                        .flex()
-                        .flex_row()
-                        .flex_none()
-                        .items_center()
-                        .justify_center()
-                        .w(px(select_width))
-                        .h(px(SETTINGS_CONTROL_SIZE))
-                        .rounded(px(8.0))
-                        .border_1()
-                        .border_color(rgb(CONTROL_OUTLINE))
-                        .bg(rgb(NIGHT_CONTROL))
-                        .text_size(px(13.0))
-                        .line_height(px(18.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(if checking {
-                            ON_DARK_SECONDARY
-                        } else {
-                            ON_PRIMARY
-                        }))
-                        .cursor_pointer()
-                        .hover(move |style| {
-                            if checking {
-                                style
-                            } else {
-                                style
-                                    .bg(rgb(NIGHT_CONTROL_HOVER))
-                                    .border_color(rgb(CANVAS_COOL))
-                            }
-                        })
-                        .child(self.starship.probe_button_label())
-                        .on_mouse_down(
-                            MouseButton::Left,
-                            cx.listener(
-                                move |root: &mut Root,
-                                      _: &MouseDownEvent,
-                                      _: &mut Window,
-                                      cx: &mut Context<Self>| {
-                                    cx.stop_propagation();
-                                    root.dialog.selected = row;
-                                    root.start_starship_probe(cx);
-                                },
-                            ),
-                        )
-                        .into_any_element()
-                } else {
-                    let expanded = self.dialog.menu.is_some_and(|menu| menu.row == row);
-                    div()
-                        .id(("setting-select", row))
-                        .flex()
-                        .flex_row()
-                        .flex_none()
-                        .items_center()
-                        .justify_between()
-                        .w(px(select_width))
-                        .h(px(SETTINGS_CONTROL_SIZE))
-                        .px(px(12.0))
-                        .rounded(px(8.0))
-                        .border_1()
-                        .border_color(rgb(if expanded {
-                            CANVAS_COOL
-                        } else {
-                            CONTROL_OUTLINE
-                        }))
-                        .bg(rgb(if expanded {
-                            NIGHT_ROW_SELECTED
-                        } else {
-                            NIGHT_CONTROL
-                        }))
-                        .text_size(px(13.0))
-                        .line_height(px(18.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(if expanded {
-                            ON_PRIMARY
-                        } else {
-                            ON_PRIMARY_MUTE
-                        }))
-                        .cursor_pointer()
-                        .child(
-                            div()
-                                .flex_1()
-                                .overflow_hidden()
-                                .whitespace_nowrap()
-                                .child(value.clone()),
-                        )
-                        .child(div().flex_none().ml(px(8.0)).child(if expanded {
-                            "▴"
-                        } else {
-                            "▾"
-                        }))
-                        .hover(|style| {
-                            style
-                                .bg(rgb(NIGHT_CONTROL_HOVER))
-                                .border_color(rgb(CANVAS_COOL))
-                                .text_color(rgb(ON_PRIMARY))
-                        })
-                        .active(|style| {
-                            style
-                                .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                                .border_color(rgb(ON_PRIMARY))
-                                .text_color(rgb(ON_PRIMARY))
-                        })
-                        .on_mouse_down(
-                            MouseButton::Left,
-                            cx.listener(
-                                move |root: &mut Root,
-                                      _: &MouseDownEvent,
-                                      _: &mut Window,
-                                      cx: &mut Context<Self>| {
-                                    cx.stop_propagation();
-                                    root.dialog.selected = row;
-                                    root.activate_dialog_row(row, cx);
-                                },
-                            ),
-                        )
-                        .into_any_element()
-                };
-
-                let row_element = div()
-                    .id(("setting-row", row))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .flex_none()
-                    .w_full()
-                    .h(px(SETTINGS_ROW_HEIGHT))
-                    .px(px(12.0))
-                    .rounded(px(8.0))
-                    .border_1()
-                    .border_color(rgb(if selected { CANVAS_COOL } else { NIGHT_PANEL }))
-                    .bg(rgb(if selected {
-                        NIGHT_ROW_SELECTED
-                    } else {
-                        NIGHT_PANEL
-                    }))
-                    .cursor_pointer()
-                    .hover(move |style| {
-                        if selected {
-                            style.bg(rgb(0x282832))
-                        } else {
-                            style.bg(rgb(NIGHT_CONTROL))
-                        }
-                    })
-                    .on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(
-                            move |root: &mut Root,
-                                  _: &MouseDownEvent,
-                                  _: &mut Window,
-                                  cx: &mut Context<Self>| {
-                                cx.stop_propagation();
-                                let had_menu = root.dialog.menu.take().is_some();
-                                if root.dialog.selected != row || had_menu {
-                                    root.dialog.selected = row;
-                                    cx.notify();
-                                }
-                            },
-                        ),
-                    )
-                    .child(label)
-                    .child(control);
-                panel_rows.push(row_element);
-            }
-            panels.push(
-                div()
-                    .id(("settings-group", column as usize))
-                    .flex()
-                    .flex_col()
-                    .flex_none()
-                    .w(px(column_width))
-                    .h(px(panel_height))
-                    .p(px(PANEL_PADDING))
-                    .gap(px(ROW_GAP))
-                    .rounded(px(12.0))
-                    .border_1()
-                    .border_color(rgb(HAIRLINE_SUBTLE))
-                    .bg(rgb(NIGHT_PANEL))
-                    .child(group_header)
-                    .children(panel_rows),
-            );
-        }
-        let update_available = self.update_ui.status == UpdateStatus::Available;
-        let update_failed = matches!(self.update_ui.status, UpdateStatus::Failed(_));
-        let update_busy = self.update_ui.busy();
-        let update_dot = if update_failed {
-            0xf08a8a
-        } else if update_available {
-            ON_PRIMARY
-        } else {
-            ON_DARK_SECONDARY
-        };
-        let update_action = div()
-            .id("update-action")
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .h(px(SETTINGS_CONTROL_SIZE))
-            .px(px(18.0))
-            .rounded_full()
-            .border_1()
-            .border_color(rgb(if update_available {
-                CANVAS_COOL
-            } else {
-                CONTROL_OUTLINE
-            }))
-            .bg(rgb(if update_available {
-                NIGHT_ROW_SELECTED
-            } else {
-                NIGHT_CONTROL
-            }))
-            .text_size(px(13.0))
-            .line_height(px(18.0))
-            .font_weight(FontWeight::BOLD)
-            .text_color(rgb(if update_busy {
-                ON_DARK_SECONDARY
-            } else {
-                ON_PRIMARY
-            }))
-            .cursor_pointer()
-            .hover(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_HOVER))
-                    .border_color(rgb(CANVAS_COOL))
-                    .text_color(rgb(ON_PRIMARY))
-            })
-            .active(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                    .border_color(rgb(ON_PRIMARY))
-                    .text_color(rgb(ON_PRIMARY))
-            })
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(
-                    |root: &mut Root,
-                     _: &MouseDownEvent,
-                     _: &mut Window,
-                     cx: &mut Context<Self>| {
-                        cx.stop_propagation();
-                        root.on_update_action(cx);
-                    },
-                ),
-            )
-            .child(self.update_ui.button_label());
-        let update_panel = div()
-            .id("update-panel")
-            .flex()
-            .flex_row()
-            .flex_none()
-            .items_center()
-            .w_full()
-            .h(px(SETTINGS_UPDATE_HEIGHT))
-            .px(px(16.0))
-            .gap(px(16.0))
-            .rounded(px(10.0))
-            .border_1()
-            .border_color(rgb(if update_available {
-                CANVAS_COOL
-            } else {
-                HAIRLINE_ON_DARK
-            }))
-            .bg(rgb(if update_available {
-                NIGHT_ROW_SELECTED
-            } else {
-                NIGHT_PANEL
-            }))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w(px(0.0))
-                    .gap(px(3.0))
-                    .child(
-                        div()
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .gap(px(7.0))
-                            .text_size(px(10.0))
-                            .line_height(px(13.0))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(rgb(ON_DARK_SECONDARY))
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .size(px(5.0))
-                                    .rounded_full()
-                                    .bg(rgb(update_dot)),
-                            )
-                            .child("SOFTWARE UPDATE  /  软件更新"),
-                    )
-                    .child(
-                        div()
-                            .w_full()
-                            .overflow_hidden()
-                            .whitespace_nowrap()
-                            .text_size(px(13.0))
-                            .line_height(px(18.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(if update_failed { 0xf08a8a } else { ON_PRIMARY }))
-                            .child(self.update_ui.summary()),
-                    )
-                    .child(
-                        div()
-                            .w_full()
-                            .overflow_hidden()
-                            .whitespace_nowrap()
-                            .text_size(px(11.0))
-                            .line_height(px(15.0))
-                            .text_color(rgb(ON_DARK_SECONDARY))
-                            .child(self.update_ui.detail()),
-                    ),
-            )
-            .child(update_action);
-        let body = div()
-            .flex()
-            .flex_col()
-            .flex_none()
-            .w_full()
-            .gap(px(SETTINGS_UPDATE_GAP))
-            .px(px(SETTINGS_CARD_PADDING))
-            .pb(px(if compact { 4.0 } else { 16.0 }))
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .flex_none()
-                    .w_full()
-                    .gap(px(SETTINGS_COLUMN_GAP))
-                    .children(panels),
-            )
-            .child(update_panel);
-
-        // A dropdown is painted by the scrim above the clipped sheet. It flips
-        // near the footer and its visible window follows the keyboard highlight.
-        let menu_overlay: Option<AnyElement> = self.dialog.menu.and_then(|menu: SettingsMenu| {
-            let options = setting_options(&self.settings, menu.row, &self.families);
-            if options.is_empty() {
-                return None;
-            }
-            let visual_position = SETTINGS_VISUAL_ORDER
-                .iter()
-                .position(|row| *row == menu.row)
-                .unwrap_or(0);
-            let column: usize = if visual_position < 5 { 0 } else { 1 };
-            let offset = if column == 0 {
-                visual_position
-            } else {
-                visual_position - 5
-            };
-            let group_x = SETTINGS_CARD_PADDING
-                + if column == 1 {
-                    column_width + SETTINGS_COLUMN_GAP
-                } else {
-                    0.0
-                };
-            let row_top = PANEL_PADDING
-                + PANEL_BORDER
-                + SETTINGS_GROUP_HEADER_HEIGHT
-                + ROW_GAP
-                + offset as f32 * (SETTINGS_ROW_HEIGHT + ROW_GAP);
-            let trigger_top = (SETTINGS_ROW_HEIGHT - SETTINGS_CONTROL_SIZE) / 2.0;
-            let menu_top = header_height + row_top + trigger_top + SETTINGS_CONTROL_SIZE + 8.0;
-            let trigger_right = group_x + column_width - PANEL_PADDING - PANEL_BORDER - 12.0;
-            let menu_left = (trigger_right - menu_width).max(8.0);
-            let placement = settings_menu_placement(viewport_height, menu_top, options.len());
-            let visible = placement.visible;
-            let start = if menu.highlight >= visible {
-                menu.highlight + 1 - visible
-            } else {
-                0
-            };
-            let mut items = Vec::with_capacity(visible);
-            for (index, option) in options.iter().enumerate().skip(start).take(visible) {
-                let highlighted = index == menu.highlight;
-                let current = option.is_current(&self.settings);
-                let mut item = div()
-                    .id(("setting-option", index))
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .flex_none()
-                    .w_full()
-                    .h(px(SETTINGS_MENU_OPTION_HEIGHT))
-                    .px(px(10.0))
-                    .rounded(px(6.0))
-                    .bg(rgb(if highlighted {
-                        NIGHT_CONTROL_HOVER
-                    } else {
-                        NIGHT_MENU
-                    }))
-                    .border_1()
-                    .border_color(rgb(if highlighted { CANVAS_COOL } else { NIGHT_MENU }))
-                    .text_size(px(13.0))
-                    .line_height(px(18.0))
-                    .font_weight(if highlighted {
-                        FontWeight::BOLD
-                    } else {
-                        FontWeight::MEDIUM
-                    })
-                    .text_color(rgb(ON_PRIMARY))
-                    .cursor_pointer()
-                    .hover(move |style| {
-                        if highlighted {
-                            style
-                                .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                                .border_color(rgb(ON_PRIMARY))
-                                .text_color(rgb(ON_PRIMARY))
-                        } else {
-                            style
-                                .bg(rgb(NIGHT_CONTROL))
-                                .border_color(rgb(CONTROL_OUTLINE))
-                                .text_color(rgb(ON_PRIMARY))
-                        }
-                    })
-                    .child(div().child(option.label().to_owned()));
-                if current {
-                    item = item.child(
-                        div()
-                            .flex_none()
-                            .ml(px(12.0))
-                            .text_size(px(10.0))
-                            .line_height(px(14.0))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(rgb(ON_DARK_SECONDARY))
-                            .child("当前"),
-                    );
-                }
-                let item = item.on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(
-                        move |root: &mut Root,
-                              _: &MouseDownEvent,
-                              _: &mut Window,
-                              cx: &mut Context<Self>| {
-                            cx.stop_propagation();
-                            root.choose_dialog_option(menu.row, index, cx);
-                        },
-                    ),
-                );
-                items.push(item);
-            }
-            let menu_element = div()
-                .id("settings-menu")
-                .absolute()
-                .left(px(card_left + menu_left))
-                .top(px(placement.top))
-                .flex()
-                .flex_col()
-                .w(px(menu_width))
-                .p(px(4.0))
-                .rounded(px(10.0))
-                .border_1()
-                .border_color(rgb(CONTROL_OUTLINE))
-                .bg(rgb(NIGHT_MENU))
-                .font_family(FONT_DISPLAY)
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(
-                        |_: &mut Root,
-                         _: &MouseDownEvent,
-                         _: &mut Window,
-                         cx: &mut Context<Self>| {
-                            cx.stop_propagation();
-                        },
-                    ),
-                )
-                .child(
-                    div()
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .justify_between()
-                        .flex_none()
-                        .w_full()
-                        .h(px(30.0))
-                        .px(px(10.0))
-                        .text_size(px(10.0))
-                        .line_height(px(14.0))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(ON_DARK_SECONDARY))
-                        .child(format!("选择 · {}", setting_label(menu.row)))
-                        .child(format!("{} / {}", menu.highlight + 1, options.len())),
-                )
-                .children(items);
-            if menu.highlight < start || menu.highlight >= start + visible {
-                return None;
-            }
-            Some(menu_element.into_any_element())
-        });
-
-        let close = div()
-            .id("settings-close")
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .h(px(44.0))
-            .px(px(20.0))
-            .rounded(px(32.0))
-            .border_1()
-            .border_color(rgb(ON_PRIMARY))
-            .bg(rgb(CANVAS_NIGHT_SOFT))
-            .text_size(px(12.0))
-            .line_height(px(16.0))
-            .font_weight(FontWeight::BOLD)
-            .text_color(rgb(ON_PRIMARY))
-            .cursor_pointer()
-            .hover(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_HOVER))
-                    .border_color(rgb(CANVAS_COOL))
-                    .text_color(rgb(ON_PRIMARY))
-            })
-            .active(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                    .border_color(rgb(ON_PRIMARY))
-                    .text_color(rgb(ON_PRIMARY))
-            })
-            .child("CLOSE   ·   ESC")
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(
-                    |root: &mut Root,
-                     _: &MouseDownEvent,
-                     window: &mut Window,
-                     cx: &mut Context<Self>| {
-                        cx.stop_propagation();
-                        root.close_dialog(window, cx);
-                    },
-                ),
-            );
-        let status_dot = div()
-            .flex_none()
-            .w(px(7.0))
-            .h(px(7.0))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(ON_PRIMARY))
-            .bg(rgb(if self.dialog.failed {
-                CANVAS_NIGHT_SOFT
-            } else {
-                ON_PRIMARY
-            }));
-        let hint = if self.dialog.menu.is_some() {
-            "↑↓  浏览选项     ENTER  确认     ESC  收起菜单"
-        } else {
-            "↑↓  选择     ←→  调整     ENTER  打开或切换     ESC  关闭     CTRL+,  开关"
-        };
-        let footer = div()
-            .flex()
-            .flex_col()
-            .flex_none()
-            .w_full()
-            .gap(px(if compact { 6.0 } else { 8.0 }))
-            .bg(rgb(CANVAS_NIGHT))
-            .border_t_1()
-            .border_color(rgb(HAIRLINE_ON_DARK))
-            .px(px(SETTINGS_CARD_PADDING))
-            .pt(px(if compact { 10.0 } else { 14.0 }))
-            .pb(px(if compact { 8.0 } else { 15.0 }))
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(10.0))
-                    .child(status_dot)
-                    .child(
-                        div()
-                            .flex_1()
-                            .text_size(px(13.0))
-                            .line_height(px(18.0))
-                            .font_weight(if self.dialog.failed {
-                                FontWeight::BOLD
-                            } else {
-                                FontWeight::SEMIBOLD
-                            })
-                            .text_color(rgb(ON_PRIMARY))
-                            .child(footer_detail),
-                    ),
-            )
-            .child(
-                div()
-                    .text_size(px(12.0))
-                    .line_height(px(16.0))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(rgb(ON_PRIMARY_MUTE))
-                    .whitespace_nowrap()
-                    .child(hint),
-            );
-        let header = div()
-            .flex()
-            .flex_row()
-            .items_center()
-            .justify_between()
-            .flex_none()
-            .w_full()
-            .h(px(header_height))
-            .px(px(SETTINGS_CARD_PADDING))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .gap(px(if compact { 2.0 } else { 4.0 }))
-                    .child(
-                        div()
-                            .text_size(px(11.0))
-                            .line_height(px(14.0))
-                            .font_weight(FontWeight::BOLD)
-                            .text_color(rgb(ON_PRIMARY_MUTE))
-                            .child("RUSTSHELL    /    MISSION TERMINAL    /    PREFERENCES"),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(display_size))
-                            .line_height(px(display_size))
-                            .font_weight(FontWeight::EXTRA_BOLD)
-                            .text_color(rgb(ON_PRIMARY))
-                            .whitespace_nowrap()
-                            .child("SETTINGS"),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(14.0))
-                            .line_height(px(20.0))
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(ON_PRIMARY_MUTE))
-                            .child(format!(
-                                "外观与终端行为   ·   PROFILE  /  {}",
-                                self.profile.name.to_ascii_uppercase()
-                            )),
-                    ),
-            )
-            .child(close);
-        let card = div()
-            .id("settings-card")
-            .relative()
-            .flex()
-            .flex_col()
-            .w(px(card_width))
-            .max_h(px((viewport_height - 24.0).max(240.0)))
-            .overflow_hidden()
-            .font_family(FONT_DISPLAY)
-            .bg(rgb(CANVAS_NIGHT_SOFT))
-            .border_1()
-            .border_color(rgb(HAIRLINE_ON_DARK))
-            .rounded(px(12.0))
-            .child(header)
-            .child(body)
-            .child(footer);
-        div()
-            .id("settings-scrim")
-            .absolute()
-            .left(px(0.0))
-            .top(px(0.0))
-            .w_full()
-            .h_full()
-            .flex()
-            .items_center()
-            .justify_center()
-            .bg(rgba(0x000000e6))
-            .child(card)
-            // The popover is a sibling of the clipped sheet. Windowed or
-            // flipped choices therefore remain visible above the footer.
-            .children(menu_overlay)
-    }
 }
 
 impl Render for Root {
@@ -2588,7 +1684,18 @@ impl Render for Root {
         let background = theme.background;
         let size = self.settings.appearance.font_size;
         let family = self.settings.appearance.font_family.clone();
-        let content_height = (height - TITLE_BAR_HEIGHT).max(1.0);
+        let banner = if let Some(notice) = &self.config_notice {
+            Some((notice.clone(), self.config_notice_error))
+        } else if self.update_ui.status != UpdateStatus::Idle {
+            Some((
+                format!("{} · {}", self.update_ui.summary(), self.update_ui.detail()),
+                matches!(self.update_ui.status, UpdateStatus::Failed(_)),
+            ))
+        } else {
+            None
+        };
+        let config_banner_height = if banner.is_some() { 34.0 } else { 0.0 };
+        let content_height = (height - TITLE_BAR_HEIGHT - config_banner_height).max(1.0);
         let placements = self.workspace.pane_rects();
         let mut pane_elements: Vec<AnyElement> = Vec::with_capacity(placements.len());
         for placement in placements {
@@ -2651,12 +1758,7 @@ impl Render for Root {
             let cursor_layer: Option<AnyElement> = snapshot
                 .cursor
                 .as_ref()
-                .filter(|_| {
-                    active
-                        && !self.dialog.open
-                        && pane.exit_status.is_none()
-                        && pane.cursor_blink.visible()
-                })
+                .filter(|_| active && pane.exit_status.is_none() && pane.cursor_blink.visible())
                 .map(|cursor| {
                     let ink = rgb(packed_color(theme.cursor));
                     let x = geometry.padding + cursor.column as f32 * geometry.cell_width;
@@ -2819,27 +1921,27 @@ impl Render for Root {
                 ),
             )
             .child(brand);
-        // The title bar keeps one quiet, outlined action. Its hover and press
-        // states raise the dark surface while keeping the white label legible.
+        // Both title-bar actions use embedded vector glyphs. Their hover hints
+        // carry the labels and explanations, leaving the bar free of prose.
+        // The sliders glyph is
+        // drawn from an embedded vector asset, so it needs no font or text.
+        let settings_hint = TitlebarHint::settings();
+        let update_hint = self.update_ui.tooltip();
         let settings_button = div()
-            .id("settings-trigger")
+            .id("config-trigger")
             .flex()
             .flex_row()
             .items_center()
             .flex_none()
             .h(px(36.0))
-            .w(px(132.0))
+            .w(px(52.0))
             .justify_center()
-            .mr(px(20.0))
+            .mr(px(8.0))
             .rounded(px(999.0))
             .border_1()
             .border_color(rgb(ON_PRIMARY))
             .bg(rgb(CANVAS_NIGHT))
             .cursor_pointer()
-            .font_family(FONT_DISPLAY)
-            .text_size(px(13.0))
-            .line_height(px(16.0))
-            .font_weight(FontWeight::BOLD)
             .text_color(rgb(ON_PRIMARY))
             .hover(|style| {
                 style
@@ -2851,9 +1953,15 @@ impl Render for Root {
                 style
                     .bg(rgb(NIGHT_CONTROL_ACTIVE))
                     .border_color(rgb(ON_PRIMARY))
-                    .text_color(rgb(ON_PRIMARY))
             })
-            .child("SETTINGS")
+            .child(
+                svg()
+                    .path("icons/config.svg")
+                    .w(px(24.0))
+                    .h(px(24.0))
+                    .text_color(rgb(ON_PRIMARY)),
+            )
+            .tooltip(move |_, cx| TitlebarHintView::into_any_view(settings_hint.clone(), cx))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(
@@ -2862,7 +1970,58 @@ impl Render for Root {
                      window: &mut Window,
                      cx: &mut Context<Self>| {
                         cx.stop_propagation();
-                        root.toggle_dialog(window, cx);
+                        root.open_config_file(window, cx);
+                    },
+                ),
+            );
+        let update_button = div()
+            .id("update-trigger")
+            .flex()
+            .flex_row()
+            .items_center()
+            .flex_none()
+            .h(px(36.0))
+            .w(px(52.0))
+            .justify_center()
+            .mr(px(20.0))
+            .rounded(px(999.0))
+            .border_1()
+            .border_color(rgb(ON_PRIMARY))
+            .bg(rgb(CANVAS_NIGHT))
+            .cursor_pointer()
+            .text_color(rgb(ON_PRIMARY))
+            .hover(|style| {
+                style
+                    .bg(rgb(NIGHT_CONTROL_HOVER))
+                    .border_color(rgb(CANVAS_COOL))
+            })
+            .active(|style| {
+                style
+                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
+                    .border_color(rgb(ON_PRIMARY))
+            })
+            .child(
+                svg()
+                    .path("icons/update.svg")
+                    .w(px(24.0))
+                    .h(px(24.0))
+                    .text_color(rgb(if self.update_ui.busy() {
+                        ON_PRIMARY_MUTE
+                    } else {
+                        ON_PRIMARY
+                    })),
+            )
+            .tooltip(move |_, cx| TitlebarHintView::into_any_view(update_hint.clone(), cx))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(
+                    |root: &mut Root,
+                     _: &MouseDownEvent,
+                     _: &mut Window,
+                     cx: &mut Context<Self>| {
+                        cx.stop_propagation();
+                        root.on_update_action(cx);
+                        cx.notify();
                     },
                 ),
             );
@@ -3017,7 +2176,37 @@ impl Render for Root {
             .border_color(rgb(HAIRLINE_ON_DARK))
             .child(drag_surface)
             .child(settings_button)
+            .child(update_button)
             .child(window_controls);
+        let mut config_banner = div()
+            .id("config-status")
+            .flex()
+            .flex_row()
+            .items_center()
+            .flex_none()
+            .w_full()
+            .h(px(config_banner_height))
+            .px(px(24.0))
+            .overflow_hidden()
+            .bg(rgb(CANVAS_NIGHT_SOFT))
+            .border_b_1()
+            .border_color(rgb(if banner.as_ref().is_some_and(|(_, error)| *error) {
+                0xfe7715
+            } else {
+                HAIRLINE_ON_DARK
+            }))
+            .font_family(FONT_DISPLAY)
+            .text_size(px(12.0))
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(rgb(if banner.as_ref().is_some_and(|(_, error)| *error) {
+                0xfe7715
+            } else {
+                CANVAS_COOL
+            }));
+        if let Some((notice, _)) = banner {
+            config_banner =
+                config_banner.child(div().overflow_hidden().whitespace_nowrap().child(notice));
+        }
         let divider_elements: Vec<AnyElement> = self
             .workspace
             .split_handles()
@@ -3065,11 +2254,6 @@ impl Render for Root {
                 | u32::from(background.b)))
             .children(pane_elements)
             .children(divider_elements);
-        let overlay: Option<AnyElement> = if self.dialog.open {
-            Some(self.render_dialog(width, height, cx).into_any_element())
-        } else {
-            None
-        };
         div()
             .id("rustshell-root")
             .relative()
@@ -3128,8 +2312,10 @@ impl Render for Root {
                 },
             ))
             .child(title_bar)
+            .when(config_banner_height > 0.0, |element| {
+                element.child(config_banner)
+            })
             .child(terminal_area)
-            .children(overlay)
     }
 }
 
@@ -3139,7 +2325,7 @@ mod tests {
 
     use super::{
         BRAND_LOGO_HEIGHT, BRAND_SUBTITLE_HEIGHT, BRAND_WORDMARK_HEIGHT, EmbeddedAssets,
-        TITLE_BAR_HEIGHT, UpdateStatus, UpdateUi, is_settings_chord, updater,
+        TITLE_BAR_HEIGHT, TitlebarHint, UpdateStatus, UpdateUi, is_settings_chord, updater,
     };
 
     #[test]
@@ -3177,6 +2363,41 @@ mod tests {
     }
 
     #[test]
+    fn config_icon_is_an_embedded_outlined_sliders_glyph() {
+        let path = "icons/config.svg";
+        let embedded = EmbeddedAssets.load(path).unwrap().unwrap();
+        let source = std::str::from_utf8(&embedded).unwrap();
+        assert_eq!(
+            embedded.as_ref(),
+            include_bytes!("../../../assets/icons/config.svg").as_slice()
+        );
+        assert!(source.contains("viewBox=\"0 0 24 24\""));
+        assert!(source.contains("fill=\"none\""));
+        assert!(source.contains("stroke=\"#ffffff\""));
+        assert_eq!(source.matches("<circle ").count(), 3);
+        assert!(!source.contains("<text"));
+        assert!(EmbeddedAssets.load("icons/missing.svg").unwrap().is_none());
+    }
+
+    #[test]
+    fn update_icon_is_an_embedded_outlined_refresh_glyph() {
+        let path = "icons/update.svg";
+        let embedded = EmbeddedAssets.load(path).unwrap().unwrap();
+        let source = std::str::from_utf8(&embedded).unwrap();
+        assert_eq!(
+            embedded.as_ref(),
+            include_bytes!("../../../assets/icons/update.svg").as_slice()
+        );
+        assert!(source.contains("viewBox=\"0 0 24 24\""));
+        assert!(source.contains("fill=\"none\""));
+        assert!(source.contains("stroke=\"#ffffff\""));
+        assert!(source.contains("stroke-linecap=\"round\""));
+        assert_eq!(source.matches("<path ").count(), 4);
+        assert!(!source.contains("<text"));
+        assert!(!source.contains("<image"));
+    }
+
+    #[test]
     fn settings_chord_accepts_comma_keys_and_excludes_altgr_and_super() {
         assert!(is_settings_chord(",", Some(","), true, false, false));
         assert!(is_settings_chord(",", None, true, false, false));
@@ -3203,12 +2424,15 @@ mod tests {
     #[test]
     fn update_ui_keeps_progress_honest_and_only_offers_retry_when_safe() {
         let mut ui = UpdateUi::default();
-        assert_eq!(ui.button_label(), "检查更新");
+        assert_eq!(ui.tooltip().title, "检查更新");
+        assert!(ui.tooltip().detail.contains("GitHub Releases"));
+        assert!(ui.tooltip().shortcut.is_none());
         assert!(!ui.busy());
         assert!(ui.summary().contains(updater::CURRENT_VERSION));
         ui.candidate = Some(release_fixture());
         ui.status = UpdateStatus::Available;
-        assert_eq!(ui.button_label(), "安装 v0.1.0-alpha.2");
+        assert_eq!(ui.tooltip().title, "安装 v0.1.0-alpha.2");
+        assert!(ui.tooltip().detail.contains("校验"));
         assert!(ui.summary().contains("发现新版本"));
         assert!(ui.detail().contains("SHA-256"));
         for busy in [
@@ -3218,19 +2442,48 @@ mod tests {
         ] {
             ui.status = busy;
             assert!(ui.busy());
-            assert!(!ui.button_label().contains("安装"));
+            assert!(!ui.tooltip().title.contains("安装"));
         }
         ui.status = UpdateStatus::Failed("校验失败".to_owned());
         assert!(!ui.busy());
-        assert_eq!(ui.button_label(), "重试安装");
+        assert_eq!(ui.tooltip().title, "重试安装");
+        assert!(ui.tooltip().detail.contains("没有被修改"));
         assert!(ui.summary().contains("校验失败"));
         // A failed check has no verified candidate and must never offer install.
         ui.candidate = None;
-        assert_eq!(ui.button_label(), "重试检查");
+        assert_eq!(ui.tooltip().title, "重试检查");
+        assert!(ui.tooltip().detail.contains("终端会话未受影响"));
         assert!(ui.detail().contains("终端会话未受影响"));
         ui.candidate = Some(release_fixture());
         ui.status = UpdateStatus::UpToDate;
-        assert_eq!(ui.button_label(), "再次检查");
+        assert_eq!(ui.tooltip().title, "已是最新版本");
+        assert!(ui.tooltip().detail.contains("再次检查"));
         assert!(ui.summary().contains("最新"));
+    }
+
+    #[test]
+    fn titlebar_hints_distinguish_settings_and_updates_and_explain_in_chinese() {
+        let settings = TitlebarHint::settings();
+        assert_eq!(settings.title, "设置");
+        assert_eq!(settings.shortcut, Some("Ctrl + ,"));
+        assert!(settings.detail.contains("config.toml"));
+        assert!(settings.detail.contains("保存后自动应用"));
+        let update = UpdateUi::default().tooltip();
+        assert_eq!(update.title, "检查更新");
+        assert_ne!(settings.title, update.title);
+        assert_ne!(settings.detail, update.detail);
+        assert!(update.shortcut.is_none());
+        for hint in [settings, update] {
+            assert!(
+                hint.title
+                    .chars()
+                    .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c))
+            );
+            assert!(
+                hint.detail
+                    .chars()
+                    .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c))
+            );
+        }
     }
 }

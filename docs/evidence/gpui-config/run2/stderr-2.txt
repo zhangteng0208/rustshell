@@ -1,0 +1,6 @@
+[rustshell:gpui:event] starship probe_ready version=1.27.0 path=C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\starship.exe applied=false preset=off
+[rustshell:gpui] started profile=pwsh program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=18848 size=80x24
+[rustshell:gpui] layout cols=81 rows=20 cell_width=13.477 line_height=30.820
+[rustshell:gpui:event] config editor_opened path=E:\RustShell\target\alpha9-release-run2\config.toml pid=15880
+[rustshell:gpui:event] update check_started current=0.1.0-alpha.9
+[rustshell:gpui] layout cols=81 rows=19 cell_width=13.477 line_height=30.820

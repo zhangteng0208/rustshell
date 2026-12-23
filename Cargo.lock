@@ -4720,7 +4720,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-desktop"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4739,7 +4739,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-gpui"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "anyhow",
  "embed-resource",
@@ -4758,7 +4758,7 @@ dependencies = [
 
 [[package]]
 name = "rustshell-pty-windows"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "thiserror 2.0.21",
  "windows-sys 0.59.0",
@@ -4766,18 +4766,19 @@ dependencies = [
 
 [[package]]
 name = "rustshell-settings"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "rustshell-term-core",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
+ "toml 0.8.23",
 ]
 
 [[package]]
 name = "rustshell-term-core"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.9"
 dependencies = [
  "alacritty_terminal",
  "pretty_assertions",

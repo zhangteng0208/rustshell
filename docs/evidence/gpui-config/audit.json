@@ -1,0 +1,934 @@
+{
+  "schema": 1,
+  "name": "rustshell-gpui-config-local-chinese-tooltips-audit",
+  "recorded_at_utc": "2026-12-23T08:20:29.793188+00:00",
+  "status": "Final alpha.9 release binary validated locally before publication",
+  "version": "RustShell GPUI 0.1.0-alpha.9",
+  "release_binary": {
+    "path": "target/alpha9-release-target/release/rustshell-gpui.exe",
+    "bytes": 11340800,
+    "sha256": "72d3de54aec1f93f06edc07c2bc1707b546ad9d51994bc0f380b12d5acbcf553",
+    "version_exit_code": 0,
+    "version_output": "RustShell GPUI 0.1.0-alpha.9"
+  },
+  "release_directory": "target/alpha9-release-target (independent of the published alpha.8 build and the user-run icon-release-target build)",
+  "source_files": {
+    "crates/settings/src/config.rs": {
+      "path": "crates/settings/src/config.rs",
+      "bytes": 32523,
+      "sha256": "19f3541c1b059c63e762c1940bf0dc8bb8238ea1abe901af5ffadfac950e02ba"
+    },
+    "crates/settings/src/lib.rs": {
+      "path": "crates/settings/src/lib.rs",
+      "bytes": 37634,
+      "sha256": "9f3fdb2390339424d9204c59c89942a3598f0df99177e4a89078cd4d32a1ce20"
+    },
+    "crates/settings/Cargo.toml": {
+      "path": "crates/settings/Cargo.toml",
+      "bytes": 339,
+      "sha256": "e8fbc17b10ea83c382094e039d5bc1208db68c5ac453ff2aaafbf0dbbf95a24d"
+    },
+    "assets/icons/config.svg": {
+      "path": "assets/icons/config.svg",
+      "bytes": 393,
+      "sha256": "da55c2fd763982e082be48653d00b9a3c880a1f6d6ae2f4136638a051d01cd97"
+    },
+    "assets/icons/update.svg": {
+      "path": "assets/icons/update.svg",
+      "bytes": 371,
+      "sha256": "5c326b0784a3fa31c9570ae50205bd7250380ca1c551c93c15319f455c9b4712"
+    },
+    "apps/rustshell-gpui/src/main.rs": {
+      "path": "apps/rustshell-gpui/src/main.rs",
+      "bytes": 96761,
+      "sha256": "5d9c4731cb1dcd44a242fc7b3ab713dfa83091c08684f7024b5944f3defad824"
+    },
+    "apps/rustshell-gpui/src/design.rs": {
+      "path": "apps/rustshell-gpui/src/design.rs",
+      "bytes": 2243,
+      "sha256": "d11bb967bd33e6e2b1218da9e2dd0838eee65267df7f2568e54a12ef7cc8c94d"
+    },
+    "apps/rustshell-gpui/src/starship.rs": {
+      "path": "apps/rustshell-gpui/src/starship.rs",
+      "bytes": 27062,
+      "sha256": "c4a845516f4d47e6eee24b03cd044c70b42268a85b4d428ea2e58c0477e12d19"
+    },
+    "scripts/smoke-gpui-config.ps1": {
+      "path": "scripts/smoke-gpui-config.ps1",
+      "bytes": 43047,
+      "sha256": "e901c19da3b9a1c1ffef71ea8402b9c4eed010c9b64d47c25cdc1dc23f09fcae"
+    },
+    "Cargo.toml": {
+      "path": "Cargo.toml",
+      "bytes": 617,
+      "sha256": "81f2f7c0413c72906f8bcb78336f6a454edc46bd72ba384b0de749eb352b93d2"
+    },
+    "Cargo.lock": {
+      "path": "Cargo.lock",
+      "bytes": 180778,
+      "sha256": "6efb084b0c6bd0269574910f1f7ff5a65490186d300ca64f39203ed34c3b71cc"
+    }
+  },
+  "quality_gate": {
+    "fmt": "passed",
+    "clippy_all_targets_deny_warnings": "passed",
+    "default_tests_passed": 168,
+    "default_tests_ignored": 1,
+    "test_suites": {
+      "desktop": 62,
+      "desktop config_cli": 4,
+      "gpui": 43,
+      "pty": 7,
+      "pty integration": 2,
+      "settings": 27,
+      "term-core": 23
+    },
+    "release_build": "passed",
+    "logs": "target/alpha9-checks"
+  },
+  "scope": [
+    "Generated starter TOML comments and field guidance are Chinese; model tests and the real first-run file are checked. Existing hand-edited TOML is never rewritten.",
+    "Settings uses the embedded white outlined sliders glyph; update uses the embedded white outlined circular refresh glyph; both remain separate 52x36 labels-free titlebar actions.",
+    "Native GPUI tooltips are verified on the final release by real pointer hover and desktop captures for both buttons; their white surfaces disappear after the pointer leaves.",
+    "A real update-icon click emits one check_started event for alpha.9. No download or installation confirmation is sent; updater network completion is not part of this smoke assertion.",
+    "Existing hot-reload, invalid snapshot retention, real PTY during invalid config, repair, restart readback and icon-click Notepad path remain covered."
+  ],
+  "runs": {
+    "run1": {
+      "directory": "docs/evidence/gpui-config/run1",
+      "result": {
+        "path": "docs/evidence/gpui-config/run1/result.json",
+        "bytes": 9822,
+        "sha256": "5feaaa5b182f949d294b2b5e0fff973cda21cc826dc1c269c03f260e3937b396"
+      },
+      "started_at": "2026-12-23T16:15:43.4049838+08:00",
+      "finished_at": "2026-12-23T16:16:26.3778019+08:00",
+      "status": "completed",
+      "passed": true,
+      "checks_passed": 69,
+      "archive_files": 16,
+      "images": [
+        {
+          "path": "docs/evidence/gpui-config/run1/01-created-default.png",
+          "bytes": 13756,
+          "sha256": "ec6b454cd4f4c70c8fd3c74cd918143fef0058b9c555cccff8992bae0da8b1c1"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/07-settings-hover.png",
+          "bytes": 25986,
+          "sha256": "6590640425753ccc2c724a893a4672b044210067b4ab756b805078e4fd8afe2f"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/08-update-hover.png",
+          "bytes": 24600,
+          "sha256": "21d322d519c90305a99077f63b6e8613184f5230833dcc5065934c307af58bd0"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/09-hover-dismissed.png",
+          "bytes": 21883,
+          "sha256": "5226647ad65def983a8241895105b20cda2596a53e009bb5cc792da7a442e6bb"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/02-valid-live-appearance.png",
+          "bytes": 25132,
+          "sha256": "72b76059cd62bc71570906d26da4dcd2d3368c32edbcde97308f03e241b7dd71"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/03-invalid-keeps-last-valid.png",
+          "bytes": 28202,
+          "sha256": "dc5edf7a947d01fcc103f277fb29f8b5dbf05f73af922555d8086bb5d19e265c"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/04-repaired-success.png",
+          "bytes": 34452,
+          "sha256": "39f6c6515a3bd133ab4106b915e71c58fb8bd5f743cf92942cd5b0ff8f777ef8"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/05-notice-cleared.png",
+          "bytes": 31829,
+          "sha256": "5006363bff5ef90a59027c5ca9f23e2cc18c35459c599bce8837f39efa92073c"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/06-restart-persisted.png",
+          "bytes": 16851,
+          "sha256": "d4898dc4c4d29ed4d67c71fc6bca43a5f94ff3788b8e5a672022d04307169196"
+        }
+      ],
+      "streams": [
+        {
+          "path": "docs/evidence/gpui-config/run1/stdout-1.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/stdout-2.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/stderr-1.txt",
+          "bytes": 1491,
+          "sha256": "782627270a5c1f71a9db89b4799a59931405099da5fbb766de0c438a8bec413b"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run1/stderr-2.txt",
+          "bytes": 663,
+          "sha256": "164915d331f2684d22a00a03ab261b79e37025396d8b02e3b57c639e644aef08"
+        }
+      ],
+      "config": {
+        "path": "docs/evidence/gpui-config/run1/config.toml",
+        "bytes": 3753,
+        "sha256": "7ead6dbe7cdfecd2e11360471a1a4417d5a26da1beb64dd800155caf2fb650a1"
+      },
+      "generated_comments": {
+        "count": 41,
+        "all_contain_chinese": true,
+        "legacy_english_header_absent": true
+      },
+      "toolbar_glyphs": {
+        "config_button": {
+          "kind": "embedded SVG sliders",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 221,
+            "bright_pixels": 176,
+            "pure_white_pixels": 26,
+            "all_neutral": true,
+            "bounds": [
+              871,
+              20,
+              901,
+              46
+            ]
+          }
+        },
+        "update_button": {
+          "kind": "embedded SVG circular refresh arrows",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 188,
+            "bright_pixels": 140,
+            "pure_white_pixels": 50,
+            "all_neutral": true,
+            "bounds": [
+              930,
+              22,
+              949,
+              43
+            ]
+          }
+        }
+      },
+      "tooltip_observations": {
+        "idle_white_sampled": 452,
+        "settings_hover_white_sampled": 6109,
+        "update_hover_white_sampled": 4962,
+        "dismissed_white_sampled": 551,
+        "expected_settings": "设置 / 打开 config.toml，修改外观、终端和 Starship；保存后自动应用 / Ctrl + ,",
+        "expected_update_idle": "检查更新 / 从 GitHub Releases 检查新版本"
+      },
+      "tooltip_pixels": {
+        "idle": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 819437,
+            "(255, 255, 255)": 1759,
+            "(58, 58, 63)": 1196,
+            "(240, 240, 250)": 309,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 0,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 0,
+            "update_tooltip": 0
+          },
+          "sampled_white": 452
+        },
+        "settings_hover": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 773297,
+            "(255, 255, 255)": 24695,
+            "(58, 58, 63)": 1286,
+            "(240, 240, 250)": 1300,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 14905,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 14454,
+            "update_tooltip": 7596
+          },
+          "lower_white_bounds_inclusive": [
+            580,
+            68,
+            1135,
+            220
+          ],
+          "sampled_white": 6109
+        },
+        "update_hover": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 778969,
+            "(255, 255, 255)": 19889,
+            "(58, 58, 63)": 1094,
+            "(240, 240, 250)": 1300,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 10240,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 7962,
+            "update_tooltip": 9789
+          },
+          "lower_white_bounds_inclusive": [
+            630,
+            68,
+            1135,
+            220
+          ],
+          "sampled_white": 4962
+        },
+        "dismissed": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 799268,
+            "(255, 255, 255)": 2210,
+            "(58, 58, 63)": 1196,
+            "(240, 240, 250)": 1268,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 451,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 0,
+            "update_tooltip": 0
+          },
+          "lower_white_bounds_inclusive": [
+            1129,
+            156,
+            1135,
+            220
+          ],
+          "sampled_white": 551
+        }
+      },
+      "pty_while_invalid": {
+        "ack": {
+          "path": "docs/evidence/gpui-config/run1/alive-while-invalid.txt",
+          "bytes": 5,
+          "sha256": "135fc7a09da25f03e44f7a2c700efd4a9d0a989af4d4704eabfe9ada71b26590"
+        },
+        "text": "alive"
+      },
+      "restart_reads_hand_edit": {
+        "cols": 81,
+        "rows": 20,
+        "cell_width": 13.477,
+        "line_height": 30.82
+      },
+      "external_editor": {
+        "trigger": "icon click",
+        "name": "notepad",
+        "pid": 2148,
+        "title": "config.toml - Notepad",
+        "target": "E:\\RustShell\\target\\alpha9-release-run1\\config.toml"
+      },
+      "update_icon_click": {
+        "check_started_events": 1,
+        "current_version": "0.1.0-alpha.9",
+        "no_install_confirmed": true
+      },
+      "observations": {
+        "initial_layout": {
+          "cols": 125,
+          "rows": 31,
+          "cell_width": 8.789,
+          "line_height": 20.1
+        },
+        "config_button": {
+          "kind": "embedded SVG sliders",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 221,
+            "bright_pixels": 176,
+            "pure_white_pixels": 26,
+            "all_neutral": true,
+            "bounds": [
+              871,
+              20,
+              901,
+              46
+            ]
+          }
+        },
+        "update_button": {
+          "kind": "embedded SVG circular refresh arrows",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 188,
+            "bright_pixels": 140,
+            "pure_white_pixels": 50,
+            "all_neutral": true,
+            "bounds": [
+              930,
+              22,
+              949,
+              43
+            ]
+          }
+        },
+        "tooltips": {
+          "idle_white_sampled": 452,
+          "settings_hover_white_sampled": 6109,
+          "update_hover_white_sampled": 4962,
+          "dismissed_white_sampled": 551,
+          "expected_settings": "设置 / 打开 config.toml，修改外观、终端和 Starship；保存后自动应用 / Ctrl + ,",
+          "expected_update_idle": "检查更新 / 从 GitHub Releases 检查新版本"
+        },
+        "initial_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 204598
+          },
+          "target_blue": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          },
+          "error_orange": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          }
+        },
+        "valid_live_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 20968
+          },
+          "target_blue": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 172912
+          }
+        },
+        "terminal_while_invalid": {
+          "ack_file": "E:\\RustShell\\target\\alpha9-release-run1\\alive-while-invalid.txt",
+          "content": "alive",
+          "command": "Set-Content -LiteralPath 'E:/RustShell/target/alpha9-release-run1/alive-while-invalid.txt' 'alive' -NoNewline"
+        },
+        "error_and_recovery_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 20968
+          },
+          "blue_after_21": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 172912
+          },
+          "blue_while_invalid": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 172912
+          },
+          "blue_after_23": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 169651
+          },
+          "orange_error": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 902
+          },
+          "orange_after_clear": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          }
+        },
+        "restart_layout": {
+          "cols": 81,
+          "rows": 20,
+          "cell_width": 13.477,
+          "line_height": 30.82
+        },
+        "restart_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 20968
+          },
+          "target_blue": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 183575
+          },
+          "error_orange": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          }
+        },
+        "config_icon_click": {
+          "attempts": 1,
+          "focus_confirmed": true
+        },
+        "external_editor": {
+          "trigger": "icon click",
+          "name": "notepad",
+          "pid": 2148,
+          "title": "config.toml - Notepad",
+          "target": "E:\\RustShell\\target\\alpha9-release-run1\\config.toml"
+        },
+        "update_icon_click": {
+          "check_started_events": 1,
+          "current_version": "0.1.0-alpha.9",
+          "no_install_confirmed": true
+        },
+        "starts": {
+          "first": {
+            "exit_code": 0,
+            "stderr_sha256": "782627270a5c1f71a9db89b4799a59931405099da5fbb766de0c438a8bec413b"
+          },
+          "second": {
+            "exit_code": 0,
+            "stderr_sha256": "164915d331f2684d22a00a03ab261b79e37025396d8b02e3b57c639e644aef08"
+          }
+        }
+      },
+      "update_check_events_in_second_process": [
+        "0.1.0-alpha.9"
+      ]
+    },
+    "run2": {
+      "directory": "docs/evidence/gpui-config/run2",
+      "result": {
+        "path": "docs/evidence/gpui-config/run2/result.json",
+        "bytes": 9823,
+        "sha256": "6361e62ebf855e1e360b0b48b531dbe0b120ad16c430c95d108fbea97e53300f"
+      },
+      "started_at": "2026-12-23T16:16:35.1294133+08:00",
+      "finished_at": "2026-12-23T16:17:15.9908061+08:00",
+      "status": "completed",
+      "passed": true,
+      "checks_passed": 69,
+      "archive_files": 16,
+      "images": [
+        {
+          "path": "docs/evidence/gpui-config/run2/01-created-default.png",
+          "bytes": 17599,
+          "sha256": "e689fdaad8a681daaef087c36a3292cc67d586e556824ad835f3687998b2c079"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/07-settings-hover.png",
+          "bytes": 25965,
+          "sha256": "375f77e91c4f01db8173bfa554b60b95244043c48404269c221409118fcad7f9"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/08-update-hover.png",
+          "bytes": 24627,
+          "sha256": "fcc57d869181ea7076ff819dc83972a149dad29e191881e1989e3665b329d510"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/09-hover-dismissed.png",
+          "bytes": 21858,
+          "sha256": "4c6696b9c0afa035654f8484d5dcd260356f01326fe9b03b444b3d10ddaf21d5"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/02-valid-live-appearance.png",
+          "bytes": 25073,
+          "sha256": "45610f9f350aad6907a023b20f1248a20659e7c443a9f07997967ac9ba5a8c89"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/03-invalid-keeps-last-valid.png",
+          "bytes": 28162,
+          "sha256": "05cc33815ee233a0aab1e4259d4b31a66ab188688251d3090e807ee9c3484a1c"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/04-repaired-success.png",
+          "bytes": 34455,
+          "sha256": "035dc738e6da6594dcf47b4a7c0729210748321bb911b3a90c19700f2cb55655"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/05-notice-cleared.png",
+          "bytes": 31830,
+          "sha256": "ffb1d26c7f1b2f4424993d894b0d05f6801312e9e89a93630906a87e2eb177f6"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/06-restart-persisted.png",
+          "bytes": 21346,
+          "sha256": "5c82de11349d91018ee6c551160c5d32935cb9800aad1202aba4ef40c9e37262"
+        }
+      ],
+      "streams": [
+        {
+          "path": "docs/evidence/gpui-config/run2/stdout-1.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/stdout-2.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/stderr-1.txt",
+          "bytes": 1492,
+          "sha256": "93996f7cc04478cf8376606a26410277f33810a69ef6a1b7de185372487212af"
+        },
+        {
+          "path": "docs/evidence/gpui-config/run2/stderr-2.txt",
+          "bytes": 663,
+          "sha256": "87c255e8251626aaab97259c134cde5b83f8aa70d3fafcbcb4b40e861b27c0a7"
+        }
+      ],
+      "config": {
+        "path": "docs/evidence/gpui-config/run2/config.toml",
+        "bytes": 3753,
+        "sha256": "7ead6dbe7cdfecd2e11360471a1a4417d5a26da1beb64dd800155caf2fb650a1"
+      },
+      "generated_comments": {
+        "count": 41,
+        "all_contain_chinese": true,
+        "legacy_english_header_absent": true
+      },
+      "toolbar_glyphs": {
+        "config_button": {
+          "kind": "embedded SVG sliders",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 221,
+            "bright_pixels": 176,
+            "pure_white_pixels": 26,
+            "all_neutral": true,
+            "bounds": [
+              871,
+              20,
+              901,
+              46
+            ]
+          }
+        },
+        "update_button": {
+          "kind": "embedded SVG circular refresh arrows",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 188,
+            "bright_pixels": 140,
+            "pure_white_pixels": 50,
+            "all_neutral": true,
+            "bounds": [
+              930,
+              22,
+              949,
+              43
+            ]
+          }
+        }
+      },
+      "tooltip_observations": {
+        "idle_white_sampled": 452,
+        "settings_hover_white_sampled": 6109,
+        "update_hover_white_sampled": 4962,
+        "dismissed_white_sampled": 551,
+        "expected_settings": "设置 / 打开 config.toml，修改外观、终端和 Starship；保存后自动应用 / Ctrl + ,",
+        "expected_update_idle": "检查更新 / 从 GitHub Releases 检查新版本"
+      },
+      "tooltip_pixels": {
+        "idle": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 816557,
+            "(255, 255, 255)": 1759,
+            "(58, 58, 63)": 1196,
+            "(240, 240, 250)": 1254,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 0,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 0,
+            "update_tooltip": 0
+          },
+          "sampled_white": 452
+        },
+        "settings_hover": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 773301,
+            "(255, 255, 255)": 24695,
+            "(58, 58, 63)": 1286,
+            "(240, 240, 250)": 1286,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 14905,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 14454,
+            "update_tooltip": 7596
+          },
+          "lower_white_bounds_inclusive": [
+            580,
+            68,
+            1135,
+            220
+          ],
+          "sampled_white": 6109
+        },
+        "update_hover": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 778973,
+            "(255, 255, 255)": 19889,
+            "(58, 58, 63)": 1094,
+            "(240, 240, 250)": 1286,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 10240,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 7962,
+            "update_tooltip": 9789
+          },
+          "lower_white_bounds_inclusive": [
+            630,
+            68,
+            1135,
+            220
+          ],
+          "sampled_white": 4962
+        },
+        "dismissed": {
+          "exact_rgb_counts": {
+            "(0, 0, 0)": 799272,
+            "(255, 255, 255)": 2210,
+            "(58, 58, 63)": 1196,
+            "(240, 240, 250)": 1254,
+            "(18, 52, 86)": 0,
+            "(254, 119, 21)": 1
+          },
+          "lower_white_pixels": 451,
+          "white_in_tooltip_regions": {
+            "settings_tooltip": 0,
+            "update_tooltip": 0
+          },
+          "lower_white_bounds_inclusive": [
+            1129,
+            156,
+            1135,
+            220
+          ],
+          "sampled_white": 551
+        }
+      },
+      "pty_while_invalid": {
+        "ack": {
+          "path": "docs/evidence/gpui-config/run2/alive-while-invalid.txt",
+          "bytes": 5,
+          "sha256": "135fc7a09da25f03e44f7a2c700efd4a9d0a989af4d4704eabfe9ada71b26590"
+        },
+        "text": "alive"
+      },
+      "restart_reads_hand_edit": {
+        "cols": 81,
+        "rows": 20,
+        "cell_width": 13.477,
+        "line_height": 30.82
+      },
+      "external_editor": {
+        "trigger": "icon click",
+        "name": "notepad",
+        "pid": 12508,
+        "title": "config.toml - Notepad",
+        "target": "E:\\RustShell\\target\\alpha9-release-run2\\config.toml"
+      },
+      "update_icon_click": {
+        "check_started_events": 1,
+        "current_version": "0.1.0-alpha.9",
+        "no_install_confirmed": true
+      },
+      "observations": {
+        "initial_layout": {
+          "cols": 125,
+          "rows": 31,
+          "cell_width": 8.789,
+          "line_height": 20.1
+        },
+        "config_button": {
+          "kind": "embedded SVG sliders",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 221,
+            "bright_pixels": 176,
+            "pure_white_pixels": 26,
+            "all_neutral": true,
+            "bounds": [
+              871,
+              20,
+              901,
+              46
+            ]
+          }
+        },
+        "update_button": {
+          "kind": "embedded SVG circular refresh arrows",
+          "label_text": false,
+          "pixels": {
+            "nonzero_pixels": 188,
+            "bright_pixels": 140,
+            "pure_white_pixels": 50,
+            "all_neutral": true,
+            "bounds": [
+              930,
+              22,
+              949,
+              43
+            ]
+          }
+        },
+        "tooltips": {
+          "idle_white_sampled": 452,
+          "settings_hover_white_sampled": 6109,
+          "update_hover_white_sampled": 4962,
+          "dismissed_white_sampled": 551,
+          "expected_settings": "设置 / 打开 config.toml，修改外观、终端和 Starship；保存后自动应用 / Ctrl + ,",
+          "expected_update_idle": "检查更新 / 从 GitHub Releases 检查新版本"
+        },
+        "initial_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 203915
+          },
+          "target_blue": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          },
+          "error_orange": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          }
+        },
+        "valid_live_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 20968
+          },
+          "target_blue": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 172917
+          }
+        },
+        "terminal_while_invalid": {
+          "ack_file": "E:\\RustShell\\target\\alpha9-release-run2\\alive-while-invalid.txt",
+          "content": "alive",
+          "command": "Set-Content -LiteralPath 'E:/RustShell/target/alpha9-release-run2/alive-while-invalid.txt' 'alive' -NoNewline"
+        },
+        "error_and_recovery_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 20968
+          },
+          "blue_after_21": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 172917
+          },
+          "blue_while_invalid": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 172917
+          },
+          "blue_after_23": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 169642
+          },
+          "orange_error": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 939
+          },
+          "orange_after_clear": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          }
+        },
+        "restart_layout": {
+          "cols": 81,
+          "rows": 20,
+          "cell_width": 13.477,
+          "line_height": 30.82
+        },
+        "restart_palette": {
+          "black": {
+            "rgb": "#000000",
+            "sampled_pixels": 207320,
+            "matching_pixels": 20968
+          },
+          "target_blue": {
+            "rgb": "#123456",
+            "sampled_pixels": 207320,
+            "matching_pixels": 182473
+          },
+          "error_orange": {
+            "rgb": "#fe7715",
+            "sampled_pixels": 207320,
+            "matching_pixels": 0
+          }
+        },
+        "config_icon_click": {
+          "attempts": 1,
+          "focus_confirmed": true
+        },
+        "external_editor": {
+          "trigger": "icon click",
+          "name": "notepad",
+          "pid": 12508,
+          "title": "config.toml - Notepad",
+          "target": "E:\\RustShell\\target\\alpha9-release-run2\\config.toml"
+        },
+        "update_icon_click": {
+          "check_started_events": 1,
+          "current_version": "0.1.0-alpha.9",
+          "no_install_confirmed": true
+        },
+        "starts": {
+          "first": {
+            "exit_code": 0,
+            "stderr_sha256": "93996f7cc04478cf8376606a26410277f33810a69ef6a1b7de185372487212af"
+          },
+          "second": {
+            "exit_code": 0,
+            "stderr_sha256": "87c255e8251626aaab97259c134cde5b83f8aa70d3fafcbcb4b40e861b27c0a7"
+          }
+        }
+      },
+      "update_check_events_in_second_process": [
+        "0.1.0-alpha.9"
+      ]
+    }
+  },
+  "totals": {
+    "independent_runs": 2,
+    "checks_per_run": 69,
+    "checks": 138,
+    "images": 18,
+    "archived_run_files": 32,
+    "archive_files_including_audit": 33
+  },
+  "limitations": [
+    "One controlled Windows desktop, 100% DPI, one release binary; tooltip copy is transcribed in representative screenshots and checked as configured view models, not OCR on every hover.",
+    "Screen captures show the visible owned app and transient native tooltip, not other apps or a cross-platform font/locale matrix. PSReadLine syntax colouring/terminal font fallback is outside the toolbar colour scope.",
+    "Tooltip existence is measured in the two white card regions; whole-lower-window white counts are retained for inspection and may include cursor or scrollbar chrome.",
+    "The async updater completion/install path is not re-tested here; only the actual icon-triggered start is required. The published alpha.8 assets and user-run copies are left untouched."
+  ]
+}

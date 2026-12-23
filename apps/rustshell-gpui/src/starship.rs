@@ -11,7 +11,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 use rustshell_settings::{Profile, StarshipPreset};
 
@@ -35,7 +35,6 @@ pub enum ProbeResult {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StarshipState {
     Unchecked,
-    Checking,
     Ready,
     Unavailable,
     Failed(String),
@@ -88,40 +87,10 @@ impl StarshipManager {
         }
     }
 
-    pub fn is_checking(&self) -> bool {
-        matches!(self.state, StarshipState::Checking)
-    }
-
-    /// A probe keeps a previously working installation selectable while it
-    /// refreshes in the background. Failed/unavailable probes withdraw it.
     pub fn can_select(&self) -> bool {
-        self.installation.is_some()
-            && matches!(self.state, StarshipState::Ready | StarshipState::Checking)
+        self.installation.is_some() && matches!(self.state, StarshipState::Ready)
     }
 
-    pub fn status_description(&self) -> String {
-        match &self.state {
-            StarshipState::Ready => match &self.installation {
-                Some(install) => format!("Starship v{} · 新窗格生效", install.version),
-                None => "RustShell 原创配色 · 新窗格生效".to_owned(),
-            },
-            StarshipState::Checking => "正在检测本机 Starship…".to_owned(),
-            StarshipState::Unavailable => "未检测到 Starship · 点击重新检测".to_owned(),
-            StarshipState::Failed(_) => "Starship 集成不可用 · 点击重新检测".to_owned(),
-            StarshipState::Unchecked => "尚未检测 · 点击重新检测".to_owned(),
-        }
-    }
-
-    pub fn probe_button_label(&self) -> &'static str {
-        if self.is_checking() {
-            "检测中…"
-        } else {
-            "重新检测"
-        }
-    }
-
-    /// Rebuild the generated runtime after the user changed the persisted
-    /// preset. The next PowerShell pane reads it; existing prompts stay stable.
     pub fn prepare_preset(&mut self, preset: StarshipPreset) -> Result<bool, String> {
         if !self.can_select() {
             return Err("未检测到可选择的 Starship".to_owned());
@@ -140,29 +109,6 @@ impl StarshipManager {
     pub fn initialize(&mut self, preset: StarshipPreset) -> ProbeOutcome {
         let result = probe_starship();
         self.finish_probe(result, preset)
-    }
-
-    pub fn start_probe(&mut self) -> bool {
-        if self.events.is_some() {
-            return false;
-        }
-        let (sender, receiver) = mpsc::channel();
-        match std::thread::Builder::new()
-            .name("rustshell-starship-probe".into())
-            .spawn(move || {
-                let _ = sender.send(probe_starship());
-            }) {
-            Ok(_) => {
-                self.events = Some(receiver);
-                self.state = StarshipState::Checking;
-                true
-            }
-            Err(error) => {
-                self.forget_runtime();
-                self.state = StarshipState::Failed(format!("启动检测线程失败：{error}"));
-                false
-            }
-        }
     }
 
     pub fn poll_probe(&mut self, preset: StarshipPreset) -> Option<ProbeOutcome> {
@@ -745,6 +691,5 @@ mod tests {
             manager.prepare_preset(StarshipPreset::Night),
             Err("未检测到可选择的 Starship".into())
         );
-        assert!(manager.status_description().contains("尚未检测"));
     }
 }

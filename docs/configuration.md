@@ -1,0 +1,154 @@
+# RustShell 配置文件
+
+GPUI 新主线的配置是一份可直接编辑的 TOML 文件，不再使用窗内设置弹窗。编辑器保存后，应用在约 300 ms 内读取并校验变更；无需逐项点按钮或重启。此页描述已发布的 `v0.1.0-alpha.9`；更早 `v0.1.0-alpha.8` 仍使用旧的弹窗。
+
+## 文件位置与打开方式
+
+- 默认路径：`%APPDATA%\RustShell\config.toml`。
+- 启动时若没有 `config.toml`，RustShell 原子创建一份完整的初始文件，包含可用默认值与本机发现的 Profiles。**之后应用不会把手动编辑的运行时配置写回**；做修改的是你的编辑器。
+- 从 alpha.8 升级到 alpha.9 时，如果只有旧的 `%APPDATA%\RustShell\settings.json`，首次运行会导入到新的 `config.toml`，旧文件原样保留。已存在的 `config.toml` 始终优先。
+- `rustshell-gpui.exe --config PATH` 可指定任意文件。缺失的显式路径也以 TOML 创建；现存旧 JSON 仍可读取，以保持已有脚本兼容。新文件使用 TOML。
+- 按 `Ctrl+,` 或点击标题栏的白色三滑杆图标，会用系统记事本打开**当前实际加载的文件**。鼠标停在设置图标上会显示白色原生提示卡，介绍用途与快捷键；旁边的循环刷新图标用于检查更新，默认悬停说明为“检查更新 / 从 GitHub Releases 检查新版本”，状态改变时提示同步说明。你也可以在 VS Code、Neovim 等外部编辑器中修改同一路径。
+
+## 最小示例
+
+下面只列出常用的可配置项。省略的设置有默认值；初始生成的文件会列出全部字段、中文注释与字段说明、默认颜色及本机实际发现的 Profiles。TOML 的根键必须写在第一个表头之前。中文注释只用于新生成的初始文件；已经存在的手编配置不被补注释或重写。
+
+```toml
+version = 1
+default_profile = "pwsh"
+auto_discover_profiles = true
+
+[appearance]
+font_family = "Cascadia Mono"
+font_size = 16.0
+line_height = 1.45
+padding = 12.0
+
+[appearance.theme]
+name = "my-rustshell"
+foreground = "#f0f0fa"
+background = "#10141c"
+cursor = "#fe7715"
+selection = "#334155"
+# 普通色 8 项（黑、红、绿、黄、蓝、洋红、青、白），随后 8 项亮色。
+palette = [
+  "#17171b", "#e06c75", "#98c379", "#e5c07b", "#61afef", "#c678dd", "#56b6c2", "#d7dae0",
+  "#5c6370", "#ff7b86", "#b4dc8b", "#f5d38f", "#82c4ff", "#dc96f0", "#7dd6e0", "#ffffff",
+]
+
+[terminal]
+scrollback = 10000
+cursor_style = "block"
+cursor_blink = false
+copy_on_select = false
+right_click_paste = false
+
+[starship]
+preset = "spacex"
+
+# 自定义（或覆盖自动发现的）启动项。绝对路径示例；请按本机安装位置调整。
+[[profiles]]
+id = "pwsh"
+name = "PowerShell 7"
+program = "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
+args = ["-NoLogo"]
+cwd = "%USERPROFILE%"
+
+[profiles.env]
+RUSTSHELL_DEMO = "1"
+```
+
+这是配置示例，不是要整体替换自动生成文件的安装脚本。尤其不要把示例 `program` 路径直接用于未安装在该位置的机器；初始生成文件已经填好了本机发现的可执行路径。
+
+## 字段参考
+
+### 根键
+
+| 键 | 默认值 | 含义 |
+| --- | --- | --- |
+| `version` | `1` | 配置模式版本。当前仅接受 `1`；未来或不支持的版本会被拒绝。 |
+| `default_profile` | 自动选择 | 新窗格默认使用的 Profile `id`；必须存在于最终 Profiles 集合中。 |
+| `auto_discover_profiles` | `true` | 合并系统发现的 PowerShell、CMD、WSL 等 Profiles。显式配置的同 `id` 项优先；设为 `false` 可只保留文件内定义的项。 |
+| `appearance` | 见下 | 字体、字号、行高、内边距和终端颜色。 |
+| `terminal` | 见下 | 回滚缓冲、光标和鼠标复制/粘贴行为。 |
+| `starship` | `preset = "off"` | 内置提示符预设选择。 |
+| `profiles` | `[]` 加自动发现 | `[[profiles]]` 数组表；每项定义一个 shell 启动方式。 |
+
+### `[appearance]` 与 `[appearance.theme]`
+
+| 键 | 默认值 / 允许值 | 含义 |
+| --- | --- | --- |
+| `appearance.font_family` | `"Cascadia Mono"` | 非空的已安装终端字体族名称；字形缺失取决于字体与系统回退。 |
+| `appearance.font_size` | `15.0`，范围 `6.0..=96.0` | 终端字号。 |
+| `appearance.line_height` | `1.34`，范围 `1.0..=3.0` | 以字号为基准的行高倍数。 |
+| `appearance.padding` | `10.0`，范围 `0.0..=64.0` | 终端内边距，逻辑像素，按窗口 DPI 缩放。 |
+| `appearance.theme.name` | `"rustshell-dark"` | 主题名称标识；颜色取自本表的显式值，切换名称不会自动查找或选择另一套主题。 |
+| `appearance.theme.foreground` | `"#f0f0fa"` | 默认前景色。 |
+| `appearance.theme.background` | `"#000000"` | 默认背景色。 |
+| `appearance.theme.cursor` | `"#f0f0fa"` | 非反显位置的普通光标颜色。 |
+| `appearance.theme.selection` | `"#34343c"` | 选区底色。 |
+| `appearance.theme.palette` | 16 项颜色数组 | ANSI 0–15 槽位：先 8 个普通色，后 8 个亮色。可只修改其中一项，但数组最终必须有 16 项。 |
+
+`foreground`、`background`、`cursor`、`selection` 和每项 `palette` 接受 `#RRGGBB` 或 `#RGB`。初始文件里的颜色是明确的默认值，会逐项保留；编辑颜色不需要重新编译或打开调色对话框。应用不判断配色审美或保证任意自定义组合的可读对比度。
+
+### `[terminal]`
+
+| 键 | 默认值 | 含义 |
+| --- | --- | --- |
+| `scrollback` | `10000` | 保留的回滚行数，允许 `0..=1000000`。这是行数上限，不等于固定的内存上限。 |
+| `cursor_style` | `"block"` | `block` 方块、`beam` 竖线、`underline` 下划线。 |
+| `cursor_blink` | `false` | 是否在活动、有焦点的终端启用光标闪烁。 |
+| `copy_on_select` | `false` | 鼠标选择完成后是否立即复制。 |
+| `right_click_paste` | `false` | 是否启用右键粘贴；默认关闭。 |
+
+### `[starship]`
+
+| 值 | 显示名称 | 说明 |
+| --- | --- | --- |
+| `"off"` | 原生 · 原配置 | 不注入 RustShell 托管的 Starship 预设。 |
+| `"night"` | Night · 品牌橙 | 内置 RustShell 配色。 |
+| `"mono"` | Mono · 冷白 | 内置冷白单色预设。 |
+| `"spacex"` | SpaceX · 黑白斜切 | 中性斜切模块，仅 Git 状态背景使用 Logo 橙并以黑字呈现。 |
+
+预设由 Starship 渲染；启动时仍要求可找到 `starship` 与受支持的 PowerShell。RustShell 只写自己管理的预设文件，不修改你的 PowerShell profile 或原有 Starship 配置。Starship 预设切换会更新托管配置，**已经显示出来的旧提示符不会重写**；在受支持的新 PowerShell 窗格中输入或新开窗格才能看到后续提示符。`orbit` 早期本地草稿名仅作为 `spacex` 的兼容别名读入，规范写法是 `spacex`。
+
+### `[[profiles]]`
+
+每个 Profile 是一个数组表；`[profiles.env]` 属于紧邻的前一个 `[[profiles]]`。
+
+| 键 | 约束 | 含义 |
+| --- | --- | --- |
+| `id` | 非空且唯一 | 内部标识，也是 `--profile`、`default_profile` 使用的值。 |
+| `name` | 非空 | 界面显示名称。 |
+| `program` | 非空 | 要启动的可执行文件；`%ENV%` 在载入时展开，未知变量保留原文。建议使用绝对路径或可经 PATH 找到的程序名。 |
+| `args` | 字符串数组，默认 `[]` | 传给程序的参数，逐项保留，不经过 shell 再解释。 |
+| `cwd` | 可选字符串 | 初始工作目录；支持 `%ENV%`，空字符串归一化为未设置。 |
+| `env` | 字符串到字符串的表 | 只给该子进程增加的额外环境变量；键不得为空或包含 `=`、NUL，值不得包含 NUL。 |
+
+Profile 只影响**之后新开的窗格**或重启后的进程；正在执行的 shell 的命令行、工作目录、环境变量不会被重写或重启。`--profile` 在一个进程内固定选择；未显式指定时采用当前配置的 `default_profile`（或自动选择的默认项）。环境变量只对 `program` 与 `cwd` 展开 `%NAME%`；`args`、`env` 的值按写入的文字传递。
+
+## 保存、生效与错误恢复
+
+1. **首次启动 / 指定新文件**：创建带注释的初始配置一次，再加载。文件内先写 `auto_discover_profiles = true` 等默认值与本机 Profiles，`--config` 不会去改已公开默认路径里的配置。
+2. **有效修改**：外部编辑器保存后，后台 watcher 比较完整字节内容并解析。合法的外观、终端设置立即应用于当前窗口及窗格；例如底色、字号、行高、内边距、选色和回滚缓冲。应用不会回写或格式化你的 TOML。
+3. **无效修改**：语法错误、错误类型、非法颜色、重复/空 `id`、不存在的默认 Profile、未知键、未来版本等使整份新快照被拒绝。**上一份完整有效配置继续生效**，标题栏下显示橙色非模态错误条，已运行的终端仍能执行命令。修正并保存有效文件后自动恢复，无需重启。
+4. **Profiles 与 Starship**：更新被接受后，Profiles 供后来新开的窗格使用；Starship 切换影响后续提示符。已有 shell 保持原状，重启应用可得到完全一致的新进程环境。
+5. **启动时文件已经无效**：报错退出，不初始化终端，也不覆盖该文件。删掉无效文件会走首次创建流程；更稳妥的是先备份或就地修正。运行中删除文件只会报告读取失败，应用仍保留上一份有效配置，不会自动重建。
+
+未知键被严格拒绝，这是为了尽早指出 `font_sise` 一类拼写错误，而非忽略它后让你猜测哪项设置没生效。TOML 允许省略的键使用默认值，但正式使用建议从完整生成的初始文件开始。
+
+## 当前边界
+
+这是一份带校验与热加载的 RustShell 配置，不是任意脚本，也不是 Ghostty 配置格式的复刻。本版可配置的是既有外观、终端、Starship 预设和 shell Profiles。窗口几何、任意键位重绑、按键表、字体字重/特性、每 Profile 独立主题、脚本事件钩子等尚无配置字段；未知键会被拒绝。旧 `rustshell-desktop` 壳继续使用它的原有配置路径；alpha.8 及更早构建也不包含本改造。
+
+## 验证入口
+
+```powershell
+# 真实 release 或调试构建；始终用隔离目录，不碰日常配置
+.\scripts\smoke-gpui-config.ps1 `
+  -Executable .\target\alpha9-release-target\release\rustshell-gpui.exe `
+  -ResultDirectory .\target\alpha9-release-run1
+```
+
+`v0.1.0-alpha.9` 的最终隔离 release 为 **11,340,800 字节**，SHA-256 `72d3de54aec1f93f06edc07c2bc1707b546ad9d51994bc0f380b12d5acbcf553`，`--version` 输出 `RustShell GPUI 0.1.0-alpha.9`。最终验证为 168 项默认单测通过、1 项资源压力测试 ignored，fmt、全目标 Clippy 和隔离 release 构建通过。脚本以真实键盘粘贴、真实 PTY、磁盘外部编辑、受控记事本和标题栏图标/悬停指针检查中文初始注释、合法热更新、非法快照保留、恢复、重启读回、设置与更新两个图标的真实悬停提示及点击；两次独立 release 报告各 **69/69**。详见 [测试记录 §2.43](testing.md)、[配置验收证据](evidence/gpui-config/audit.json)及 [alpha.9 发布说明](releases/v0.1.0-alpha.9.md)。这些结果限于单机受控 Windows 桌面；没有为所有 TOML 语法组合、任意编辑器、全部字体、跨平台或运行中切换 Profiles 作覆盖声明。
