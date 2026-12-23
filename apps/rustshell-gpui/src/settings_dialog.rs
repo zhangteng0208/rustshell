@@ -6,16 +6,18 @@
 use std::path::Path;
 
 use rustshell_settings::{
-    CursorStyle, MAX_FONT_SIZE, MAX_SCROLLBACK_LINES, MIN_FONT_SIZE, Settings, ThemePreset,
+    CursorStyle, MAX_FONT_SIZE, MAX_SCROLLBACK_LINES, MIN_FONT_SIZE, Settings, StarshipPreset,
+    ThemePreset,
 };
 
-pub const SETTINGS_ROW_COUNT: usize = 10;
+pub const SETTINGS_ROW_COUNT: usize = 11;
 pub const SCROLLBACK_STEP_LINES: usize = 1_000;
 pub const SETTINGS_DEFAULT_STATUS: &str = "更改即时保存";
+pub const STARSHIP_SETTING_ROW: usize = 10;
 
 /// Physical setting row indices in their top-to-bottom visual order. The two
 /// columns are read left first; keyboard navigation follows the same order.
-pub const SETTINGS_VISUAL_ORDER: [usize; SETTINGS_ROW_COUNT] = [0, 1, 2, 7, 8, 3, 4, 5, 9, 6];
+pub const SETTINGS_VISUAL_ORDER: [usize; SETTINGS_ROW_COUNT] = [0, 1, 2, 7, 8, 3, 4, 5, 9, 6, 10];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SettingsMenu {
@@ -28,6 +30,7 @@ pub enum SettingOption {
     Cursor(CursorStyle),
     FontFamily(String),
     Theme(ThemePreset),
+    Starship(StarshipPreset),
 }
 
 impl SettingOption {
@@ -40,6 +43,7 @@ impl SettingOption {
             Self::Theme(ThemePreset::Dark) => "暗色",
             Self::Theme(ThemePreset::Light) => "亮色",
             Self::Theme(ThemePreset::HighContrast) => "高对比",
+            Self::Starship(preset) => preset.label(),
         }
     }
 
@@ -48,6 +52,7 @@ impl SettingOption {
             Self::Cursor(style) => settings.terminal.cursor_style == *style,
             Self::FontFamily(family) => settings.appearance.font_family == *family,
             Self::Theme(preset) => settings.appearance.theme.preset() == Some(*preset),
+            Self::Starship(preset) => settings.starship.preset == *preset,
         }
     }
 }
@@ -57,7 +62,7 @@ pub fn is_toggle_row(row: usize) -> bool {
 }
 
 pub fn is_select_row(row: usize) -> bool {
-    matches!(row, 3 | 7 | 8)
+    matches!(row, 3 | 7 | 8 | STARSHIP_SETTING_ROW)
 }
 
 pub fn is_stepper_row(row: usize) -> bool {
@@ -76,6 +81,7 @@ pub fn setting_description(row: usize) -> &'static str {
         7 => "选择适合编程的等宽字体",
         8 => "切换终端的完整配色方案",
         9 => "在终端空白处单击右键粘贴",
+        10 => "切换提示符配色，新开的 PowerShell 窗格生效",
         _ => "",
     }
 }
@@ -104,6 +110,10 @@ pub fn setting_options(settings: &Settings, row: usize, families: &[String]) -> 
         8 => ThemePreset::ALL
             .into_iter()
             .map(SettingOption::Theme)
+            .collect(),
+        STARSHIP_SETTING_ROW => StarshipPreset::ALL
+            .into_iter()
+            .map(SettingOption::Starship)
             .collect(),
         _ => Vec::new(),
     }
@@ -360,6 +370,7 @@ pub fn setting_label(row: usize) -> &'static str {
         7 => "字体族",
         8 => "配色",
         9 => "右键粘贴",
+        10 => "Starship 提示符",
         _ => "",
     }
 }
@@ -388,6 +399,7 @@ pub fn setting_value(settings: &Settings, row: usize, _families: &[String]) -> S
         }
         .to_owned(),
         9 => yes_no(settings.terminal.right_click_paste),
+        10 => settings.starship.preset.label().to_owned(),
         _ => String::new(),
     }
 }
@@ -463,6 +475,7 @@ pub fn adjust_setting(
             settings.terminal.right_click_paste = !settings.terminal.right_click_paste;
             true
         }
+        STARSHIP_SETTING_ROW => adjust_starship_preset(settings, direction),
         _ => false,
     }
 }
@@ -490,6 +503,13 @@ fn apply_option(settings: &mut Settings, option: &SettingOption) -> bool {
             settings.appearance.theme = preset.config();
             true
         }
+        SettingOption::Starship(preset) => {
+            if settings.starship.preset == *preset {
+                return false;
+            }
+            settings.starship.preset = *preset;
+            true
+        }
     }
 }
 
@@ -497,6 +517,7 @@ pub fn activate_setting(settings: &mut Settings, row: usize, families: &[String]
     match row {
         3..=5 | 9 => adjust_setting(settings, row, 1, families),
         8 => adjust_theme_preset(settings, 1),
+        STARSHIP_SETTING_ROW => adjust_starship_preset(settings, 1),
         _ => false,
     }
 }
@@ -620,6 +641,22 @@ pub fn adjust_theme_preset(settings: &mut Settings, direction: i8) -> bool {
     true
 }
 
+pub fn adjust_starship_preset(settings: &mut Settings, direction: i8) -> bool {
+    if direction == 0 {
+        return false;
+    }
+    let count = StarshipPreset::ALL.len() as i32;
+    let current = StarshipPreset::ALL
+        .iter()
+        .position(|preset| *preset == settings.starship.preset)
+        .unwrap_or(0) as i32;
+    let next =
+        StarshipPreset::ALL[(current + i32::from(direction.signum())).rem_euclid(count) as usize];
+    let changed = settings.starship.preset != next;
+    settings.starship.preset = next;
+    changed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -633,7 +670,7 @@ mod tests {
     }
 
     #[test]
-    fn popup_has_ten_rows_with_expected_values() {
+    fn popup_has_eleven_rows_with_expected_values() {
         let settings = Settings::default();
         let labels: Vec<&str> = (0..SETTINGS_ROW_COUNT).map(setting_label).collect();
         assert_eq!(
@@ -648,7 +685,8 @@ mod tests {
                 "回滚缓冲",
                 "字体族",
                 "配色",
-                "右键粘贴"
+                "右键粘贴",
+                "Starship 提示符"
             ]
         );
         assert_eq!(setting_label(SETTINGS_ROW_COUNT), "");
@@ -665,7 +703,7 @@ mod tests {
         );
         assert_eq!(setting_value(&settings, 8, &families()), "暗色");
         assert_eq!(setting_value(&settings, 9, &families()), "关");
-        assert_eq!(setting_value(&settings, 10, &families()), "");
+        assert_eq!(setting_value(&settings, 10, &families()), "原生 · 原配置");
     }
 
     #[test]
@@ -675,18 +713,18 @@ mod tests {
         dialog.open();
         assert!(dialog.open);
         dialog.move_selection(-1);
-        assert_eq!(dialog.selected, 6);
+        assert_eq!(dialog.selected, 10);
         dialog.move_selection(1);
         assert_eq!(dialog.selected, 0);
         dialog.select_last();
-        assert_eq!(dialog.selected, 6);
+        assert_eq!(dialog.selected, 10);
         dialog.select_first();
         assert_eq!(dialog.selected, 0);
         dialog.select_last();
         dialog.status = "旧错误".to_owned();
         dialog.failed = true;
         dialog.open();
-        assert_eq!(dialog.selected, 6);
+        assert_eq!(dialog.selected, 10);
         assert_eq!(dialog.status, SETTINGS_DEFAULT_STATUS);
         assert!(!dialog.failed);
         dialog.close();
@@ -866,5 +904,97 @@ mod tests {
             ["Cascadia Mono", "Consolas", "Courier New"]
         );
         assert_eq!(monospace_candidates(&[], ""), ["Consolas"]);
+    }
+
+    #[test]
+    fn starship_menu_offers_spacex_last_and_persists_the_selection() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let fonts = families();
+        let mut settings = Settings::default();
+        settings.starship.preset = StarshipPreset::Night;
+        settings.save(&path).unwrap();
+        let mut dialog = SettingsDialog::default();
+        dialog.open();
+
+        assert_eq!(
+            setting_options(&settings, STARSHIP_SETTING_ROW, &fonts)
+                .iter()
+                .map(SettingOption::label)
+                .collect::<Vec<_>>(),
+            [
+                "原生 · 原配置",
+                "Night · 品牌橙",
+                "Mono · 冷白",
+                "SpaceX · 黑白斜切",
+            ]
+        );
+        assert!(dialog.open_menu(&settings, STARSHIP_SETTING_ROW, &fonts));
+        assert_eq!(
+            dialog.menu,
+            Some(SettingsMenu {
+                row: STARSHIP_SETTING_ROW,
+                highlight: 1,
+            })
+        );
+        assert_eq!(
+            setting_value(&settings, STARSHIP_SETTING_ROW, &fonts),
+            "Night · 品牌橙"
+        );
+        assert!(
+            dialog
+                .choose(&mut settings, STARSHIP_SETTING_ROW, 3, &fonts, &path)
+                .unwrap()
+        );
+        assert_eq!(settings.starship.preset, StarshipPreset::SpaceX);
+        assert_eq!(dialog.status, "已保存");
+        assert!(dialog.menu.is_none());
+        assert_eq!(
+            setting_value(&settings, STARSHIP_SETTING_ROW, &fonts),
+            "SpaceX · 黑白斜切"
+        );
+        let reloaded = Settings::load(&path).unwrap();
+        assert_eq!(reloaded.starship.preset, StarshipPreset::SpaceX);
+        assert!(dialog.open_menu(&reloaded, STARSHIP_SETTING_ROW, &fonts));
+        assert_eq!(dialog.menu.unwrap().highlight, 3);
+        dialog.close_menu();
+
+        assert!(
+            dialog
+                .adjust(
+                    &mut reloaded.clone(),
+                    STARSHIP_SETTING_ROW,
+                    1,
+                    &fonts,
+                    &path
+                )
+                .unwrap()
+        );
+        assert_eq!(
+            Settings::load(&path).unwrap().starship.preset,
+            StarshipPreset::Off
+        );
+        // From the last entry, one step backwards lands on the new preset;
+        // all earlier preset positions keep their original order.
+        assert!(
+            dialog
+                .adjust(
+                    &mut Settings {
+                        starship: rustshell_settings::StarshipSettings {
+                            preset: StarshipPreset::Off,
+                        },
+                        ..Settings::default()
+                    },
+                    STARSHIP_SETTING_ROW,
+                    -1,
+                    &fonts,
+                    &path
+                )
+                .unwrap()
+        );
+        assert_eq!(
+            Settings::load(&path).unwrap().starship.preset,
+            StarshipPreset::SpaceX
+        );
     }
 }

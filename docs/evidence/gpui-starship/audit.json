@@ -1,0 +1,1122 @@
+{
+  "schema": 1,
+  "name": "rustshell-gpui-starship-spacex-orange-status-alpha8-audit",
+  "generated_at_utc": "2026-12-23T03:33:16.044321+00:00",
+  "scope": "Final RustShell v0.1.0-alpha.8 release build with four Starship presets. SpaceX slanted bars with the RustShell logo orange on the Git status module only; final downloaded assets are verified separately.",
+  "release_binary": {
+    "path": "target/alpha8-release/release/rustshell-gpui.exe",
+    "bytes": 10976768,
+    "sha256": "8476f462911bbd1cdd5826f219cf37ff82869216a6f4546ff40f160edfa20d18",
+    "version_command": "rustshell-gpui.exe --version (redirected stdout, exit 0)",
+    "version": "RustShell GPUI 0.1.0-alpha.8",
+    "release_status": "final v0.1.0-alpha.8 release build, validated locally before publication"
+  },
+  "host_starship": {
+    "version": "starship 1.27.0",
+    "path": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\starship.exe",
+    "sha256": "73d5ce2a1ab59274d635fed9455dafa48a2f9c216932bc5a2fa35e8b1219377c"
+  },
+  "source_files": {
+    "assets_starship_rustshell-night_toml": {
+      "path": "assets/starship/rustshell-night.toml",
+      "bytes": 2012,
+      "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+    },
+    "assets_starship_rustshell-mono_toml": {
+      "path": "assets/starship/rustshell-mono.toml",
+      "bytes": 1862,
+      "sha256": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+    },
+    "assets_starship_rustshell-spacex_toml": {
+      "path": "assets/starship/rustshell-spacex.toml",
+      "bytes": 3465,
+      "sha256": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+    },
+    "apps_rustshell-gpui_src_starship_rs": {
+      "path": "apps/rustshell-gpui/src/starship.rs",
+      "bytes": 29234,
+      "sha256": "0d9edd5de5032ef9af0128c60ea87a23f14932ba6e7d99c2ded3ffb097ccbd7b"
+    },
+    "apps_rustshell-gpui_src_settings_dialog_rs": {
+      "path": "apps/rustshell-gpui/src/settings_dialog.rs",
+      "bytes": 34854,
+      "sha256": "a106c751c9c22778425e0e2dbec5920dc109991875a9ca38ec41ea6c20a9d191"
+    },
+    "crates_settings_src_lib_rs": {
+      "path": "crates/settings/src/lib.rs",
+      "bytes": 37424,
+      "sha256": "e56604db2e53c1ebeb81f7d2dbdeaad6455fd5c0530706a95ebe04ea726437a1"
+    },
+    "scripts_smoke-gpui-starship_ps1": {
+      "path": "scripts/smoke-gpui-starship.ps1",
+      "bytes": 67389,
+      "sha256": "abfd3345d5dc27d0545f74bdd91a42e2bb6065ab5924fc824246fbdf91f4374a"
+    }
+  },
+  "method": {
+    "checks": "Two separate release smoke invocations, each with two rounds; top-level checks map in each result.json is authoritative. Each round starts three normal applications and one additional SpaceX zoom/input application.",
+    "pixels": "PIL decodes archived PNGs at 1136x729; exact RGB counting and hue-family bounds on the clean zoomed prompt and on the two panes after a new SpaceX split. No OCR or subjective scoring in this audit.",
+    "logs": "Outcome hashes, exit codes and stdout lengths cross-checked against each archived log file; stderr searched for warnings/errors, timeouts and failed probe/save/preset events.",
+    "preservation": "Isolation settings live under each run directory; fixture acknowledgement tokens originate from real PowerShell input through the application PTY. Original host Starship config and PowerShell profiles are not part of these fixtures."
+  },
+  "runs": {
+    "run1": {
+      "result": {
+        "path": "docs/evidence/gpui-starship/run1/result.json",
+        "bytes": 26800,
+        "sha256": "e38de5585796ff26d11d0e74106082e6f8bbd11d6810c44947518e1c0fe3aeec"
+      },
+      "started_at": "2026-12-23T11:29:10.7618414+08:00",
+      "completed_at": "2026-12-23T11:31:05.6588621+08:00",
+      "report_schema": 1,
+      "status": "completed",
+      "passed": true,
+      "checks_passed": 260,
+      "checks_total": 260,
+      "screenshots_in_manifest": 58,
+      "png_files": 58,
+      "all_pngs_1136x729": true,
+      "archive_files_including_this_run": 107,
+      "all_archived_files_match_target_byte_for_byte": true,
+      "application_logs": 8,
+      "all_application_logs_clean": true,
+      "reported_shell_pid_count_including_log_and_acknowledgement_pairs": 18,
+      "rounds": [
+        {
+          "round": 1,
+          "started_at": "2026-12-23T11:29:11.1479078+08:00",
+          "completed_at": "2026-12-23T11:30:07.9497145+08:00",
+          "reported_shell_pids": {
+            "instance1": [
+              11000,
+              15572,
+              20188
+            ],
+            "instance2": [
+              17500,
+              21064
+            ],
+            "availability": [
+              5196,
+              6076
+            ],
+            "spacex": [
+              3332,
+              18896
+            ]
+          },
+          "application_logs": 4,
+          "acknowledgements": {
+            "acknight": "nightok",
+            "ackmono": "monook",
+            "ackoff": "offok",
+            "ackagain": "nightagain",
+            "missing-r1/ackrecover": "recoverok",
+            "spacex-r1/ackspacex": "spacexok"
+          },
+          "managed_runtime_sha256": {
+            "bootstrap.ps1": "cb060eaf57a0ab78d3b9d1e4d9ef6954261e6fc743925c545d2a5076fe1f121e",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-mono.toml": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+          },
+          "spacex_managed_runtime_sha256": {
+            "bootstrap.ps1": "0492aac2752147094b039f58b0451d0cda60e4e76f09db7e0692a86901ad548a",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-spacex.toml": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        },
+        {
+          "round": 2,
+          "started_at": "2026-12-23T11:30:07.9545123+08:00",
+          "completed_at": "2026-12-23T11:31:05.6379743+08:00",
+          "reported_shell_pids": {
+            "instance1": [
+              6668,
+              15580,
+              21252
+            ],
+            "instance2": [
+              14516,
+              20968
+            ],
+            "availability": [
+              16428,
+              21056
+            ],
+            "spacex": [
+              14076,
+              19116
+            ]
+          },
+          "application_logs": 4,
+          "acknowledgements": {
+            "acknight": "nightok",
+            "ackmono": "monook",
+            "ackoff": "offok",
+            "ackagain": "nightagain",
+            "missing-r2/ackrecover": "recoverok",
+            "spacex-r2/ackspacex": "spacexok"
+          },
+          "managed_runtime_sha256": {
+            "bootstrap.ps1": "cb060eaf57a0ab78d3b9d1e4d9ef6954261e6fc743925c545d2a5076fe1f121e",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-mono.toml": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+          },
+          "spacex_managed_runtime_sha256": {
+            "bootstrap.ps1": "f0a94439874a354fc00bc9964675f561cc4fe4e146e86f1eb9cc7eef3c7f271b",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-spacex.toml": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        }
+      ],
+      "app_logs": [
+        {
+          "round": 1,
+          "kind": "instance1",
+          "stderr": {
+            "path": "r1-instance1.stderr.txt",
+            "bytes": 2662,
+            "sha256": "3796fb285f36f128a201dc817d978a727666b264eb41bfd018b95f441cd0bc60"
+          },
+          "stdout": {
+            "path": "r1-instance1.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 1,
+          "kind": "instance2",
+          "stderr": {
+            "path": "r1-instance2.stderr.txt",
+            "bytes": 1503,
+            "sha256": "ec174dd0e5abfd05524c6ed96debdb868015a0fe7866673bc58150af41da994d"
+          },
+          "stdout": {
+            "path": "r1-instance2.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 1,
+          "kind": "availability",
+          "stderr": {
+            "path": "missing-r1/stderr.txt",
+            "bytes": 1210,
+            "sha256": "71a051bd5a9ea2cb35735c75bcb5e816667b4c79468204e5925f889a1bab84ba"
+          },
+          "stdout": {
+            "path": "missing-r1/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 1,
+          "kind": "spacex",
+          "stderr": {
+            "path": "spacex-r1/stderr.txt",
+            "bytes": 2104,
+            "sha256": "c92eafa70f21ad82b5f54ceb13d9975623939fc2b6e8b5ca580ed588e440cc8e"
+          },
+          "stdout": {
+            "path": "spacex-r1/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "instance1",
+          "stderr": {
+            "path": "r2-instance1.stderr.txt",
+            "bytes": 2661,
+            "sha256": "051fdfbd67d213964875a55166a5b7b382e09ebaf3df142b7d7b97067f69b632"
+          },
+          "stdout": {
+            "path": "r2-instance1.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "instance2",
+          "stderr": {
+            "path": "r2-instance2.stderr.txt",
+            "bytes": 1503,
+            "sha256": "2bd6fa25eec87588d5141b71e2bae2f4ade7a770cd51924b6e7f00562f5c4ee0"
+          },
+          "stdout": {
+            "path": "r2-instance2.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "availability",
+          "stderr": {
+            "path": "missing-r2/stderr.txt",
+            "bytes": 1212,
+            "sha256": "d4c969db8309707487fac71b2db2956446a6ed68a6d1c693596245c038463aa3"
+          },
+          "stdout": {
+            "path": "missing-r2/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "spacex",
+          "stderr": {
+            "path": "spacex-r2/stderr.txt",
+            "bytes": 2191,
+            "sha256": "59ded7a38907e0cbeea8e99a087a9a4308683f54d2db512bbba25e596e9e78ad"
+          },
+          "stdout": {
+            "path": "spacex-r2/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        }
+      ],
+      "acknowledgements": {
+        "acknight": "nightok",
+        "ackmono": "monook",
+        "ackoff": "offok",
+        "ackagain": "nightagain",
+        "missing-r1/ackrecover": "recoverok",
+        "spacex-r1/ackspacex": "spacexok",
+        "missing-r2/ackrecover": "recoverok",
+        "spacex-r2/ackspacex": "spacexok"
+      },
+      "managed_directory_files": {
+        "bootstrap.ps1": {
+          "bytes": 237,
+          "sha256": "cb060eaf57a0ab78d3b9d1e4d9ef6954261e6fc743925c545d2a5076fe1f121e"
+        },
+        "starship-init.ps1": {
+          "bytes": 10473,
+          "sha256": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22"
+        },
+        "rustshell-night.toml": {
+          "bytes": 2012,
+          "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+        },
+        "rustshell-mono.toml": {
+          "bytes": 1862,
+          "sha256": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+        }
+      },
+      "spacex_managed_directory_files": {
+        "spacex-r1": {
+          "bootstrap.ps1": {
+            "bytes": 258,
+            "sha256": "0492aac2752147094b039f58b0451d0cda60e4e76f09db7e0692a86901ad548a"
+          },
+          "starship-init.ps1": {
+            "bytes": 10473,
+            "sha256": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22"
+          },
+          "rustshell-night.toml": {
+            "bytes": 2012,
+            "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+          },
+          "rustshell-spacex.toml": {
+            "bytes": 3465,
+            "sha256": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        },
+        "spacex-r2": {
+          "bootstrap.ps1": {
+            "bytes": 258,
+            "sha256": "f0a94439874a354fc00bc9964675f561cc4fe4e146e86f1eb9cc7eef3c7f271b"
+          },
+          "starship-init.ps1": {
+            "bytes": 10473,
+            "sha256": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22"
+          },
+          "rustshell-night.toml": {
+            "bytes": 2012,
+            "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+          },
+          "rustshell-spacex.toml": {
+            "bytes": 3465,
+            "sha256": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        }
+      },
+      "prompt_pixels_with_logo_orange_status": {
+        "1": {
+          "screenshot": "spacex-r1/05-spacex-zoomed-prompt.png",
+          "state": "SpaceX pane zoomed to fill terminal, before typed command input",
+          "rectangle_xyxy_exclusive": [
+            8,
+            65,
+            1128,
+            721
+          ],
+          "total_pixels": 734720,
+          "definition": "exact sRGB values after PNG decode with PIL",
+          "exact_token_pixels": {
+            "ink_black": 716503,
+            "on_primary_white": 4538,
+            "canvas_cool": 5882,
+            "hairline_graphite": 4617,
+            "logo_orange": 935
+          },
+          "forbidden_other_palette_pixels": {
+            "warm_red": 0,
+            "warm_amber": 0,
+            "lagoon_teal": 0,
+            "violet": 0,
+            "indigo": 0,
+            "night_ink": 0,
+            "night_panel": 0,
+            "night_muted": 0
+          },
+          "logo_orange_status_accent_pixels": 935,
+          "nonblack_pixels": 18217,
+          "distinct_nonblack_rgb_values": 119,
+          "neutral_test": "R == G and 0 <= B - R <= 10 (includes antialiasing against black)",
+          "non_neutral_pixels_including_logo_orange_and_antialiasing": 1044,
+          "orange_accent_region_audit": {
+            "count": 1044,
+            "pixel_bounding_box_inclusive": [
+              491,
+              78,
+              548,
+              99
+            ],
+            "orange_with_black_antialiasing_only": true
+          },
+          "renderer_color_evidence": "Actual Starship 1.27.0 raw renderer output in checks rN_real_starship_prompts_clean uses the five listed RGB tokens. Pixel audit requires every non-neutral pixel in the clean zoomed prompt to lie in the Git status glyph band and be logo orange or a rounded linear blend of that orange with black. Other presets, Night-only sections and other colored bars are excluded."
+        },
+        "2": {
+          "screenshot": "spacex-r2/05-spacex-zoomed-prompt.png",
+          "state": "SpaceX pane zoomed to fill terminal, before typed command input",
+          "rectangle_xyxy_exclusive": [
+            8,
+            65,
+            1128,
+            721
+          ],
+          "total_pixels": 734720,
+          "definition": "exact sRGB values after PNG decode with PIL",
+          "exact_token_pixels": {
+            "ink_black": 716512,
+            "on_primary_white": 4523,
+            "canvas_cool": 5882,
+            "hairline_graphite": 4617,
+            "logo_orange": 935
+          },
+          "forbidden_other_palette_pixels": {
+            "warm_red": 0,
+            "warm_amber": 0,
+            "lagoon_teal": 0,
+            "violet": 0,
+            "indigo": 0,
+            "night_ink": 0,
+            "night_panel": 0,
+            "night_muted": 0
+          },
+          "logo_orange_status_accent_pixels": 935,
+          "nonblack_pixels": 18208,
+          "distinct_nonblack_rgb_values": 119,
+          "neutral_test": "R == G and 0 <= B - R <= 10 (includes antialiasing against black)",
+          "non_neutral_pixels_including_logo_orange_and_antialiasing": 1044,
+          "orange_accent_region_audit": {
+            "count": 1044,
+            "pixel_bounding_box_inclusive": [
+              491,
+              78,
+              548,
+              99
+            ],
+            "orange_with_black_antialiasing_only": true
+          },
+          "renderer_color_evidence": "Actual Starship 1.27.0 raw renderer output in checks rN_real_starship_prompts_clean uses the five listed RGB tokens. Pixel audit requires every non-neutral pixel in the clean zoomed prompt to lie in the Git status glyph band and be logo orange or a rounded linear blend of that orange with black. Other presets, Night-only sections and other colored bars are excluded."
+        }
+      },
+      "split_preserves_night_and_new_spacex": {
+        "1": {
+          "screenshot": "spacex-r1/04-night-and-spacex-panes.png",
+          "state": "Original Night pane on the left; newly opened SpaceX pane on the right; command receipt already executed on the right",
+          "left_night": {
+            "rectangle_xyxy_exclusive": [
+              8,
+              65,
+              560,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 350824,
+              "on_primary_white": 0,
+              "canvas_cool": 231,
+              "brand_orange": 1912,
+              "night_panel": 6764,
+              "night_muted": 96,
+              "hairline_graphite": 0,
+              "control_outline": 0
+            },
+            "assertion": "Old pane still has warm brand Orange and Night panel/muted chrome; not repainted when selecting SpaceX."
+          },
+          "right_spacex": {
+            "rectangle_xyxy_exclusive": [
+              568,
+              65,
+              1121,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 346533,
+              "on_primary_white": 4451,
+              "canvas_cool": 3030,
+              "hairline_graphite": 4515,
+              "logo_orange": 935,
+              "control_outline": 552,
+              "warm_red": 0,
+              "warm_amber": 0,
+              "lagoon_teal": 0,
+              "violet": 0,
+              "indigo": 0,
+              "night_ink": 0,
+              "night_panel": 0,
+              "night_muted": 0
+            },
+            "non_neutral_excluding_dark_control_outline_family_pixels": 1044,
+            "logo_orange_status_accent_pixels": 935,
+            "orange_accent_region_audit": {
+              "count": 1044,
+              "pixel_bounding_box_inclusive": [
+                1051,
+                78,
+                1108,
+                99
+              ],
+              "orange_with_black_antialiasing_only": true
+            },
+            "neutral_test": "R == G and 0 <= B - R <= 13 covers neutral bars, cool-white antialiasing and UI CONTROL_OUTLINE #6b6b78. Every remaining non-neutral pixel is separately checked by orange_pixel_audit against the logo-orange/black blend and confined to the Git status glyph band.",
+            "assertion": "SpaceX pane has neutral slanted bars, black canvas, and the logo-orange Git status accent with black ink; zero red/amber/teal/violet/indigo or Night panel/muted/ink pixels. PowerShell may syntax-color the already-typed receipt."
+          }
+        },
+        "2": {
+          "screenshot": "spacex-r2/04-night-and-spacex-panes.png",
+          "state": "Original Night pane on the left; newly opened SpaceX pane on the right; command receipt already executed on the right",
+          "left_night": {
+            "rectangle_xyxy_exclusive": [
+              8,
+              65,
+              560,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 350824,
+              "on_primary_white": 0,
+              "canvas_cool": 231,
+              "brand_orange": 1912,
+              "night_panel": 6764,
+              "night_muted": 96,
+              "hairline_graphite": 0,
+              "control_outline": 0
+            },
+            "assertion": "Old pane still has warm brand Orange and Night panel/muted chrome; not repainted when selecting SpaceX."
+          },
+          "right_spacex": {
+            "rectangle_xyxy_exclusive": [
+              568,
+              65,
+              1121,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 346542,
+              "on_primary_white": 4436,
+              "canvas_cool": 3030,
+              "hairline_graphite": 4515,
+              "logo_orange": 935,
+              "control_outline": 552,
+              "warm_red": 0,
+              "warm_amber": 0,
+              "lagoon_teal": 0,
+              "violet": 0,
+              "indigo": 0,
+              "night_ink": 0,
+              "night_panel": 0,
+              "night_muted": 0
+            },
+            "non_neutral_excluding_dark_control_outline_family_pixels": 1044,
+            "logo_orange_status_accent_pixels": 935,
+            "orange_accent_region_audit": {
+              "count": 1044,
+              "pixel_bounding_box_inclusive": [
+                1051,
+                78,
+                1108,
+                99
+              ],
+              "orange_with_black_antialiasing_only": true
+            },
+            "neutral_test": "R == G and 0 <= B - R <= 13 covers neutral bars, cool-white antialiasing and UI CONTROL_OUTLINE #6b6b78. Every remaining non-neutral pixel is separately checked by orange_pixel_audit against the logo-orange/black blend and confined to the Git status glyph band.",
+            "assertion": "SpaceX pane has neutral slanted bars, black canvas, and the logo-orange Git status accent with black ink; zero red/amber/teal/violet/indigo or Night panel/muted/ink pixels. PowerShell may syntax-color the already-typed receipt."
+          }
+        }
+      }
+    },
+    "run2": {
+      "result": {
+        "path": "docs/evidence/gpui-starship/run2/result.json",
+        "bytes": 26800,
+        "sha256": "358b2a36ff9fc5fb8447f62d59eb5b509fcb08c9dc14afe0fdbada6cba3966f2"
+      },
+      "started_at": "2026-12-23T11:31:05.7180400+08:00",
+      "completed_at": "2026-12-23T11:32:57.4023281+08:00",
+      "report_schema": 1,
+      "status": "completed",
+      "passed": true,
+      "checks_passed": 260,
+      "checks_total": 260,
+      "screenshots_in_manifest": 58,
+      "png_files": 58,
+      "all_pngs_1136x729": true,
+      "archive_files_including_this_run": 107,
+      "all_archived_files_match_target_byte_for_byte": true,
+      "application_logs": 8,
+      "all_application_logs_clean": true,
+      "reported_shell_pid_count_including_log_and_acknowledgement_pairs": 18,
+      "rounds": [
+        {
+          "round": 1,
+          "started_at": "2026-12-23T11:31:05.8111350+08:00",
+          "completed_at": "2026-12-23T11:32:02.4215097+08:00",
+          "reported_shell_pids": {
+            "instance1": [
+              11284,
+              16228,
+              16564
+            ],
+            "instance2": [
+              18420,
+              21184
+            ],
+            "availability": [
+              20140,
+              21092
+            ],
+            "spacex": [
+              1552,
+              16212
+            ]
+          },
+          "application_logs": 4,
+          "acknowledgements": {
+            "acknight": "nightok",
+            "ackmono": "monook",
+            "ackoff": "offok",
+            "ackagain": "nightagain",
+            "missing-r1/ackrecover": "recoverok",
+            "spacex-r1/ackspacex": "spacexok"
+          },
+          "managed_runtime_sha256": {
+            "bootstrap.ps1": "4273876e8291aa6a9a2e448cf27297fa135c3eb7ec654a52327bff5cf724e627",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-mono.toml": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+          },
+          "spacex_managed_runtime_sha256": {
+            "bootstrap.ps1": "6cb0257d73acc99c04fe4f3e297730af1dbb01cc36f836bf777d26165d5aed62",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-spacex.toml": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        },
+        {
+          "round": 2,
+          "started_at": "2026-12-23T11:32:02.4215829+08:00",
+          "completed_at": "2026-12-23T11:32:57.3976438+08:00",
+          "reported_shell_pids": {
+            "instance1": [
+              12572,
+              19460,
+              20528
+            ],
+            "instance2": [
+              2904,
+              12756
+            ],
+            "availability": [
+              12388,
+              20504
+            ],
+            "spacex": [
+              2280,
+              21252
+            ]
+          },
+          "application_logs": 4,
+          "acknowledgements": {
+            "acknight": "nightok",
+            "ackmono": "monook",
+            "ackoff": "offok",
+            "ackagain": "nightagain",
+            "missing-r2/ackrecover": "recoverok",
+            "spacex-r2/ackspacex": "spacexok"
+          },
+          "managed_runtime_sha256": {
+            "bootstrap.ps1": "4273876e8291aa6a9a2e448cf27297fa135c3eb7ec654a52327bff5cf724e627",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-mono.toml": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+          },
+          "spacex_managed_runtime_sha256": {
+            "bootstrap.ps1": "5ea4421d9b0b2b3d53f3f25036dadf1cdc82013d4e7c26c8e6578a0a00743320",
+            "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+            "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+            "rustshell-spacex.toml": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        }
+      ],
+      "app_logs": [
+        {
+          "round": 1,
+          "kind": "instance1",
+          "stderr": {
+            "path": "r1-instance1.stderr.txt",
+            "bytes": 2662,
+            "sha256": "06d7fdad18377c1b0a048a13520fbb96a58b61b672340703b2c3c25de3a14097"
+          },
+          "stdout": {
+            "path": "r1-instance1.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 1,
+          "kind": "instance2",
+          "stderr": {
+            "path": "r1-instance2.stderr.txt",
+            "bytes": 1503,
+            "sha256": "e75fc374cd0c2dc63ec822c1efb76a42a87f13d3c6bf8b56c9cfc8b1c11e3f57"
+          },
+          "stdout": {
+            "path": "r1-instance2.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 1,
+          "kind": "availability",
+          "stderr": {
+            "path": "missing-r1/stderr.txt",
+            "bytes": 1212,
+            "sha256": "4930281de1c4b44d2c4ec75fc71dfd606acbe6f0d2d234a8cef2c2c7d1032faf"
+          },
+          "stdout": {
+            "path": "missing-r1/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 1,
+          "kind": "spacex",
+          "stderr": {
+            "path": "spacex-r1/stderr.txt",
+            "bytes": 2104,
+            "sha256": "2861555f0bc32dfde9af377e85eee04c6c19409cb8418e18f4fcd0342e2c00d3"
+          },
+          "stdout": {
+            "path": "spacex-r1/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "instance1",
+          "stderr": {
+            "path": "r2-instance1.stderr.txt",
+            "bytes": 2662,
+            "sha256": "7cfcce3f62da6773ee291ead097b2848fcb1915e757e7c9f38b741c5facfeb92"
+          },
+          "stdout": {
+            "path": "r2-instance1.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "instance2",
+          "stderr": {
+            "path": "r2-instance2.stderr.txt",
+            "bytes": 1502,
+            "sha256": "d1d3edfeec473af2e4a3ec6071b15d6f1bb1198bacaea064135b48c6191839c0"
+          },
+          "stdout": {
+            "path": "r2-instance2.stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "availability",
+          "stderr": {
+            "path": "missing-r2/stderr.txt",
+            "bytes": 1212,
+            "sha256": "353669b5e3b9ef47db6dd21ad10e2bb9f4b4d2cfde59bcd7eae838dca81dbd63"
+          },
+          "stdout": {
+            "path": "missing-r2/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        },
+        {
+          "round": 2,
+          "kind": "spacex",
+          "stderr": {
+            "path": "spacex-r2/stderr.txt",
+            "bytes": 2104,
+            "sha256": "c050bdb4e86e78dcb66ef5874d79450486d3b6672688654a0ae81dd671b74ee8"
+          },
+          "stdout": {
+            "path": "spacex-r2/stdout.txt",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "exit_code": 0,
+          "unexpected_log_patterns": []
+        }
+      ],
+      "acknowledgements": {
+        "acknight": "nightok",
+        "ackmono": "monook",
+        "ackoff": "offok",
+        "ackagain": "nightagain",
+        "missing-r1/ackrecover": "recoverok",
+        "spacex-r1/ackspacex": "spacexok",
+        "missing-r2/ackrecover": "recoverok",
+        "spacex-r2/ackspacex": "spacexok"
+      },
+      "managed_directory_files": {
+        "bootstrap.ps1": {
+          "bytes": 237,
+          "sha256": "4273876e8291aa6a9a2e448cf27297fa135c3eb7ec654a52327bff5cf724e627"
+        },
+        "starship-init.ps1": {
+          "bytes": 10473,
+          "sha256": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22"
+        },
+        "rustshell-night.toml": {
+          "bytes": 2012,
+          "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+        },
+        "rustshell-mono.toml": {
+          "bytes": 1862,
+          "sha256": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+        }
+      },
+      "spacex_managed_directory_files": {
+        "spacex-r1": {
+          "bootstrap.ps1": {
+            "bytes": 258,
+            "sha256": "6cb0257d73acc99c04fe4f3e297730af1dbb01cc36f836bf777d26165d5aed62"
+          },
+          "starship-init.ps1": {
+            "bytes": 10473,
+            "sha256": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22"
+          },
+          "rustshell-night.toml": {
+            "bytes": 2012,
+            "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+          },
+          "rustshell-spacex.toml": {
+            "bytes": 3465,
+            "sha256": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        },
+        "spacex-r2": {
+          "bootstrap.ps1": {
+            "bytes": 258,
+            "sha256": "5ea4421d9b0b2b3d53f3f25036dadf1cdc82013d4e7c26c8e6578a0a00743320"
+          },
+          "starship-init.ps1": {
+            "bytes": 10473,
+            "sha256": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22"
+          },
+          "rustshell-night.toml": {
+            "bytes": 2012,
+            "sha256": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884"
+          },
+          "rustshell-spacex.toml": {
+            "bytes": 3465,
+            "sha256": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+          }
+        }
+      },
+      "prompt_pixels_with_logo_orange_status": {
+        "1": {
+          "screenshot": "spacex-r1/05-spacex-zoomed-prompt.png",
+          "state": "SpaceX pane zoomed to fill terminal, before typed command input",
+          "rectangle_xyxy_exclusive": [
+            8,
+            65,
+            1128,
+            721
+          ],
+          "total_pixels": 734720,
+          "definition": "exact sRGB values after PNG decode with PIL",
+          "exact_token_pixels": {
+            "ink_black": 716501,
+            "on_primary_white": 4555,
+            "canvas_cool": 5882,
+            "hairline_graphite": 4617,
+            "logo_orange": 935
+          },
+          "forbidden_other_palette_pixels": {
+            "warm_red": 0,
+            "warm_amber": 0,
+            "lagoon_teal": 0,
+            "violet": 0,
+            "indigo": 0,
+            "night_ink": 0,
+            "night_panel": 0,
+            "night_muted": 0
+          },
+          "logo_orange_status_accent_pixels": 935,
+          "nonblack_pixels": 18219,
+          "distinct_nonblack_rgb_values": 119,
+          "neutral_test": "R == G and 0 <= B - R <= 10 (includes antialiasing against black)",
+          "non_neutral_pixels_including_logo_orange_and_antialiasing": 1044,
+          "orange_accent_region_audit": {
+            "count": 1044,
+            "pixel_bounding_box_inclusive": [
+              491,
+              78,
+              548,
+              99
+            ],
+            "orange_with_black_antialiasing_only": true
+          },
+          "renderer_color_evidence": "Actual Starship 1.27.0 raw renderer output in checks rN_real_starship_prompts_clean uses the five listed RGB tokens. Pixel audit requires every non-neutral pixel in the clean zoomed prompt to lie in the Git status glyph band and be logo orange or a rounded linear blend of that orange with black. Other presets, Night-only sections and other colored bars are excluded."
+        },
+        "2": {
+          "screenshot": "spacex-r2/05-spacex-zoomed-prompt.png",
+          "state": "SpaceX pane zoomed to fill terminal, before typed command input",
+          "rectangle_xyxy_exclusive": [
+            8,
+            65,
+            1128,
+            721
+          ],
+          "total_pixels": 734720,
+          "definition": "exact sRGB values after PNG decode with PIL",
+          "exact_token_pixels": {
+            "ink_black": 716506,
+            "on_primary_white": 4548,
+            "canvas_cool": 5882,
+            "hairline_graphite": 4617,
+            "logo_orange": 935
+          },
+          "forbidden_other_palette_pixels": {
+            "warm_red": 0,
+            "warm_amber": 0,
+            "lagoon_teal": 0,
+            "violet": 0,
+            "indigo": 0,
+            "night_ink": 0,
+            "night_panel": 0,
+            "night_muted": 0
+          },
+          "logo_orange_status_accent_pixels": 935,
+          "nonblack_pixels": 18214,
+          "distinct_nonblack_rgb_values": 119,
+          "neutral_test": "R == G and 0 <= B - R <= 10 (includes antialiasing against black)",
+          "non_neutral_pixels_including_logo_orange_and_antialiasing": 1044,
+          "orange_accent_region_audit": {
+            "count": 1044,
+            "pixel_bounding_box_inclusive": [
+              491,
+              78,
+              548,
+              99
+            ],
+            "orange_with_black_antialiasing_only": true
+          },
+          "renderer_color_evidence": "Actual Starship 1.27.0 raw renderer output in checks rN_real_starship_prompts_clean uses the five listed RGB tokens. Pixel audit requires every non-neutral pixel in the clean zoomed prompt to lie in the Git status glyph band and be logo orange or a rounded linear blend of that orange with black. Other presets, Night-only sections and other colored bars are excluded."
+        }
+      },
+      "split_preserves_night_and_new_spacex": {
+        "1": {
+          "screenshot": "spacex-r1/04-night-and-spacex-panes.png",
+          "state": "Original Night pane on the left; newly opened SpaceX pane on the right; command receipt already executed on the right",
+          "left_night": {
+            "rectangle_xyxy_exclusive": [
+              8,
+              65,
+              560,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 350824,
+              "on_primary_white": 0,
+              "canvas_cool": 231,
+              "brand_orange": 1912,
+              "night_panel": 6764,
+              "night_muted": 96,
+              "hairline_graphite": 0,
+              "control_outline": 0
+            },
+            "assertion": "Old pane still has warm brand Orange and Night panel/muted chrome; not repainted when selecting SpaceX."
+          },
+          "right_spacex": {
+            "rectangle_xyxy_exclusive": [
+              568,
+              65,
+              1121,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 346531,
+              "on_primary_white": 4468,
+              "canvas_cool": 3030,
+              "hairline_graphite": 4515,
+              "logo_orange": 935,
+              "control_outline": 552,
+              "warm_red": 0,
+              "warm_amber": 0,
+              "lagoon_teal": 0,
+              "violet": 0,
+              "indigo": 0,
+              "night_ink": 0,
+              "night_panel": 0,
+              "night_muted": 0
+            },
+            "non_neutral_excluding_dark_control_outline_family_pixels": 1044,
+            "logo_orange_status_accent_pixels": 935,
+            "orange_accent_region_audit": {
+              "count": 1044,
+              "pixel_bounding_box_inclusive": [
+                1051,
+                78,
+                1108,
+                99
+              ],
+              "orange_with_black_antialiasing_only": true
+            },
+            "neutral_test": "R == G and 0 <= B - R <= 13 covers neutral bars, cool-white antialiasing and UI CONTROL_OUTLINE #6b6b78. Every remaining non-neutral pixel is separately checked by orange_pixel_audit against the logo-orange/black blend and confined to the Git status glyph band.",
+            "assertion": "SpaceX pane has neutral slanted bars, black canvas, and the logo-orange Git status accent with black ink; zero red/amber/teal/violet/indigo or Night panel/muted/ink pixels. PowerShell may syntax-color the already-typed receipt."
+          }
+        },
+        "2": {
+          "screenshot": "spacex-r2/04-night-and-spacex-panes.png",
+          "state": "Original Night pane on the left; newly opened SpaceX pane on the right; command receipt already executed on the right",
+          "left_night": {
+            "rectangle_xyxy_exclusive": [
+              8,
+              65,
+              560,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 350824,
+              "on_primary_white": 0,
+              "canvas_cool": 231,
+              "brand_orange": 1912,
+              "night_panel": 6764,
+              "night_muted": 96,
+              "hairline_graphite": 0,
+              "control_outline": 0
+            },
+            "assertion": "Old pane still has warm brand Orange and Night panel/muted chrome; not repainted when selecting SpaceX."
+          },
+          "right_spacex": {
+            "rectangle_xyxy_exclusive": [
+              568,
+              65,
+              1121,
+              720
+            ],
+            "exact_token_pixels": {
+              "ink_black": 346536,
+              "on_primary_white": 4461,
+              "canvas_cool": 3030,
+              "hairline_graphite": 4515,
+              "logo_orange": 935,
+              "control_outline": 552,
+              "warm_red": 0,
+              "warm_amber": 0,
+              "lagoon_teal": 0,
+              "violet": 0,
+              "indigo": 0,
+              "night_ink": 0,
+              "night_panel": 0,
+              "night_muted": 0
+            },
+            "non_neutral_excluding_dark_control_outline_family_pixels": 1044,
+            "logo_orange_status_accent_pixels": 935,
+            "orange_accent_region_audit": {
+              "count": 1044,
+              "pixel_bounding_box_inclusive": [
+                1051,
+                78,
+                1108,
+                99
+              ],
+              "orange_with_black_antialiasing_only": true
+            },
+            "neutral_test": "R == G and 0 <= B - R <= 13 covers neutral bars, cool-white antialiasing and UI CONTROL_OUTLINE #6b6b78. Every remaining non-neutral pixel is separately checked by orange_pixel_audit against the logo-orange/black blend and confined to the Git status glyph band.",
+            "assertion": "SpaceX pane has neutral slanted bars, black canvas, and the logo-orange Git status accent with black ink; zero red/amber/teal/violet/indigo or Night panel/muted/ink pixels. PowerShell may syntax-color the already-typed receipt."
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Pixel checks cover the stated screenshots and color values, not every pixel of every screenshot, cross-DPI scaling, alternate fonts, or every terminal command.",
+    "SpaceX keeps neutral bars except for the logo-orange Git status module with black ink. PowerShell/PSReadLine syntax highlighting of a typed command and other UI sections may use additional colors; the full-width clean capture is taken before typing, and raw renderer stdout is checked separately.",
+    "The managed preset applies to newly opened PowerShell panes; existing panes retain their prompt. Night, Mono and native configuration remain selectable. PATH discovery still controls availability, with a real binary copied into an isolated probe-bin for the recovery case.",
+    "This audit covers the final alpha.8 build in a controlled local Windows desktop with Starship 1.27.0 and the listed fonts. It does not extend the evidence to other Starship versions, DPI, shells, or arbitrary user profiles."
+  ]
+}

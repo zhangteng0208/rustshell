@@ -4,6 +4,7 @@ mod cursor;
 mod design;
 mod panes;
 mod settings_dialog;
+mod starship;
 mod terminal_view;
 mod updater;
 
@@ -42,10 +43,11 @@ use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
 };
 use crate::settings_dialog::{
-    SETTINGS_ROW_COUNT, SETTINGS_VISUAL_ORDER, SettingsDialog, SettingsMenu, is_select_row,
-    is_stepper_row, is_toggle_row, monospace_candidates_shape, setting_description, setting_label,
-    setting_options, setting_value,
+    SETTINGS_ROW_COUNT, SETTINGS_VISUAL_ORDER, STARSHIP_SETTING_ROW, SettingsDialog, SettingsMenu,
+    is_select_row, is_stepper_row, is_toggle_row, monospace_candidates_shape, setting_description,
+    setting_label, setting_options, setting_value,
 };
+use crate::starship::{ProbeOutcome, StarshipManager};
 use crate::terminal_view::{
     GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_pane_grid,
     packed_color, paste_bytes, shape_frame,
@@ -480,7 +482,13 @@ struct PaneView {
 }
 
 impl PaneView {
-    fn spawn(id: PaneId, profile: &Profile, settings: &Settings, announce: bool) -> Self {
+    fn spawn(
+        id: PaneId,
+        profile: &Profile,
+        settings: &Settings,
+        starship: &StarshipManager,
+        announce: bool,
+    ) -> Self {
         let theme = settings
             .appearance
             .theme
@@ -497,13 +505,17 @@ impl PaneView {
             STARTUP_COLUMNS as u16,
             STARTUP_ROWS as u16,
         );
-        config.args = profile.args.clone();
+        let launch = starship.launch_plan(profile, settings.starship.preset);
+        config.args = launch.args;
         config.cwd = profile.cwd.as_deref().map(PathBuf::from);
-        config.env = profile
-            .env
-            .iter()
-            .map(|(key, value)| (key.clone(), value.clone()))
-            .collect();
+        config.env = launch.environment.into_iter().collect();
+        if launch.prompt_enabled {
+            eprintln!(
+                "[rustshell:gpui:event] starship_prompt pane={id} preset={} profile={}",
+                settings.starship.preset.id(),
+                profile.id
+            );
+        }
         let (pty, events, exit_status) = match PtySession::spawn(&config, None) {
             Ok((session, receiver)) => {
                 if announce {
@@ -573,6 +585,7 @@ struct Root {
     update_dir: PathBuf,
     relaunch_args: Vec<String>,
     window_hwnd: Option<isize>,
+    starship: StarshipManager,
 }
 
 impl Root {
@@ -582,10 +595,36 @@ impl Root {
             &startup.settings.appearance.font_family,
         );
         let workspace = Workspace::new();
+        let mut starship = StarshipManager::new(
+            startup
+                .config_path
+                .parent()
+                .unwrap_or_else(|| std::path::Path::new("."))
+                .join("starship"),
+        );
+        let starship_preset = startup.settings.starship.preset;
+        match starship.initialize(starship_preset) {
+            ProbeOutcome::Ready {
+                version,
+                executable,
+                prompt_ready,
+            } => eprintln!(
+                "[rustshell:gpui:event] starship probe_ready version={version} path={} applied={prompt_ready} preset={}",
+                executable.display(),
+                starship_preset.id()
+            ),
+            ProbeOutcome::Unavailable => {
+                eprintln!("[rustshell:gpui:event] starship probe_unavailable");
+            }
+            ProbeOutcome::Failed(error) => {
+                eprintln!("[rustshell:gpui:event] starship probe_failed error={error}");
+            }
+        }
         let first_pane = PaneView::spawn(
             workspace.active(),
             &startup.profile,
             &startup.settings,
+            &starship,
             true,
         );
         let has_live_event_stream = first_pane.events.is_some();
@@ -609,6 +648,7 @@ impl Root {
             update_dir: updater::update_directory(),
             relaunch_args: startup.relaunch_args,
             window_hwnd: native_window_handle(window),
+            starship,
         };
         if has_live_event_stream {
             let task = cx.spawn(async move |this, cx| {
@@ -663,6 +703,9 @@ impl Root {
                     .await;
                 let keep_going = this.update(cx, |root, cx| {
                     if root.poll_update_events() {
+                        cx.notify();
+                    }
+                    if root.poll_starship() {
                         cx.notify();
                     }
                 });
@@ -835,7 +878,7 @@ impl Root {
             );
             return false;
         };
-        let pane = PaneView::spawn(new_id, &self.profile, &self.settings, false);
+        let pane = PaneView::spawn(new_id, &self.profile, &self.settings, &self.starship, false);
         self.panes.push(pane);
         eprintln!(
             "[rustshell:gpui:event] pane_split axis={} pane={new_id} total={}",
@@ -931,6 +974,10 @@ impl Root {
         if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
             return;
         }
+        if row == STARSHIP_SETTING_ROW && !self.starship.can_select() {
+            self.start_starship_probe(cx);
+            return;
+        }
         self.dialog.close_menu();
         let result = self.dialog.adjust(
             &mut self.settings,
@@ -942,6 +989,9 @@ impl Root {
         match result {
             Ok(true) => {
                 self.apply_live_settings();
+                if row == STARSHIP_SETTING_ROW {
+                    self.prepare_starship_runtime();
+                }
                 eprintln!(
                     "[rustshell:gpui:event] settings adjust row={row} label={} value={} saved=true",
                     setting_label(row),
@@ -960,6 +1010,10 @@ impl Root {
         if !self.dialog.open || row >= SETTINGS_ROW_COUNT {
             return;
         }
+        if row == STARSHIP_SETTING_ROW && !self.starship.can_select() {
+            self.start_starship_probe(cx);
+            return;
+        }
         if is_select_row(row) {
             let opened = self.dialog.open_menu(&self.settings, row, &self.families);
             eprintln!(
@@ -975,6 +1029,9 @@ impl Root {
         match result {
             Ok(true) => {
                 self.apply_live_settings();
+                if row == STARSHIP_SETTING_ROW {
+                    self.prepare_starship_runtime();
+                }
                 eprintln!(
                     "[rustshell:gpui:event] settings activate row={row} label={} value={} saved=true",
                     setting_label(row),
@@ -1003,6 +1060,9 @@ impl Root {
         match result {
             Ok(true) => {
                 self.apply_live_settings();
+                if row == STARSHIP_SETTING_ROW {
+                    self.prepare_starship_runtime();
+                }
                 eprintln!(
                     "[rustshell:gpui:event] settings choose row={row} label={} value={} saved=true",
                     setting_label(row),
@@ -1155,6 +1215,56 @@ impl Root {
         true
     }
 
+    fn start_starship_probe(&mut self, cx: &mut Context<Self>) {
+        let was_checking = self.starship.is_checking();
+        if self.starship.start_probe() {
+            eprintln!("[rustshell:gpui:event] starship probe_started");
+        } else if !was_checking {
+            eprintln!("[rustshell:gpui:event] starship probe_start_failed");
+        }
+        cx.notify();
+    }
+
+    /// Refresh the optional tool check while the settings sheet or terminal is
+    /// visible. A result is applied only to panes spawned after this point.
+    fn poll_starship(&mut self) -> bool {
+        let preset = self.settings.starship.preset;
+        let Some(outcome) = self.starship.poll_probe(preset) else {
+            return false;
+        };
+        match outcome {
+            ProbeOutcome::Ready {
+                version,
+                executable,
+                prompt_ready,
+            } => eprintln!(
+                "[rustshell:gpui:event] starship probe_ready version={version} path={} applied={prompt_ready} preset={}",
+                executable.display(),
+                preset.id()
+            ),
+            ProbeOutcome::Unavailable => {
+                eprintln!("[rustshell:gpui:event] starship probe_unavailable");
+            }
+            ProbeOutcome::Failed(error) => {
+                eprintln!("[rustshell:gpui:event] starship probe_failed error={error}");
+            }
+        }
+        true
+    }
+
+    fn prepare_starship_runtime(&mut self) {
+        let preset = self.settings.starship.preset;
+        match self.starship.prepare_preset(preset) {
+            Ok(prompt_ready) => eprintln!(
+                "[rustshell:gpui:event] starship preset_applied preset={} pending_ready={prompt_ready}",
+                preset.id()
+            ),
+            Err(error) => {
+                eprintln!("[rustshell:gpui:event] starship preset_apply_failed error={error}");
+            }
+        }
+    }
+
     fn toggle_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.dialog.open {
             self.dialog.close();
@@ -1162,6 +1272,7 @@ impl Root {
         } else {
             self.dialog.open();
             eprintln!("[rustshell:gpui:event] settings open rows={SETTINGS_ROW_COUNT}");
+            self.start_starship_probe(cx);
         }
         self.focus_handle.focus(window);
         cx.notify();
@@ -1556,8 +1667,8 @@ impl Root {
         const PANEL_BORDER: f32 = 1.0;
         let panel_height = 2.0 * (PANEL_PADDING + PANEL_BORDER)
             + SETTINGS_GROUP_HEADER_HEIGHT
-            + 5.0 * SETTINGS_ROW_HEIGHT
-            + 5.0 * ROW_GAP;
+            + 6.0 * SETTINGS_ROW_HEIGHT
+            + 6.0 * ROW_GAP;
         let footer_detail = if self.dialog.failed {
             format!("{}  ·  {}", self.dialog.status, self.profile.name)
         } else {
@@ -1596,9 +1707,11 @@ impl Root {
                         .text_color(rgb(ON_DARK_SECONDARY))
                         .child(heading.1),
                 );
-            let mut panel_rows = Vec::with_capacity(5);
-            for offset in 0..5 {
-                let row = SETTINGS_VISUAL_ORDER[column * 5 + offset];
+            let start_index = if column == 0 { 0 } else { 5 };
+            let row_count = if column == 0 { 5 } else { 6 };
+            let mut panel_rows = Vec::with_capacity(row_count);
+            for offset in 0..row_count {
+                let row = SETTINGS_VISUAL_ORDER[start_index + offset];
                 let selected = row == self.dialog.selected;
                 let foreground = ON_PRIMARY;
                 let quiet = ON_DARK_SECONDARY;
@@ -1632,7 +1745,11 @@ impl Root {
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(rgb(quiet))
                             .whitespace_nowrap()
-                            .child(setting_description(row)),
+                            .child(if row == STARSHIP_SETTING_ROW {
+                                self.starship.status_description()
+                            } else {
+                                setting_description(row).to_owned()
+                            }),
                     );
                 }
 
@@ -1779,6 +1896,54 @@ impl Root {
                             ),
                         )
                         .into_any_element()
+                } else if row == STARSHIP_SETTING_ROW && !self.starship.can_select() {
+                    let checking = self.starship.is_checking();
+                    div()
+                        .id("setting-starship-probe")
+                        .flex()
+                        .flex_row()
+                        .flex_none()
+                        .items_center()
+                        .justify_center()
+                        .w(px(select_width))
+                        .h(px(SETTINGS_CONTROL_SIZE))
+                        .rounded(px(8.0))
+                        .border_1()
+                        .border_color(rgb(CONTROL_OUTLINE))
+                        .bg(rgb(NIGHT_CONTROL))
+                        .text_size(px(13.0))
+                        .line_height(px(18.0))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(if checking {
+                            ON_DARK_SECONDARY
+                        } else {
+                            ON_PRIMARY
+                        }))
+                        .cursor_pointer()
+                        .hover(move |style| {
+                            if checking {
+                                style
+                            } else {
+                                style
+                                    .bg(rgb(NIGHT_CONTROL_HOVER))
+                                    .border_color(rgb(CANVAS_COOL))
+                            }
+                        })
+                        .child(self.starship.probe_button_label())
+                        .on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(
+                                move |root: &mut Root,
+                                      _: &MouseDownEvent,
+                                      _: &mut Window,
+                                      cx: &mut Context<Self>| {
+                                    cx.stop_propagation();
+                                    root.dialog.selected = row;
+                                    root.start_starship_probe(cx);
+                                },
+                            ),
+                        )
+                        .into_any_element()
                 } else {
                     let expanded = self.dialog.menu.is_some_and(|menu| menu.row == row);
                     div()
@@ -1900,7 +2065,7 @@ impl Root {
             }
             panels.push(
                 div()
-                    .id(("settings-group", column))
+                    .id(("settings-group", column as usize))
                     .flex()
                     .flex_col()
                     .flex_none()
@@ -2058,7 +2223,7 @@ impl Root {
             .w_full()
             .gap(px(SETTINGS_UPDATE_GAP))
             .px(px(SETTINGS_CARD_PADDING))
-            .pb(px(if compact { 8.0 } else { 16.0 }))
+            .pb(px(if compact { 4.0 } else { 16.0 }))
             .child(
                 div()
                     .flex()
@@ -2081,8 +2246,12 @@ impl Root {
                 .iter()
                 .position(|row| *row == menu.row)
                 .unwrap_or(0);
-            let column = visual_position / 5;
-            let offset = visual_position % 5;
+            let column: usize = if visual_position < 5 { 0 } else { 1 };
+            let offset = if column == 0 {
+                visual_position
+            } else {
+                visual_position - 5
+            };
             let group_x = SETTINGS_CARD_PADDING
                 + if column == 1 {
                     column_width + SETTINGS_COLUMN_GAP
@@ -2295,7 +2464,7 @@ impl Root {
             .border_color(rgb(HAIRLINE_ON_DARK))
             .px(px(SETTINGS_CARD_PADDING))
             .pt(px(if compact { 10.0 } else { 14.0 }))
-            .pb(px(if compact { 12.0 } else { 18.0 }))
+            .pb(px(if compact { 8.0 } else { 15.0 }))
             .child(
                 div()
                     .flex()

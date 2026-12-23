@@ -1,0 +1,682 @@
+{
+  "schema": 1,
+  "name": "rustshell-gpui-starship-alpha8",
+  "started_at": "2026-12-23T11:31:05.7180400+08:00",
+  "executable": "E:\\RustShell\\target\\alpha8-release\\release\\rustshell-gpui.exe",
+  "executable_bytes": 10976768,
+  "executable_sha256": "8476f462911bbd1cdd5826f219cf37ff82869216a6f4546ff40f160edfa20d18",
+  "isolated_config": "E:\\RustShell\\target\\gpui-starship-alpha8-run2\\settings.json",
+  "input_method": "Real owned-window keyboard and mouse input, with Ctrl+V for PTY command text; Starship v1.27, real pwsh, isolated config and managed runtime",
+  "checks": {
+    "r1_launch_night": true,
+    "r1_probe_ready_night": true,
+    "r1_first_pane_preset_night": true,
+    "r1_first_layout": true,
+    "r1_one_initial_pty": true,
+    "capture_r1-01-night-native-prompt.png": true,
+    "r1_night_real_keyboard_input_acknowledged": true,
+    "capture_r1-02-night-command-output.png": true,
+    "r1_settings_open_mouse_chord": true,
+    "r1_settings_probe_ready_before_click": true,
+    "capture_r1-03-settings-night-ready.png": true,
+    "r1_real_mouse_opens_starship_menu": true,
+    "capture_r1-04-menu-mono-highlight.png": true,
+    "r1_select_mono_commits": true,
+    "r1_mono_runtime_prepared": true,
+    "r1_mono_persisted": true,
+    "r1_profile_definition_preserved": true,
+    "capture_r1-05-settings-mono-saved.png": true,
+    "r1_escape_closes_after_mono": true,
+    "r1_second_pane_inherits_mono_only": true,
+    "r1_second_real_pty_spawned": true,
+    "capture_r1-06-two-panes-night-mono.png": true,
+    "r1_mono_pane_real_keyboard_input_acknowledged": true,
+    "capture_r1-07-mono-command-output.png": true,
+    "r1_settings_reopen": true,
+    "r1_reopen_probe_ready_before_click": true,
+    "r1_mouse_reopens_starship_menu": true,
+    "capture_r1-08-menu-off-highlight.png": true,
+    "r1_select_off_commits": true,
+    "r1_off_runtime_prepared": true,
+    "r1_off_persisted": true,
+    "capture_r1-09-settings-off-saved.png": true,
+    "r1_escape_closes_after_off": true,
+    "r1_third_pane_off_uses_unmodified_launch": true,
+    "r1_third_real_pty_spawned": true,
+    "r1_night_mono_logged_and_off_uninjected": true,
+    "capture_r1-10-three-panes-night-mono-off.png": true,
+    "r1_off_pane_real_keyboard_input_acknowledged": true,
+    "capture_r1-11-off-command-output.png": true,
+    "r1_instance1_wm_close_exit_zero": true,
+    "r1_instance1_stdout_empty": true,
+    "r1_all_three_shells_reaped": true,
+    "r1_instance1_no_unexpected_errors": true,
+    "r1_restart_same_config": true,
+    "r1_restart_off_no_runtime_application": true,
+    "r1_restart_first_pane_off": true,
+    "r1_restart_first_pane_uninjected": true,
+    "r1_restart_layout": true,
+    "r1_restart_pty": true,
+    "capture_r1-12-restarted-off-plain.png": true,
+    "r1_restart_settings_open": true,
+    "r1_restart_probe_ready_before_click": true,
+    "capture_r1-13-settings-restarted-off-current.png": true,
+    "r1_restart_mouse_dropdown": true,
+    "capture_r1-14-menu-night-highlight.png": true,
+    "r1_night_reselected_and_saved": true,
+    "r1_night_runtime_reprepared": true,
+    "r1_night_persisted_again": true,
+    "capture_r1-15-settings-night-saved-again.png": true,
+    "r1_escape_closes_restart_settings": true,
+    "r1_only_new_restart_pane_night": true,
+    "r1_restart_second_pty": true,
+    "capture_r1-16-restarted-new-night-pane.png": true,
+    "r1_restart_night_pane_real_keyboard_input_acknowledged": true,
+    "capture_r1-17-night-again-output.png": true,
+    "r1_instance2_wm_close_exit_zero": true,
+    "r1_instance2_stdout_empty": true,
+    "r1_restart_shells_reaped": true,
+    "r1_instance2_no_unexpected_errors": true,
+    "r1_test_path_omits_installed_starship": true,
+    "r1_missing_launch": true,
+    "r1_missing_probe_unavailable": true,
+    "r1_missing_layout": true,
+    "r1_missing_first_pane_native_fallback": true,
+    "r1_missing_first_pane_uninjected": true,
+    "r1_missing_fallback_pty": true,
+    "capture_01-native-fallback.png": true,
+    "r1_missing_settings_open": true,
+    "r1_settings_refresh_also_unavailable": true,
+    "capture_02-settings-unavailable.png": true,
+    "r1_host_path_restored": true,
+    "r1_no_starship_before_recovery": true,
+    "r1_recovery_binary_is_real_starship": true,
+    "r1_retry_starts_real_probe": true,
+    "r1_retry_finds_starship": true,
+    "capture_03-redetected-ready.png": true,
+    "r1_escape_closes_availability_settings": true,
+    "r1_recovered_runtime_new_pane": true,
+    "r1_recovered_second_pty": true,
+    "capture_04-recovered-new-night-pane.png": true,
+    "r1_recovered_night_real_keyboard_input_acknowledged": true,
+    "capture_05-recovered-night-output.png": true,
+    "r1_availability_wm_close_exit_zero": true,
+    "r1_availability_stdout_empty": true,
+    "r1_availability_shells_reaped": true,
+    "r1_availability_no_unexpected_errors": true,
+    "r1_spacex_launch": true,
+    "r1_spacex_probe_ready_before": true,
+    "r1_spacex_first_pane_before": true,
+    "r1_spacex_layout": true,
+    "r1_spacex_initial_pty": true,
+    "capture_01-before-choice-night.png": true,
+    "r1_spacex_settings_open": true,
+    "r1_spacex_settings_probe_before_click": true,
+    "r1_spacex_mouse_opens_menu": true,
+    "capture_02-menu-spacex-highlight.png": true,
+    "r1_select_spacex_commits": true,
+    "r1_spacex_runtime_prepared": true,
+    "r1_spacex_persisted": true,
+    "capture_03-settings-spacex-saved.png": true,
+    "r1_escape_closes_spacex_settings": true,
+    "r1_new_pane_spacex": true,
+    "r1_old_pane_keeps_night": true,
+    "r1_spacex_second_pty": true,
+    "capture_04-night-and-spacex-panes.png": true,
+    "r1_spacex_zoom_for_clean_prompt": true,
+    "capture_05-spacex-zoomed-prompt.png": true,
+    "r1_spacex_restored_for_command": true,
+    "r1_spacex_pane_real_keyboard_input_acknowledged": true,
+    "capture_06-spacex-command-output.png": true,
+    "r1_spacex_zoom_for_inspection": true,
+    "capture_07-spacex-zoomed-output.png": true,
+    "r1_spacex_wm_close_exit_zero": true,
+    "r1_spacex_stdout_empty": true,
+    "r1_spacex_shells_reaped": true,
+    "r1_spacex_no_unexpected_errors": true,
+    "r1_real_starship_prompts_clean": true,
+    "r1_managed_bootstrap.ps1": true,
+    "r1_managed_starship-init.ps1": true,
+    "r1_managed_rustshell-night.toml": true,
+    "r1_managed_rustshell-mono.toml": true,
+    "r1_spacex_managed_bootstrap.ps1": true,
+    "r1_spacex_managed_starship-init.ps1": true,
+    "r1_spacex_managed_rustshell-night.toml": true,
+    "r1_spacex_managed_rustshell-spacex.toml": true,
+    "r2_launch_night": true,
+    "r2_probe_ready_night": true,
+    "r2_first_pane_preset_night": true,
+    "r2_first_layout": true,
+    "r2_one_initial_pty": true,
+    "capture_r2-01-night-native-prompt.png": true,
+    "r2_night_real_keyboard_input_acknowledged": true,
+    "capture_r2-02-night-command-output.png": true,
+    "r2_settings_open_mouse_chord": true,
+    "r2_settings_probe_ready_before_click": true,
+    "capture_r2-03-settings-night-ready.png": true,
+    "r2_real_mouse_opens_starship_menu": true,
+    "capture_r2-04-menu-mono-highlight.png": true,
+    "r2_select_mono_commits": true,
+    "r2_mono_runtime_prepared": true,
+    "r2_mono_persisted": true,
+    "r2_profile_definition_preserved": true,
+    "capture_r2-05-settings-mono-saved.png": true,
+    "r2_escape_closes_after_mono": true,
+    "r2_second_pane_inherits_mono_only": true,
+    "r2_second_real_pty_spawned": true,
+    "capture_r2-06-two-panes-night-mono.png": true,
+    "r2_mono_pane_real_keyboard_input_acknowledged": true,
+    "capture_r2-07-mono-command-output.png": true,
+    "r2_settings_reopen": true,
+    "r2_reopen_probe_ready_before_click": true,
+    "r2_mouse_reopens_starship_menu": true,
+    "capture_r2-08-menu-off-highlight.png": true,
+    "r2_select_off_commits": true,
+    "r2_off_runtime_prepared": true,
+    "r2_off_persisted": true,
+    "capture_r2-09-settings-off-saved.png": true,
+    "r2_escape_closes_after_off": true,
+    "r2_third_pane_off_uses_unmodified_launch": true,
+    "r2_third_real_pty_spawned": true,
+    "r2_night_mono_logged_and_off_uninjected": true,
+    "capture_r2-10-three-panes-night-mono-off.png": true,
+    "r2_off_pane_real_keyboard_input_acknowledged": true,
+    "capture_r2-11-off-command-output.png": true,
+    "r2_instance1_wm_close_exit_zero": true,
+    "r2_instance1_stdout_empty": true,
+    "r2_all_three_shells_reaped": true,
+    "r2_instance1_no_unexpected_errors": true,
+    "r2_restart_same_config": true,
+    "r2_restart_off_no_runtime_application": true,
+    "r2_restart_first_pane_off": true,
+    "r2_restart_first_pane_uninjected": true,
+    "r2_restart_layout": true,
+    "r2_restart_pty": true,
+    "capture_r2-12-restarted-off-plain.png": true,
+    "r2_restart_settings_open": true,
+    "r2_restart_probe_ready_before_click": true,
+    "capture_r2-13-settings-restarted-off-current.png": true,
+    "r2_restart_mouse_dropdown": true,
+    "capture_r2-14-menu-night-highlight.png": true,
+    "r2_night_reselected_and_saved": true,
+    "r2_night_runtime_reprepared": true,
+    "r2_night_persisted_again": true,
+    "capture_r2-15-settings-night-saved-again.png": true,
+    "r2_escape_closes_restart_settings": true,
+    "r2_only_new_restart_pane_night": true,
+    "r2_restart_second_pty": true,
+    "capture_r2-16-restarted-new-night-pane.png": true,
+    "r2_restart_night_pane_real_keyboard_input_acknowledged": true,
+    "capture_r2-17-night-again-output.png": true,
+    "r2_instance2_wm_close_exit_zero": true,
+    "r2_instance2_stdout_empty": true,
+    "r2_restart_shells_reaped": true,
+    "r2_instance2_no_unexpected_errors": true,
+    "r2_test_path_omits_installed_starship": true,
+    "r2_missing_launch": true,
+    "r2_missing_probe_unavailable": true,
+    "r2_missing_layout": true,
+    "r2_missing_first_pane_native_fallback": true,
+    "r2_missing_first_pane_uninjected": true,
+    "r2_missing_fallback_pty": true,
+    "r2_missing_settings_open": true,
+    "r2_settings_refresh_also_unavailable": true,
+    "r2_host_path_restored": true,
+    "r2_no_starship_before_recovery": true,
+    "r2_recovery_binary_is_real_starship": true,
+    "r2_retry_starts_real_probe": true,
+    "r2_retry_finds_starship": true,
+    "r2_escape_closes_availability_settings": true,
+    "r2_recovered_runtime_new_pane": true,
+    "r2_recovered_second_pty": true,
+    "r2_recovered_night_real_keyboard_input_acknowledged": true,
+    "r2_availability_wm_close_exit_zero": true,
+    "r2_availability_stdout_empty": true,
+    "r2_availability_shells_reaped": true,
+    "r2_availability_no_unexpected_errors": true,
+    "r2_spacex_launch": true,
+    "r2_spacex_probe_ready_before": true,
+    "r2_spacex_first_pane_before": true,
+    "r2_spacex_layout": true,
+    "r2_spacex_initial_pty": true,
+    "r2_spacex_settings_open": true,
+    "r2_spacex_settings_probe_before_click": true,
+    "r2_spacex_mouse_opens_menu": true,
+    "r2_select_spacex_commits": true,
+    "r2_spacex_runtime_prepared": true,
+    "r2_spacex_persisted": true,
+    "r2_escape_closes_spacex_settings": true,
+    "r2_new_pane_spacex": true,
+    "r2_old_pane_keeps_night": true,
+    "r2_spacex_second_pty": true,
+    "r2_spacex_zoom_for_clean_prompt": true,
+    "r2_spacex_restored_for_command": true,
+    "r2_spacex_pane_real_keyboard_input_acknowledged": true,
+    "r2_spacex_zoom_for_inspection": true,
+    "r2_spacex_wm_close_exit_zero": true,
+    "r2_spacex_stdout_empty": true,
+    "r2_spacex_shells_reaped": true,
+    "r2_spacex_no_unexpected_errors": true,
+    "r2_real_starship_prompts_clean": true,
+    "r2_managed_bootstrap.ps1": true,
+    "r2_managed_starship-init.ps1": true,
+    "r2_managed_rustshell-night.toml": true,
+    "r2_managed_rustshell-mono.toml": true,
+    "r2_spacex_managed_bootstrap.ps1": true,
+    "r2_spacex_managed_starship-init.ps1": true,
+    "r2_spacex_managed_rustshell-night.toml": true,
+    "r2_spacex_managed_rustshell-spacex.toml": true,
+    "user_powershell_profile_unchanged": true,
+    "no_no_color_in_app_environment": true
+  },
+  "rounds": {
+    "1": {
+      "number": 1,
+      "started_at": "2026-12-23T11:31:05.8111350+08:00",
+      "checks": {},
+      "instance1_pids": [
+        11284,
+        16228,
+        16564
+      ],
+      "instance1": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "06d7fdad18377c1b0a048a13520fbb96a58b61b672340703b2c3c25de3a14097"
+      },
+      "instance2_pids": [
+        18420,
+        21184
+      ],
+      "instance2": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "e75fc374cd0c2dc63ec822c1efb76a42a87f13d3c6bf8b56c9cfc8b1c11e3f57"
+      },
+      "missing_path_pids": [
+        20140,
+        21092
+      ],
+      "availability": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "4930281de1c4b44d2c4ec75fc71dfd606acbe6f0d2d234a8cef2c2c7d1032faf"
+      },
+      "spacex_pids": [
+        1552,
+        16212
+      ],
+      "spacex": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "2861555f0bc32dfde9af377e85eee04c6c19409cb8418e18f4fcd0342e2c00d3"
+      },
+      "managed_runtime": {
+        "bootstrap.ps1": "4273876e8291aa6a9a2e448cf27297fa135c3eb7ec654a52327bff5cf724e627",
+        "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+        "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+        "rustshell-mono.toml": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+      },
+      "spacex_managed_runtime": {
+        "bootstrap.ps1": "6cb0257d73acc99c04fe4f3e297730af1dbb01cc36f836bf777d26165d5aed62",
+        "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+        "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+        "rustshell-spacex.toml": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+      },
+      "finished_at": "2026-12-23T11:32:02.4215097+08:00"
+    },
+    "2": {
+      "number": 2,
+      "started_at": "2026-12-23T11:32:02.4215829+08:00",
+      "checks": {},
+      "instance1_pids": [
+        12572,
+        19460,
+        20528
+      ],
+      "instance1": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "7cfcce3f62da6773ee291ead097b2848fcb1915e757e7c9f38b741c5facfeb92"
+      },
+      "instance2_pids": [
+        2904,
+        12756
+      ],
+      "instance2": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "d1d3edfeec473af2e4a3ec6071b15d6f1bb1198bacaea064135b48c6191839c0"
+      },
+      "missing_path_pids": [
+        12388,
+        20504
+      ],
+      "availability": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "353669b5e3b9ef47db6dd21ad10e2bb9f4b4d2cfde59bcd7eae838dca81dbd63"
+      },
+      "spacex_pids": [
+        2280,
+        21252
+      ],
+      "spacex": {
+        "exit_code": 0,
+        "stdout_bytes": 0,
+        "stderr_sha256": "c050bdb4e86e78dcb66ef5874d79450486d3b6672688654a0ae81dd671b74ee8"
+      },
+      "managed_runtime": {
+        "bootstrap.ps1": "4273876e8291aa6a9a2e448cf27297fa135c3eb7ec654a52327bff5cf724e627",
+        "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+        "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+        "rustshell-mono.toml": "86295661fbb8dfc91c6f6187848ec3fcb00646e6f910abb6a8daf26d1317cc7e"
+      },
+      "spacex_managed_runtime": {
+        "bootstrap.ps1": "5ea4421d9b0b2b3d53f3f25036dadf1cdc82013d4e7c26c8e6578a0a00743320",
+        "starship-init.ps1": "a74d220036d2c0aa263a3047c155ab464a3849a4574ecb9be94e465a06223c22",
+        "rustshell-night.toml": "418e2754f0d653bc9e7b34a4e5abfd14c07c264179ee6918526cd8800613e884",
+        "rustshell-spacex.toml": "5cd5dfa08fed4c1741ca8ef4e0cbed86e79369d127f5efd7a62e09d2cc75479d"
+      },
+      "finished_at": "2026-12-23T11:32:57.3976438+08:00"
+    }
+  },
+  "screenshots": [
+    {
+      "file": "r1-01-night-native-prompt.png",
+      "bytes": 18222,
+      "sha256": "bd8a64d51b9e06c052e40ebe4e40668bca23fb9edfa0128ce0f4a21ecce82648"
+    },
+    {
+      "file": "r1-02-night-command-output.png",
+      "bytes": 25406,
+      "sha256": "81d816f86ee77918da7060a3ee6499db439a2e5e159cd1f9eb0c969b1ead0802"
+    },
+    {
+      "file": "r1-03-settings-night-ready.png",
+      "bytes": 4891,
+      "sha256": "646718f8f1d8afcc62e8d8c858a9bb269faae1108780034f9b751fe7954ee7bf"
+    },
+    {
+      "file": "r1-04-menu-mono-highlight.png",
+      "bytes": 63024,
+      "sha256": "668cf9a46e7c55342a46dbc13ccad3890dd23094ab28a8924ed0c6485036954f"
+    },
+    {
+      "file": "r1-05-settings-mono-saved.png",
+      "bytes": 61612,
+      "sha256": "339d482aab087596e4d4f8336154b055514cc2ae7970580faaed1b7839ac13b6"
+    },
+    {
+      "file": "r1-06-two-panes-night-mono.png",
+      "bytes": 30958,
+      "sha256": "11ca18c65dd415f244566806ffdabc6c00d864fec3cdba5fc18670c55dbd97c9"
+    },
+    {
+      "file": "r1-07-mono-command-output.png",
+      "bytes": 35154,
+      "sha256": "26bdc8daa0911116dc812fc3b43c907953eb2bd4a4eb8188022637dc8ed6edcd"
+    },
+    {
+      "file": "r1-08-menu-off-highlight.png",
+      "bytes": 65381,
+      "sha256": "9c7173e06a1d63b8263204441872b5843792972faaf99f0d0b2212b3e7310690"
+    },
+    {
+      "file": "r1-09-settings-off-saved.png",
+      "bytes": 64175,
+      "sha256": "a3e546a5eccf61330bd5ca74d725c7b84a7d552fc47017ca5225ed82e442327b"
+    },
+    {
+      "file": "r1-10-three-panes-night-mono-off.png",
+      "bytes": 47905,
+      "sha256": "c3c87f59bad1278c8f9008ddd22a7135ba8e9ba6e60d67ecfada00ac1b9190db"
+    },
+    {
+      "file": "r1-11-off-command-output.png",
+      "bytes": 52299,
+      "sha256": "6fc92c459ee72df4725754f6adbf68b239ecef5173680105af4ef1bcdf71a55b"
+    },
+    {
+      "file": "r1-12-restarted-off-plain.png",
+      "bytes": 16231,
+      "sha256": "5ac9ca36216728fcfc8350440bc74c5e0765557bcf7e6d1c080a5657e04f988e"
+    },
+    {
+      "file": "r1-13-settings-restarted-off-current.png",
+      "bytes": 61300,
+      "sha256": "442d71c42762385a1ab45ba56a43d195c3aa36258f6eb2bca45751eb1a54860e"
+    },
+    {
+      "file": "r1-14-menu-night-highlight.png",
+      "bytes": 62255,
+      "sha256": "07f17980746b6b69f8a6f1b5e3f42cbcb23d2f3ddbb6a5a18631921ce943cc12"
+    },
+    {
+      "file": "r1-15-settings-night-saved-again.png",
+      "bytes": 61005,
+      "sha256": "40e8049700736dda1e2806dfc7130559b8eedceb40cb5fca15060d25f08d4e0d"
+    },
+    {
+      "file": "r1-16-restarted-new-night-pane.png",
+      "bytes": 23318,
+      "sha256": "a6e384712951674bb868b30b273e894b540731416ac05df6a161812eddf89167"
+    },
+    {
+      "file": "r1-17-night-again-output.png",
+      "bytes": 30648,
+      "sha256": "e43bb1908e1b1877cbb9cc99f073ecc369e283f1f0da4122a1f3c993a1d71444"
+    },
+    {
+      "file": "missing-r1/01-native-fallback.png",
+      "bytes": 16935,
+      "sha256": "03abfa529e852e95fc71d594a0fab654beb670d07eed142eb24b639657bf3f74"
+    },
+    {
+      "file": "missing-r1/02-settings-unavailable.png",
+      "bytes": 61252,
+      "sha256": "f1d1bbfa8d23dd0c44379005633fb81f55e7ef2a3215388cbf7f40ee3aa83726"
+    },
+    {
+      "file": "missing-r1/03-redetected-ready.png",
+      "bytes": 61307,
+      "sha256": "64859aa6f423a8d56b234eba1e36a186f9ca20f3d3d8bf7596ea354b7a6b996f"
+    },
+    {
+      "file": "missing-r1/04-recovered-new-night-pane.png",
+      "bytes": 24362,
+      "sha256": "66b1f98a1310387edd40e0d2c99570cf65e398346e4b122a3948333664b91e4b"
+    },
+    {
+      "file": "missing-r1/05-recovered-night-output.png",
+      "bytes": 31801,
+      "sha256": "efd1f49cfff4191399ec11a3e5e5d79f76d2443fdb666b3d1b64530eaaae448e"
+    },
+    {
+      "file": "spacex-r1/01-before-choice-night.png",
+      "bytes": 16836,
+      "sha256": "77847e434a0fe37244a96eab072e680677abd20e21baf49f99eb7fba4493b2d5"
+    },
+    {
+      "file": "spacex-r1/02-menu-spacex-highlight.png",
+      "bytes": 62344,
+      "sha256": "10ed540045bfae75385a54d20175d7d4f6d72182795ca858e4d015092686ddae"
+    },
+    {
+      "file": "spacex-r1/03-settings-spacex-saved.png",
+      "bytes": 61269,
+      "sha256": "e006b8526aff1bd97b1960b42c30552f0dd60b1478495b6374af1baef38d15e4"
+    },
+    {
+      "file": "spacex-r1/04-night-and-spacex-panes.png",
+      "bytes": 25164,
+      "sha256": "d3cff10d37087cf7a3be5d3a75cdccf7062abcdf2e7186056d2f9992c1387d21"
+    },
+    {
+      "file": "spacex-r1/05-spacex-zoomed-prompt.png",
+      "bytes": 22325,
+      "sha256": "29782226ab5a9672f828490950c9b374416e1f510e9d37e9da3e7623a942461a"
+    },
+    {
+      "file": "spacex-r1/06-spacex-command-output.png",
+      "bytes": 28149,
+      "sha256": "2f89412853a891b84655e7cc3e48fd044877910e1e927c75850ffc5f8bfc29ac"
+    },
+    {
+      "file": "spacex-r1/07-spacex-zoomed-output.png",
+      "bytes": 31469,
+      "sha256": "2f0b332c749ea6d319cae69982e5ac8de50ab9cac37cd8168240a5d98ab9d05f"
+    },
+    {
+      "file": "r2-01-night-native-prompt.png",
+      "bytes": 18683,
+      "sha256": "5194bbf85d8089caa62888ac3280c3bcb1daf2356de8a2dda3c7def46d7ef700"
+    },
+    {
+      "file": "r2-02-night-command-output.png",
+      "bytes": 25866,
+      "sha256": "ab393f423c77e580271bdaae723b3506a6c8466f8172a977cb8f3c911961a09d"
+    },
+    {
+      "file": "r2-03-settings-night-ready.png",
+      "bytes": 62734,
+      "sha256": "9279b08d9555848ca9742739e584214388d12be7c050889f674ee06a94ef629f"
+    },
+    {
+      "file": "r2-04-menu-mono-highlight.png",
+      "bytes": 63627,
+      "sha256": "c70b5676a93712dbac0e7be9de21bb586a84f9cd1981bffda29b3846be0eb4b0"
+    },
+    {
+      "file": "r2-05-settings-mono-saved.png",
+      "bytes": 62219,
+      "sha256": "8fc65e820d2189cc51c6c17b2385c82f7da96ce62b5c92f8af74ab0d5d29f5ac"
+    },
+    {
+      "file": "r2-06-two-panes-night-mono.png",
+      "bytes": 31607,
+      "sha256": "7618fb0af34d8719556db3a9487e3ee91fca58827a869ddc04f8bb706a7c1e7b"
+    },
+    {
+      "file": "r2-07-mono-command-output.png",
+      "bytes": 37358,
+      "sha256": "144640faccb6e919ddc60dc157a7cd34b0278dc78703fe868161610c20a18f74"
+    },
+    {
+      "file": "r2-08-menu-off-highlight.png",
+      "bytes": 65651,
+      "sha256": "dba9a54a68465cd16f058717b228dba8b0a7ce59ea22c8f15259d8776eba7ed2"
+    },
+    {
+      "file": "r2-09-settings-off-saved.png",
+      "bytes": 64436,
+      "sha256": "561e347d12b158064a411b67056949b7c45ce8cecad8083d245ddb873059a802"
+    },
+    {
+      "file": "r2-10-three-panes-night-mono-off.png",
+      "bytes": 45004,
+      "sha256": "d172046178adaa8e2397537956f8b226cc78172ee13dc3157bd989d1ebd051ee"
+    },
+    {
+      "file": "r2-11-off-command-output.png",
+      "bytes": 52737,
+      "sha256": "71089be795836cdf50ed6ea42fe1aa2df94b0c0cacf88f1f40ad6388d4b3cae1"
+    },
+    {
+      "file": "r2-12-restarted-off-plain.png",
+      "bytes": 16231,
+      "sha256": "5ac9ca36216728fcfc8350440bc74c5e0765557bcf7e6d1c080a5657e04f988e"
+    },
+    {
+      "file": "r2-13-settings-restarted-off-current.png",
+      "bytes": 61300,
+      "sha256": "442d71c42762385a1ab45ba56a43d195c3aa36258f6eb2bca45751eb1a54860e"
+    },
+    {
+      "file": "r2-14-menu-night-highlight.png",
+      "bytes": 62255,
+      "sha256": "07f17980746b6b69f8a6f1b5e3f42cbcb23d2f3ddbb6a5a18631921ce943cc12"
+    },
+    {
+      "file": "r2-15-settings-night-saved-again.png",
+      "bytes": 61005,
+      "sha256": "40e8049700736dda1e2806dfc7130559b8eedceb40cb5fca15060d25f08d4e0d"
+    },
+    {
+      "file": "r2-16-restarted-new-night-pane.png",
+      "bytes": 23318,
+      "sha256": "a6e384712951674bb868b30b273e894b540731416ac05df6a161812eddf89167"
+    },
+    {
+      "file": "r2-17-night-again-output.png",
+      "bytes": 30648,
+      "sha256": "e43bb1908e1b1877cbb9cc99f073ecc369e283f1f0da4122a1f3c993a1d71444"
+    },
+    {
+      "file": "missing-r2/01-native-fallback.png",
+      "bytes": 16955,
+      "sha256": "f0700e6bc13fff1e8b466e1a5c1aebe52901250207776a695b4a12ee71556d66"
+    },
+    {
+      "file": "missing-r2/02-settings-unavailable.png",
+      "bytes": 61252,
+      "sha256": "f1d1bbfa8d23dd0c44379005633fb81f55e7ef2a3215388cbf7f40ee3aa83726"
+    },
+    {
+      "file": "missing-r2/03-redetected-ready.png",
+      "bytes": 61307,
+      "sha256": "64859aa6f423a8d56b234eba1e36a186f9ca20f3d3d8bf7596ea354b7a6b996f"
+    },
+    {
+      "file": "missing-r2/04-recovered-new-night-pane.png",
+      "bytes": 24383,
+      "sha256": "f3a0bcaeaf83cd5504224ad13bf2313123034f2dc1bdb276be1014f376873bb8"
+    },
+    {
+      "file": "missing-r2/05-recovered-night-output.png",
+      "bytes": 26539,
+      "sha256": "d2e38e703bc9501e34da108837acc9b4bab1557119e1e6465a19a0bc1bca503d"
+    },
+    {
+      "file": "spacex-r2/01-before-choice-night.png",
+      "bytes": 16836,
+      "sha256": "77847e434a0fe37244a96eab072e680677abd20e21baf49f99eb7fba4493b2d5"
+    },
+    {
+      "file": "spacex-r2/02-menu-spacex-highlight.png",
+      "bytes": 62344,
+      "sha256": "10ed540045bfae75385a54d20175d7d4f6d72182795ca858e4d015092686ddae"
+    },
+    {
+      "file": "spacex-r2/03-settings-spacex-saved.png",
+      "bytes": 61269,
+      "sha256": "e006b8526aff1bd97b1960b42c30552f0dd60b1478495b6374af1baef38d15e4"
+    },
+    {
+      "file": "spacex-r2/04-night-and-spacex-panes.png",
+      "bytes": 25177,
+      "sha256": "739e42155f667abde654ce3d39dcceff4b1336ebc5df889b460e4eb18e8b6a7b"
+    },
+    {
+      "file": "spacex-r2/05-spacex-zoomed-prompt.png",
+      "bytes": 22326,
+      "sha256": "b6d98a64ee8c6eac3a8d4b25458dac5b2bf33a3a14003f3e01427c067a9ffe6c"
+    },
+    {
+      "file": "spacex-r2/06-spacex-command-output.png",
+      "bytes": 28165,
+      "sha256": "e9b77f1ed205b129bf227f614cf93236e9e7d30eac5a570922c53c41c6f4dfd6"
+    },
+    {
+      "file": "spacex-r2/07-spacex-zoomed-output.png",
+      "bytes": 31472,
+      "sha256": "fb0498a383a2600723794a69a95e6ba5729e1318b5f713a8bf54306f920cdcc2"
+    }
+  ],
+  "status": "completed",
+  "passed": true,
+  "host_starship_version": "starship 1.27.0",
+  "host_starship_sha256": "73d5ce2a1ab59274d635fed9455dafa48a2f9c216932bc5a2fa35e8b1219377c",
+  "checks_passed": 260,
+  "finished_at": "2026-12-23T11:32:57.4023281+08:00"
+}

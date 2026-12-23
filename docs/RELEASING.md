@@ -1,6 +1,6 @@
 # 发布与更新源
 
-公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；最新公开预发布是 `v0.1.0-alpha.7`，对应 workspace 版本 `0.1.0-alpha.7`。本版由发布者在本机构建与打包、上传完整五资产并公开为 prerelease；已有完整同名资产时标签触发的 Release 工作流保留它们，不覆盖已验证的二进制。`v0.1.0-alpha.6` 可通过内置更新器升级；`alpha.1` 没有更新器，仍需手动首次替换。
+公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；最新公开预发布是 `v0.1.0-alpha.8`，对应 workspace 版本 `0.1.0-alpha.8`；前一版 `v0.1.0-alpha.7` 加入独立 PTY 多窗格，本版加入 Starship 预设（见 [alpha.8 发布说明](releases/v0.1.0-alpha.8.md)）。本版由发布者在本机构建与打包、上传完整五资产并公开为 prerelease；已有完整同名资产时标签触发的 Release 工作流保留它们，不覆盖已验证的二进制。`v0.1.0-alpha.7` 可通过内置更新器发现本版；`alpha.1` 没有更新器，仍需手动首次替换。
 
 ## 当前状态
 

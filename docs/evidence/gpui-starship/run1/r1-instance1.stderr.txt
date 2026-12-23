@@ -1,0 +1,30 @@
+[rustshell:gpui:event] starship probe_ready version=1.27.0 path=C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\starship.exe applied=true preset=night
+[rustshell:gpui:event] starship_prompt pane=1 preset=night profile=starship-ui
+[rustshell:gpui] started profile=starship-ui program=C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe pid=15572 size=80x24
+[rustshell:gpui] layout cols=114 rows=29 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] paste chars=28 bytes=28 bracketed=false written=true
+[rustshell:gpui:event] settings open rows=11
+[rustshell:gpui:event] starship probe_started
+[rustshell:gpui:event] starship probe_ready version=1.27.0 path=C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\starship.exe applied=true preset=night
+[rustshell:gpui:event] settings menu_toggle row=10 label=Starship 提示符 open=true
+[rustshell:gpui:event] starship preset_applied preset=mono pending_ready=true
+[rustshell:gpui:event] settings choose row=10 label=Starship 提示符 value=Mono · 冷白 saved=true
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] starship_prompt pane=2 preset=mono profile=starship-ui
+[rustshell:gpui:event] pane_spawned pane=2 profile=starship-ui pid=11000 size=80x24
+[rustshell:gpui:event] pane_split axis=horizontal pane=2 total=2
+[rustshell:gpui:event] pane_layout pane=1 cols=55 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=2 cols=55 rows=29 x=560.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] paste chars=26 bytes=26 bracketed=false written=true
+[rustshell:gpui:event] settings open rows=11
+[rustshell:gpui:event] starship probe_started
+[rustshell:gpui:event] starship probe_ready version=1.27.0 path=C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\starship.exe applied=true preset=mono
+[rustshell:gpui:event] settings menu_toggle row=10 label=Starship 提示符 open=true
+[rustshell:gpui:event] starship preset_applied preset=off pending_ready=false
+[rustshell:gpui:event] settings choose row=10 label=Starship 提示符 value=原生 · 原配置 saved=true
+[rustshell:gpui:event] settings close
+[rustshell:gpui:event] pane_spawned pane=3 profile=starship-ui pid=20188 size=80x24
+[rustshell:gpui:event] pane_split axis=horizontal pane=3 total=3
+[rustshell:gpui:event] pane_layout pane=2 cols=26 rows=29 x=280.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] pane_layout pane=3 cols=26 rows=29 x=280.0 y=656.0 cell_width=9.600 line_height=21.600
+[rustshell:gpui:event] paste chars=24 bytes=24 bracketed=false written=true

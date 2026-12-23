@@ -1,0 +1,72 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# RustShell Mono — the cool-white canvas and ink of the redesigned window,
+# without an orange fill. Panels keep the same geometry as Night so switching
+# presets feels like changing the paint, not learning another prompt.
+palette = "rustshell_mono"
+scan_timeout = 500
+# Match Night's cold-start budget so a busy Git status does not leak a warning
+# into either prompt style.
+command_timeout = 3000
+format = '[ RUSTSHELL ](fg:ink bg:cool bold) [ $directory ](fg:cool bg:panel bold)$git_branch$git_status$rust$nodejs$python$golang$java$cmd_duration $character'
+
+[palettes.rustshell_mono]
+ink = "#000000"
+canvas = "#000000"
+cool = "#f0f0fa"
+muted = "#a7a7b3"
+panel = "#18181d"
+red = "#f08a8a"
+
+[directory]
+format = "[ $path ]($style)"
+style = "fg:cool bg:panel bold"
+truncation_length = 3
+truncation_symbol = "…/"
+home_symbol = "~"
+use_os_path_sep = true
+
+[git_branch]
+format = "[ git:$branch ]($style)"
+style = "fg:muted bg:panel"
+truncation_length = 24
+truncation_symbol = "…"
+
+[git_status]
+format = "[ $all_status$ahead_behind ]($style)"
+style = "fg:cool bg:panel bold"
+ahead = "↑${count}"
+behind = "↓${count}"
+diverged = "±${ahead_count}/${behind_count}"
+up_to_date = ""
+
+[rust]
+format = "[ rs $version ]($style)"
+style = "fg:cool bg:panel bold"
+
+[nodejs]
+format = "[ node $version ]($style)"
+style = "fg:cool bg:panel bold"
+
+[python]
+format = "[ py $version ]($style)"
+style = "fg:cool bg:panel bold"
+
+[golang]
+format = "[ go $version ]($style)"
+style = "fg:cool bg:panel bold"
+
+[java]
+format = "[ java $version ]($style)"
+style = "fg:cool bg:panel bold"
+
+[cmd_duration]
+format = "[ $duration ]($style)"
+style = "fg:muted bg:panel"
+min_time = 500
+show_milliseconds = true
+
+[character]
+success_symbol = "[❯](fg:cool bold)"
+error_symbol = "[❯](fg:red bold)"
+vimcmd_symbol = "[❮](fg:muted)"

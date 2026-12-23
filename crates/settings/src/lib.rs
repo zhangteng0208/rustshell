@@ -82,6 +82,7 @@ pub struct Settings {
     pub auto_discover_profiles: bool,
     pub appearance: Appearance,
     pub terminal: TerminalSettings,
+    pub starship: StarshipSettings,
     pub profiles: Vec<Profile>,
 }
 
@@ -93,6 +94,7 @@ impl Default for Settings {
             auto_discover_profiles: true,
             appearance: Appearance::default(),
             terminal: TerminalSettings::default(),
+            starship: StarshipSettings::default(),
             profiles: Vec::new(),
         }
     }
@@ -248,6 +250,51 @@ impl Default for TerminalSettings {
             right_click_paste: false,
         }
     }
+}
+
+/// A prompt preset owned by RustShell. `Off` leaves the Profile completely
+/// untouched; the themed presets write only our managed Starship config and
+/// enter it for newly spawned supported PowerShell panes.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum StarshipPreset {
+    #[default]
+    Off,
+    Night,
+    Mono,
+    /// Monochrome slanted bars drawn from the SpaceX design tokens.
+    /// `orbit` was only a short-lived local preview id; it is read for
+    /// compatibility, while the canonical stored name is always `spacex`.
+    #[serde(rename = "spacex", alias = "orbit")]
+    SpaceX,
+}
+
+impl StarshipPreset {
+    pub const ALL: [Self; 4] = [Self::Off, Self::Night, Self::Mono, Self::SpaceX];
+
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Night => "night",
+            Self::Mono => "mono",
+            Self::SpaceX => "spacex",
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Off => "原生 · 原配置",
+            Self::Night => "Night · 品牌橙",
+            Self::Mono => "Mono · 冷白",
+            Self::SpaceX => "SpaceX · 黑白斜切",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct StarshipSettings {
+    pub preset: StarshipPreset,
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -716,6 +763,48 @@ mod tests {
         assert_eq!(reloaded.appearance.font_size, 17.0);
         assert!(reloaded.terminal.copy_on_select);
         assert!(!reloaded.terminal.right_click_paste);
+    }
+
+    #[test]
+    fn legacy_settings_default_starship_off_and_presets_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        fs::write(
+            &path,
+            r##"{"version":1,"terminal":{"cursor_style":"block"}}"##,
+        )
+        .unwrap();
+        let mut loaded = Settings::load(&path).unwrap();
+        assert_eq!(loaded.starship.preset, StarshipPreset::Off);
+        for (preset, id, label) in [
+            (StarshipPreset::Off, "off", "原生 · 原配置"),
+            (StarshipPreset::Night, "night", "Night · 品牌橙"),
+            (StarshipPreset::Mono, "mono", "Mono · 冷白"),
+            (StarshipPreset::SpaceX, "spacex", "SpaceX · 黑白斜切"),
+        ] {
+            assert_eq!(preset.id(), id);
+            assert_eq!(preset.label(), label);
+            loaded.starship.preset = preset;
+            loaded.save(&path).unwrap();
+            assert_eq!(Settings::load(&path).unwrap().starship.preset, preset);
+        }
+
+        // The earlier monochrome local draft already used `spacex`. An
+        // interim rounded-colour preview wrote `orbit`; both now load the
+        // monochrome SpaceX capsules, and both save under `spacex`.
+        for legacy_id in ["spacex", "orbit"] {
+            fs::write(
+                &path,
+                format!(r#"{{"version":1,"starship":{{"preset":"{legacy_id}"}}}}"#),
+            )
+            .unwrap();
+            let migrated = Settings::load(&path).unwrap();
+            assert_eq!(migrated.starship.preset, StarshipPreset::SpaceX);
+            migrated.save(&path).unwrap();
+            let saved: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+            assert_eq!(saved["starship"]["preset"], "spacex");
+        }
     }
 
     #[test]

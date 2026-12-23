@@ -71,9 +71,9 @@ pub fn settings_display_size(viewport_height: f32) -> f32 {
 /// compact mode still leaves room for the full headline and subtitle.
 pub fn settings_header_height(viewport_height: f32) -> f32 {
     if viewport_height < 700.0 {
-        120.0
+        108.0
     } else {
-        144.0
+        128.0
     }
 }
 
@@ -82,10 +82,10 @@ pub fn settings_natural_height(viewport_height: f32) -> f32 {
     let compact = viewport_height < 700.0;
     let panel = 2.0 * (SETTINGS_PANEL_PADDING + SETTINGS_PANEL_BORDER)
         + SETTINGS_GROUP_HEADER_HEIGHT
-        + 5.0 * SETTINGS_ROW_HEIGHT
-        + 5.0 * SETTINGS_ROW_GAP;
-    let body_bottom = if compact { 8.0 } else { 16.0 };
-    let footer = if compact { 63.0 } else { 75.0 };
+        + 6.0 * SETTINGS_ROW_HEIGHT
+        + 6.0 * SETTINGS_ROW_GAP;
+    let body_bottom = if compact { 4.0 } else { 16.0 };
+    let footer = if compact { 59.0 } else { 72.0 };
     settings_header_height(viewport_height)
         + panel
         + SETTINGS_UPDATE_GAP
@@ -215,8 +215,8 @@ mod tests {
         assert!(settings_sheet_width(1120.0) <= 1120.0 - 48.0);
         assert_eq!(settings_display_size(720.0), 56.0);
         assert_eq!(settings_display_size(660.0), 42.0);
-        assert_eq!(settings_header_height(720.0), 144.0);
-        assert_eq!(settings_header_height(660.0), 120.0);
+        assert_eq!(settings_header_height(720.0), 128.0);
+        assert_eq!(settings_header_height(660.0), 108.0);
         const {
             assert!(SETTINGS_CONTROL_SIZE >= 40.0);
             assert!(SETTINGS_CONTROL_SIZE < SETTINGS_ROW_HEIGHT);
@@ -229,44 +229,45 @@ mod tests {
 
     #[test]
     fn settings_dropdowns_stay_inside_the_sheet_and_viewport() {
-        // The update card makes the 720px sheet taller, leaving exactly enough
-        // room for the three theme choices below their trigger.
-        assert_eq!(settings_natural_height(720.0), 645.0);
-        let theme = settings_menu_placement(720.0, 469.0, 3);
+        // Six terminal rows grow the sheet, while the compact masthead/footer
+        // keep it within the 720px viewport. Theme has room for three choices.
+        assert_eq!(settings_natural_height(720.0), 680.0);
+        assert_eq!(settings_natural_height(660.0), 635.0);
+        assert!(settings_natural_height(660.0) <= settings_card_height(660.0));
+        let theme = settings_menu_placement(720.0, 453.0, 3);
         assert!(!theme.opens_above);
         assert_eq!(theme.visible, 3);
-        assert_eq!(theme.top, 506.5);
+        assert_eq!(theme.top, 473.0);
         assert!(theme.top >= settings_card_top(720.0) + 8.0);
         assert!(
             theme.top + 40.0 + 3.0 * 36.0 <= settings_card_top(720.0) + settings_card_height(720.0)
         );
 
-        // Twelve fonts flip above their family trigger and window to six
-        // fully visible rows instead of overflowing the bottom of the sheet.
-        let fonts = settings_menu_placement(720.0, 415.0, 12);
-        assert!(fonts.opens_above);
+        // Twelve fonts remain windowed to six fully visible rows.
+        let fonts = settings_menu_placement(720.0, 399.0, 12);
+        assert!(!fonts.opens_above);
         assert_eq!(fonts.visible, 6);
-        assert!((fonts.top - 140.5).abs() < 0.01);
+        assert_eq!(fonts.top, 419.0);
         assert!(fonts.top + 40.0 + 6.0 * 36.0 < 720.0);
 
-        // The centered sheet keeps its natural height when maximized, so the
-        // near-bottom menus still flip rather than painting past the footer.
-        let maximized = settings_menu_placement(1080.0, 415.0, 12);
+        // Near the bottom of the centered sheet, long menus flip above their
+        // trigger rather than painting past the footer.
+        let maximized = settings_menu_placement(1080.0, 760.0, 12);
         assert!(maximized.opens_above);
         assert_eq!(maximized.visible, 6);
         assert!(maximized.top > settings_card_top(1080.0));
 
         // The compact sheet still fits below its trigger at 660px; reducing
         // the window further flips it above instead of clipping the choices.
-        let compact = settings_menu_placement(660.0, 445.0, 3);
+        let compact = settings_menu_placement(660.0, 425.0, 3);
         assert!(!compact.opens_above);
         assert_eq!(compact.visible, 3);
-        assert_eq!(compact.top, 474.5);
+        assert_eq!(compact.top, 437.5);
         assert!(
             compact.top + 40.0 + 3.0 * 36.0
                 <= settings_card_top(660.0) + settings_card_height(660.0)
         );
-        let short = settings_menu_placement(600.0, 445.0, 3);
+        let short = settings_menu_placement(600.0, 425.0, 3);
         assert!(short.opens_above);
         assert_eq!(short.visible, 3);
         assert!(short.top >= settings_card_top(600.0));

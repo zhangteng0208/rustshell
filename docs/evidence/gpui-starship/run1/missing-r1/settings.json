@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "default_profile": "starship-ui",
+  "auto_discover_profiles": false,
+  "appearance": {
+    "font_family": "Maple Mono NF CN",
+    "font_size": 16,
+    "line_height": 1.35,
+    "padding": 12
+  },
+  "terminal": {
+    "scrollback": 10000,
+    "cursor_style": "block",
+    "cursor_blink": false,
+    "copy_on_select": false,
+    "right_click_paste": true
+  },
+  "starship": {
+    "preset": "night"
+  },
+  "profiles": [
+    {
+      "id": "starship-ui",
+      "name": "Starship UI",
+      "program": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-NoExit"
+      ],
+      "cwd": "E:\\RustShell\\target\\gpui-starship-alpha8-run1\\missing-r1",
+      "env": {
+        "RUSTSHELL_STARSHIP_FIXTURE": "kept"
+      }
+    }
+  ]
+}

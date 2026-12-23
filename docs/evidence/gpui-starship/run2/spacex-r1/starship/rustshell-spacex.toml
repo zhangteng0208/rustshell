@@ -1,0 +1,92 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# RustShell SpaceX — slanted parallelogram status bars, built from diagonal
+# Powerline Extra half-caps: a neutral palette from DESIGN-spacex.md, plus
+# one accent sampled from the RustShell logo (#fe7715) for Git status.
+# The orange parallelogram uses black ink; the other capsules stay neutral.
+palette = "rustshell_spacex"
+scan_timeout = 500
+command_timeout = 3000
+add_newline = false
+format = """
+$username$directory$git_branch$git_status$cmd_duration$rust$nodejs$python$golang$java$haskell$time
+$character"""
+
+[palettes.rustshell_spacex]
+ink = "#000000"
+on_primary = "#ffffff"
+on_primary_mute = "#f0f0fa"
+canvas_night = "#000000"
+canvas_light = "#ffffff"
+canvas_cool = "#f0f0fa"
+hairline_on_dark = "#3a3a3f"
+logo_orange = "#fe7715"
+
+[username]
+show_always = true
+format = '[](fg:canvas_light bg:canvas_night)[  $user ]($style)[](fg:canvas_light bg:canvas_night)'
+style_user = "fg:ink bg:canvas_light bold"
+style_root = "fg:ink bg:canvas_light bold"
+
+[directory]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $path ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+truncation_length = 3
+truncation_symbol = "…/"
+home_symbol = "~"
+use_os_path_sep = true
+
+[git_branch]
+format = ' [](fg:canvas_cool bg:canvas_night)[  $branch ]($style)[](fg:canvas_cool bg:canvas_night)'
+style = "fg:ink bg:canvas_cool bold"
+truncation_length = 20
+truncation_symbol = "…"
+
+[git_status]
+format = ' [](fg:logo_orange bg:canvas_night)[ $all_status$ahead_behind ]($style)[](fg:logo_orange bg:canvas_night)'
+style = "fg:ink bg:logo_orange bold"
+ahead = "↑${count}"
+behind = "↓${count}"
+diverged = "±${ahead_count}/${behind_count}"
+up_to_date = ""
+
+[cmd_duration]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $duration ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark"
+min_time = 500
+show_milliseconds = true
+
+[rust]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $version ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+
+[nodejs]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $version ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+
+[python]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $version ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+
+[golang]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $version ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+
+[java]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $version ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+
+[haskell]
+format = ' [](fg:hairline_on_dark bg:canvas_night)[  $version ]($style)[](fg:hairline_on_dark bg:canvas_night)'
+style = "fg:on_primary_mute bg:hairline_on_dark bold"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = ' [](fg:canvas_light bg:canvas_night)[  $time ]($style)[](fg:canvas_light bg:canvas_night)'
+style = "fg:ink bg:canvas_light bold"
+
+[character]
+success_symbol = "[❯](fg:on_primary bold)"
+error_symbol = "[❯](fg:on_primary bold)"
+vimcmd_symbol = "[❮](fg:on_primary_mute bold)"
