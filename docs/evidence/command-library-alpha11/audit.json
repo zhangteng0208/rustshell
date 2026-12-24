@@ -1,0 +1,2889 @@
+{
+  "schema": 1,
+  "task": "alpha.11 unified titlebar controls and command-library regression",
+  "status": "passed",
+  "captured_at_utc": "2026-12-24T06:59:41Z",
+  "release_binary": {
+    "path": "target/alpha11-release-target/release/rustshell-gpui.exe",
+    "bytes": 11505152,
+    "sha256": "639fb9e90074d745876306be4b7138b3a37c0018549a82d919da515add8a0e20",
+    "version_stdout": "RustShell GPUI 0.1.0-alpha.11",
+    "version_exit_code": 0,
+    "version_stderr_bytes": 0
+  },
+  "product_sources": [
+    {
+      "path": "apps/rustshell-gpui/src/commands.rs",
+      "bytes": 51161,
+      "sha256": "a9a38bbcadbc8a3192db9ae7b78350af3df810ee40ef14fe82d62b4cc4c2b9a7"
+    },
+    {
+      "path": "apps/rustshell-gpui/src/design.rs",
+      "bytes": 5657,
+      "sha256": "81e145e242da5bd704bf4ae9ac46cee88ae2a4d6ca37905b6f23770ee03880eb"
+    },
+    {
+      "path": "apps/rustshell-gpui/src/main.rs",
+      "bytes": 96133,
+      "sha256": "de73994c13db1f99386d7a9e04d53028db4fe4964af5afd1776a168778b40c99"
+    },
+    {
+      "path": "crates/settings/src/commands.rs",
+      "bytes": 13825,
+      "sha256": "0f712b8e128066d989de01900329804fcdd24d0782f553e820f07c2ad4165f2a"
+    },
+    {
+      "path": "crates/settings/src/lib.rs",
+      "bytes": 37652,
+      "sha256": "a8b09106b7ac808cdefc6965271ddf24e4ece0d0acdb2f405948afc328712ac1"
+    },
+    {
+      "path": "scripts/smoke-command-library.ps1",
+      "bytes": 25035,
+      "sha256": "664c7df4215dbf37c0187fac966aca5390efccaddae9352bb6980791b28e6010"
+    }
+  ],
+  "quality_gate": {
+    "fmt_exit_code": 0,
+    "fmt_empty_log": true,
+    "clippy_exit_code": 0,
+    "clippy_note": "Workspace all-targets clippy with -D warnings finished; the log retains third-party future-incompatibility notices.",
+    "release_build_exit_code": 0,
+    "default_tests_passed": 178,
+    "default_tests_failed": 0,
+    "default_tests_ignored": 1,
+    "test_result_counts_in_log_order": [
+      {
+        "passed": 62,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "passed": 48,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 1
+      },
+      {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "passed": 32,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "passed": 23,
+        "failed": 0,
+        "ignored": 0
+      }
+    ],
+    "logs": [
+      {
+        "path": "target/alpha11-checks/fmt-final.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "target/alpha11-checks/clippy-final.log",
+        "bytes": 5450,
+        "sha256": "1e0d04bd24d50a874521116b2c5b4a8a487c2c8c2faec822a52f7716eef8bc6c"
+      },
+      {
+        "path": "target/alpha11-checks/tests-final.log",
+        "bytes": 1857,
+        "sha256": "0fd46cfef7cd6b2f4dda754a30ca803e09f35d6a778f0b19e5c4d081b8d413b2"
+      },
+      {
+        "path": "target/alpha11-checks/build-after-minimize.log",
+        "bytes": 14509,
+        "sha256": "70413c0037a1f5eb191b90625ae6dc79f0229df40d9f088ac1fc75f6986b244d"
+      }
+    ]
+  },
+  "desktop_regression": [
+    {
+      "run": 1,
+      "status": "passed",
+      "started_at_utc": "2026-12-24T06:56:39.6371769Z",
+      "finished_at_utc": "2026-12-24T06:57:18.9500228Z",
+      "checks_passed": 52,
+      "checks_total": 52,
+      "commands_surviving_final_reload": [
+        {
+          "id": 1,
+          "command": "Get-Location"
+        }
+      ],
+      "physical_enter_ack": "enter-only",
+      "screenshots": [
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/01-idle.png",
+          "bytes": 16930,
+          "sha256": "c7f0481193dce927332da287bc45a645ab87420caca45365e171855066d01235",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/02-open-empty.png",
+          "bytes": 31512,
+          "sha256": "6fdb354d8dca301a2522cf18b47f65a22e26dc02179b04e3bab7b9cffe85f482",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/03-added.png",
+          "bytes": 38674,
+          "sha256": "195deacfcfa177b78b02938d50cb3a0f6aabcb8b5cf0800061cfad7c6d2961a1",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/04-filled-not-executed.png",
+          "bytes": 43980,
+          "sha256": "100f423d6be3e65a7ddc57acc4882bd32e376ca41c1137af541c5b7008cb9192",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/05-executed.png",
+          "bytes": 44824,
+          "sha256": "176157faf4eeff9c18be2bb055089fca9849323e76fc85ddc7b5bb94a993938a",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/06-reloaded.png",
+          "bytes": 38988,
+          "sha256": "6a75b5d24ca399065d15a702f9a7dae6a52a125cc3fb3d54572d5f86f76d06c7",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/07-delete-armed.png",
+          "bytes": 37907,
+          "sha256": "e489f9674bf3aa2aea50dc0b679c8a57515b4799c8a0dd5dd4eb296add82d19d",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/08-deleted.png",
+          "bytes": 30390,
+          "sha256": "c5f946f941b090218f981d77f80c0ecf47ab01cd8b75e4445b15c8f4e7b45d82",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/09-survivor-after-reload.png",
+          "bytes": 31130,
+          "sha256": "6c91d83814cf709c39b42de57b45d0cb6ca0f8998c468d507b01eccc7b495918",
+          "width": 1136,
+          "height": 729
+        }
+      ],
+      "archived_files": [
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/01-idle.png",
+          "bytes": 16930,
+          "sha256": "c7f0481193dce927332da287bc45a645ab87420caca45365e171855066d01235"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/02-open-empty.png",
+          "bytes": 31512,
+          "sha256": "6fdb354d8dca301a2522cf18b47f65a22e26dc02179b04e3bab7b9cffe85f482"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/03-added.png",
+          "bytes": 38674,
+          "sha256": "195deacfcfa177b78b02938d50cb3a0f6aabcb8b5cf0800061cfad7c6d2961a1"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/04-filled-not-executed.png",
+          "bytes": 43980,
+          "sha256": "100f423d6be3e65a7ddc57acc4882bd32e376ca41c1137af541c5b7008cb9192"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/05-executed.png",
+          "bytes": 44824,
+          "sha256": "176157faf4eeff9c18be2bb055089fca9849323e76fc85ddc7b5bb94a993938a"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/06-reloaded.png",
+          "bytes": 38988,
+          "sha256": "6a75b5d24ca399065d15a702f9a7dae6a52a125cc3fb3d54572d5f86f76d06c7"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/07-delete-armed.png",
+          "bytes": 37907,
+          "sha256": "e489f9674bf3aa2aea50dc0b679c8a57515b4799c8a0dd5dd4eb296add82d19d"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/08-deleted.png",
+          "bytes": 30390,
+          "sha256": "c5f946f941b090218f981d77f80c0ecf47ab01cd8b75e4445b15c8f4e7b45d82"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/09-survivor-after-reload.png",
+          "bytes": 31130,
+          "sha256": "6c91d83814cf709c39b42de57b45d0cb6ca0f8998c468d507b01eccc7b495918"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/after-delete-stderr.log",
+          "bytes": 679,
+          "sha256": "dd99c904bf98fc50ce8fbb8cba886eff0cb15ed1d75b03a0333c166f83096fb1"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/after-delete-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/commands.json",
+          "bytes": 115,
+          "sha256": "87d0ad38ce68713c1ec929e0286e044f680a9574f69f9e7063a90df1a92b8ce1"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/config.toml",
+          "bytes": 3753,
+          "sha256": "53803817c68c32024b71f5b90b99ab355cdc7f8b0d79827aee7133feda8fdcb3"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/first-stderr.log",
+          "bytes": 1389,
+          "sha256": "65b7eafc93ecc6783189dde4c27ae68d46e5fc9485bac74395d09c644f5e6e42"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/first-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/probe-ack.txt",
+          "bytes": 10,
+          "sha256": "8e718692ddd3d58508226f8022c56377db4b310ba2d30f65aaac24d673b467eb"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/reload-stderr.log",
+          "bytes": 796,
+          "sha256": "35c298b67cb3c45a6a6e31435d61a48d3ef31fabb7e9579e39df6094a72a8582"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/reload-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run1/result.json",
+          "bytes": 9087,
+          "sha256": "257df187fdfa7fd01b8c5262228e61eabcaa413bb5b324693967497199839bff"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "status": "passed",
+      "started_at_utc": "2026-12-24T06:57:19.5139954Z",
+      "finished_at_utc": "2026-12-24T06:57:58.6214320Z",
+      "checks_passed": 52,
+      "checks_total": 52,
+      "commands_surviving_final_reload": [
+        {
+          "id": 1,
+          "command": "Get-Location"
+        }
+      ],
+      "physical_enter_ack": "enter-only",
+      "screenshots": [
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/01-idle.png",
+          "bytes": 16946,
+          "sha256": "5e7452d40f156f799e7aad68eda6618c15a9c464a94cdd6d037e25cb753a2226",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/02-open-empty.png",
+          "bytes": 31531,
+          "sha256": "5cb26955cedfa4d387850dcc94e07485bc7f8d4505de6f94ec1b1e072825e4ae",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/03-added.png",
+          "bytes": 38704,
+          "sha256": "f0276a017ff748c5460c8ce55fec3b238f162ace9f669285e80b2636f3aa44b7",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/04-filled-not-executed.png",
+          "bytes": 44018,
+          "sha256": "29370151b476a163f0a8f5a549c3e8e588a7ba22360ee2f4876d37fa53cec00a",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/05-executed.png",
+          "bytes": 44868,
+          "sha256": "fa5db4671b261e27c8613cd620f36ab79b13193504fb2e6c5b5df2aac35a2a4b",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/06-reloaded.png",
+          "bytes": 38933,
+          "sha256": "60cf7175ebe0a93e47cb4d36dac4848436d8e1bbdc40aa9250a1b5dbf96324b1",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/07-delete-armed.png",
+          "bytes": 37860,
+          "sha256": "320a4ca354de07c3ea5b23d1c00c5a839a9902d92e36cffcfda4d4b46d0238e7",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/08-deleted.png",
+          "bytes": 30322,
+          "sha256": "bd73508f9412a7f567fc547f210fab8b8878091f1fb145127c68269b7ccd3964",
+          "width": 1136,
+          "height": 729
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/09-survivor-after-reload.png",
+          "bytes": 31132,
+          "sha256": "d21dac5e2cde393043f458f232eefa53c4fdc61d43e8f537961fd5116e23901e",
+          "width": 1136,
+          "height": 729
+        }
+      ],
+      "archived_files": [
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/01-idle.png",
+          "bytes": 16946,
+          "sha256": "5e7452d40f156f799e7aad68eda6618c15a9c464a94cdd6d037e25cb753a2226"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/02-open-empty.png",
+          "bytes": 31531,
+          "sha256": "5cb26955cedfa4d387850dcc94e07485bc7f8d4505de6f94ec1b1e072825e4ae"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/03-added.png",
+          "bytes": 38704,
+          "sha256": "f0276a017ff748c5460c8ce55fec3b238f162ace9f669285e80b2636f3aa44b7"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/04-filled-not-executed.png",
+          "bytes": 44018,
+          "sha256": "29370151b476a163f0a8f5a549c3e8e588a7ba22360ee2f4876d37fa53cec00a"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/05-executed.png",
+          "bytes": 44868,
+          "sha256": "fa5db4671b261e27c8613cd620f36ab79b13193504fb2e6c5b5df2aac35a2a4b"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/06-reloaded.png",
+          "bytes": 38933,
+          "sha256": "60cf7175ebe0a93e47cb4d36dac4848436d8e1bbdc40aa9250a1b5dbf96324b1"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/07-delete-armed.png",
+          "bytes": 37860,
+          "sha256": "320a4ca354de07c3ea5b23d1c00c5a839a9902d92e36cffcfda4d4b46d0238e7"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/08-deleted.png",
+          "bytes": 30322,
+          "sha256": "bd73508f9412a7f567fc547f210fab8b8878091f1fb145127c68269b7ccd3964"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/09-survivor-after-reload.png",
+          "bytes": 31132,
+          "sha256": "d21dac5e2cde393043f458f232eefa53c4fdc61d43e8f537961fd5116e23901e"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/after-delete-stderr.log",
+          "bytes": 679,
+          "sha256": "43a4e1be7e95381910f39f256ca368416284aba814dcb6ccdac953167bfcb369"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/after-delete-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/commands.json",
+          "bytes": 115,
+          "sha256": "87d0ad38ce68713c1ec929e0286e044f680a9574f69f9e7063a90df1a92b8ce1"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/config.toml",
+          "bytes": 3753,
+          "sha256": "53803817c68c32024b71f5b90b99ab355cdc7f8b0d79827aee7133feda8fdcb3"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/first-stderr.log",
+          "bytes": 1388,
+          "sha256": "527dd180476705c6d786d815ac1993ff8175dd3c8ab2b1881a1da26116b1d5da"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/first-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/probe-ack.txt",
+          "bytes": 10,
+          "sha256": "8e718692ddd3d58508226f8022c56377db4b310ba2d30f65aaac24d673b467eb"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/reload-stderr.log",
+          "bytes": 796,
+          "sha256": "8238fbf7e6a5941a31c0a02b4be07ca8f7d71d505c41140354e889243260fe15"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/reload-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library-alpha11/run2/result.json",
+          "bytes": 9087,
+          "sha256": "ce4554d2ae6b22be39e4cd581f4e5671409a9b3c3fa172791ebc84e39be654f3"
+        }
+      ]
+    }
+  ],
+  "physical_pointer_probe": {
+    "note": "Owned final release process, isolated config, real pointer, PrintWindow. Native maximize takes effect while the button is still held, so image 08 is 1904x1072 with the restore button pressed; release clears it in image 09. Minimize hides on release, then SW_RESTORE shows only hover in 24 and default after pointer leaves in 25.",
+    "script": {
+      "path": "docs/evidence/chrome-controls-alpha11/probe.ps1",
+      "bytes": 9093,
+      "sha256": "aa263a26e4b2093d439b1505822ee01bf57babdadc14001b2f1922d752699f15"
+    },
+    "logs": [
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/stderr.log",
+        "bytes": 1277,
+        "sha256": "93264eab529bc158f072c63e25a7c3958ea8179bcdebaab39ea40937bbc42ac7"
+      }
+    ],
+    "stdout_bytes": 0,
+    "events_confirmed": [
+      "maximize queued (normal to maximized)",
+      "restore queued (maximized to normal)",
+      "command panel opened with editing focus",
+      "command panel closed",
+      "minimize issued and the owned process later restored by the probe",
+      "close issued and the owned process exited"
+    ],
+    "fill_rgb_by_state": {
+      "default": [
+        0,
+        0,
+        0
+      ],
+      "hover": [
+        21,
+        21,
+        21
+      ],
+      "pressed": [
+        42,
+        42,
+        48
+      ]
+    },
+    "button_capture_geometry": {
+      "normal": {
+        "settings_update_minimize_maximize_close_top": 16,
+        "command_library_top": 83,
+        "left_formula": "1136 - 234 + 42 * slot; topslot 0..4, command-library uses slot 4"
+      },
+      "maximized": {
+        "settings_update_minimize_maximize_close_top": 23,
+        "command_library_top": 90,
+        "left_formula": "1904 - 234 + 42 * slot; topslot 0..4, command-library uses slot 4"
+      },
+      "button_width_height": [
+        34,
+        34
+      ],
+      "order": [
+        "settings",
+        "update",
+        "minimize",
+        "maximize",
+        "close",
+        "command-library"
+      ]
+    },
+    "pressed_palette_note": "Pressed interiors use the existing cool graphite #2a2a30, not warm orange; default and hover interiors are neutral grays. Only pressed controls contribute non-zero channel spread.",
+    "total_non_neutral_control_pixels": 13464,
+    "total_warm_chromatic_control_pixels": 0,
+    "total_legacy_orange_like_control_pixels": 0,
+    "screenshots": [
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/00-idle.png",
+        "bytes": 16658,
+        "sha256": "54dca846cc18dcbc9653b9ea79762f147acea9863f11811b36043489103e129f",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/01-rest.png",
+        "bytes": 16658,
+        "sha256": "54dca846cc18dcbc9653b9ea79762f147acea9863f11811b36043489103e129f",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/02-hover-settings.png",
+        "bytes": 17318,
+        "sha256": "6488c1b3c7f97c7e64cfb968039fd6a9e5b02cbc1cc91221583270b3487850bd",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 622,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/03-hover-update.png",
+        "bytes": 17377,
+        "sha256": "43db3fdd897b783d92021454fb3e46b3cfb0e99501c08f64ffceb31d1b1a28d4",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 640,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/04-hover-minimize.png",
+        "bytes": 17420,
+        "sha256": "8e2442ddb4639428aa184cce54b90b7522e2b18caa751f3679eef913a6ae0334",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 729,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/05-hover-maximize.png",
+        "bytes": 17359,
+        "sha256": "411889905254fe563ebab5bc5fe876e795da60f73567473c828f773a87274944",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 706,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/06-hover-close.png",
+        "bytes": 17281,
+        "sha256": "eb880f704dfdc563d781a423c1e5ab061bc9b30fef4bce095a303cb21f3f0b9c",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 688,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/07-hover-command-library.png",
+        "bytes": 16760,
+        "sha256": "b94292e46384522119d0d78adad18b11dc99b527bb25e313685f335f46d331d7",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 699,
+            "state": "hover",
+            "non_neutral_pixels": 182,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/08-active-maximize.png",
+        "bytes": 23187,
+        "sha256": "d1d11118999985897e5a943d1fb09f165a354dfbb3c8828b1e8c08ea2db0e4cb",
+        "width": 1904,
+        "height": 1072,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              1670,
+              23,
+              1704,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              1712,
+              23,
+              1746,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              1754,
+              23,
+              1788,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1796,
+              23,
+              1830,
+              57
+            ],
+            "dominant_rgb": [
+              42,
+              42,
+              48
+            ],
+            "dominant_count": 648,
+            "state": "pressed",
+            "non_neutral_pixels": 720,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1838,
+              23,
+              1872,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1838,
+              90,
+              1872,
+              124
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 919,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/09-maximized.png",
+        "bytes": 22405,
+        "sha256": "f4c276ac53e99dba63a6389dff8e00f7fee088c497ff7f991b8274d244628b8f",
+        "width": 1904,
+        "height": 1072,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              1670,
+              23,
+              1704,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              1712,
+              23,
+              1746,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              1754,
+              23,
+              1788,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1796,
+              23,
+              1830,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 910,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1838,
+              23,
+              1872,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1838,
+              90,
+              1872,
+              124
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 919,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/10-hover-maximize-restore.png",
+        "bytes": 23181,
+        "sha256": "6d1895a884a62644aa675d70bb21c24608ef5b4d8e93382db412854e0b29e201",
+        "width": 1904,
+        "height": 1072,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              1670,
+              23,
+              1704,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              1712,
+              23,
+              1746,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              1754,
+              23,
+              1788,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1796,
+              23,
+              1830,
+              57
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 648,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1838,
+              23,
+              1872,
+              57
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1838,
+              90,
+              1872,
+              124
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 919,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/11-restored.png",
+        "bytes": 16658,
+        "sha256": "54dca846cc18dcbc9653b9ea79762f147acea9863f11811b36043489103e129f",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/20-active-command-library.png",
+        "bytes": 31279,
+        "sha256": "bf32c8e48e7f485518d9c19ff79ff7700f10e01b157756c160b2bb3ba353d229",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              42,
+              42,
+              48
+            ],
+            "dominant_count": 553,
+            "state": "pressed",
+            "non_neutral_pixels": 645,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/21-open-drawer-hover-close.png",
+        "bytes": 31272,
+        "sha256": "db451b8eb6a78e7f9c02c702382dce2f5a52dc2202036ba7376dcfb3078dde1c",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 553,
+            "state": "hover",
+            "non_neutral_pixels": 146,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/22-closed-again.png",
+        "bytes": 16658,
+        "sha256": "54dca846cc18dcbc9653b9ea79762f147acea9863f11811b36043489103e129f",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/23-active-minimize.png",
+        "bytes": 17420,
+        "sha256": "7cc8bd0e53391d2e3fb003115f73c2868e7cd6d991f6685c3227514f317da090",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              42,
+              42,
+              48
+            ],
+            "dominant_count": 729,
+            "state": "pressed",
+            "non_neutral_pixels": 801,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/24-after-minimize-restore.png",
+        "bytes": 17420,
+        "sha256": "8e2442ddb4639428aa184cce54b90b7522e2b18caa751f3679eef913a6ae0334",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 729,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/25-rested-after-minimize.png",
+        "bytes": 16658,
+        "sha256": "54dca846cc18dcbc9653b9ea79762f147acea9863f11811b36043489103e129f",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 908,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      },
+      {
+        "path": "docs/evidence/chrome-controls-alpha11/26-hover-close.png",
+        "bytes": 17281,
+        "sha256": "eb880f704dfdc563d781a423c1e5ab061bc9b30fef4bce095a303cb21f3f0b9c",
+        "width": 1136,
+        "height": 729,
+        "buttons": [
+          {
+            "control": "settings",
+            "box_in_capture_xyxy": [
+              902,
+              16,
+              936,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 842,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "update",
+            "box_in_capture_xyxy": [
+              944,
+              16,
+              978,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 860,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "minimize",
+            "box_in_capture_xyxy": [
+              986,
+              16,
+              1020,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 949,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "maximize",
+            "box_in_capture_xyxy": [
+              1028,
+              16,
+              1062,
+              50
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 926,
+            "state": "default",
+            "non_neutral_pixels": 92,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "close",
+            "box_in_capture_xyxy": [
+              1070,
+              16,
+              1104,
+              50
+            ],
+            "dominant_rgb": [
+              21,
+              21,
+              21
+            ],
+            "dominant_count": 688,
+            "state": "hover",
+            "non_neutral_pixels": 148,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          },
+          {
+            "control": "command-library",
+            "box_in_capture_xyxy": [
+              1070,
+              83,
+              1104,
+              117
+            ],
+            "dominant_rgb": [
+              0,
+              0,
+              0
+            ],
+            "dominant_count": 881,
+            "state": "default",
+            "non_neutral_pixels": 130,
+            "warm_chromatic_pixels": 0,
+            "legacy_orange_like_pixels": 0
+          }
+        ]
+      }
+    ]
+  }
+}

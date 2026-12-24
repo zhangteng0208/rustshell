@@ -3,7 +3,7 @@ param(
     [string]$ResultDirectory = (Join-Path $PSScriptRoot '..\target\command-library-smoke')
 )
 
-# Real desktop regression for the floating command library. Every launched
+# Real desktop regression for the command library and its titlebar trigger. Every launched
 # process is owned by this run and receives an isolated --config directory.
 # The harness uses native input and screenshots; it does not inject terminal
 # bytes or edit the command file on behalf of the application.
@@ -143,6 +143,13 @@ public static class RustShellLibraryNative
         Thread.Sleep(230);
     }
 
+    public static void MoveLocal(IntPtr hWnd, int localX, int localY)
+    {
+        RECT rect = Bounds(hWnd);
+        if (!SetCursorPos(rect.L + localX, rect.T + localY))
+            throw new Exception("SetCursorPos failed for a relative move.");
+    }
+
     public static bool Capture(IntPtr hWnd, int width, int height, IntPtr hdc)
     {
         return PrintWindow(hWnd, hdc, 2);
@@ -210,6 +217,10 @@ function Start-OwnedApp([string]$Label, [int]$ExpectedCount) {
     $app = Get-OwnedApp
     Require "$Label/window-created" ($app.MainWindowHandle -ne [IntPtr]::Zero) "pid=$($app.Id)"
     if (-not [RustShellLibraryNative]::Focus($app.MainWindowHandle)) { throw "Could not focus the owned window for $Label." }
+    # Park the real pointer away from the titlebar and trigger so the idle
+    # screenshot does not accidentally capture hover feedback from a prior run.
+    [RustShellLibraryNative]::MoveLocal($app.MainWindowHandle, 300, 300)
+    Start-Sleep -Milliseconds 300
 }
 
 function Stop-OwnedApp([string]$Label) {
@@ -322,6 +333,14 @@ function Count-RegionColor([string]$ImagePath, [int]$Left, [int]$Top, [int]$Righ
     } finally { $bitmap.Dispose() }
 }
 
+function Get-Pixel([string]$ImagePath, [int]$X, [int]$Y) {
+    $bitmap = Get-InspectBitmap $ImagePath
+    try {
+        $pixel = $bitmap.GetPixel($X, $Y)
+        return @{ R = $pixel.R; G = $pixel.G; B = $pixel.B }
+    } finally { $bitmap.Dispose() }
+}
+
 try {
     $firstCommand = 'Get-Location'
     $ackCommand = "'enter-only' | Set-Content -LiteralPath '" + $ackPath.Replace("'", "''") + "' -NoNewline"
@@ -331,13 +350,45 @@ try {
     Require 'first/missing-library-not-created' (-not (Test-Path -LiteralPath $libraryPath)) $libraryPath
     Require 'first/config-created-in-isolation' (Test-Path -LiteralPath $configPath) $configPath
     Save-Shot '01-idle.png'
-    $idleOrange = Count-RegionColor (Join-Path $outDir '01-idle.png') 1000 88 1118 135 254 119 21
-    Require 'idle/floating-trigger-orange-icon' ($idleOrange -gt 5) "orange_pixels=$idleOrange"
+    $idleShot = Join-Path $outDir '01-idle.png'
+    # Logical trigger center is (1079, 99); the captured client content starts
+    # at (8, 1) inside the image. The circular 34px control uses the same
+    # night fill, hairline outline and white glyph as the window controls.
+    $idleFill = Get-Pixel $idleShot 1097 110
+    $idleOutline = Get-Pixel $idleShot 1087 83
+    Require 'idle/trigger-night-fill' ($idleFill.R -eq 0 -and $idleFill.G -eq 0 -and $idleFill.B -eq 0) "rgb=$($idleFill.R),$($idleFill.G),$($idleFill.B)"
+    Require 'idle/trigger-hairline-outline' ($idleOutline.R -eq 58 -and $idleOutline.G -eq 58 -and $idleOutline.B -eq 63) "rgb=$($idleOutline.R),$($idleOutline.G),$($idleOutline.B)"
+    $idleOrange = Count-RegionColor $idleShot 1020 68 1118 128 254 119 21
+    Require 'idle/no-legacy-orange-pill' ($idleOrange -eq 0) "orange_pixels=$idleOrange"
 
     # 2. Open the drawer and add two commands through real clipboard + Enter.
-    Click-Local 1065 109
+    $triggerX = 1087
+    $triggerY = 100
+    Click-Local $triggerX $triggerY
     Wait-Trace 'command_panel toggled open=true count=0 editing=true'
     Save-Shot '02-open-empty.png'
+    $openShot = Join-Path $outDir '02-open-empty.png'
+    $openFill = Get-Pixel $openShot 1097 110
+    $openOutline = Get-Pixel $openShot 1087 83
+    # Immediately after the real click the open trigger keeps the pressed
+    # feedback, shared with the other chrome controls (active fill + outline).
+    Require 'open/trigger-active-fill' ($openFill.R -eq 42 -and $openFill.G -eq 42 -and $openFill.B -eq 48) "rgb=$($openFill.R),$($openFill.G),$($openFill.B)"
+    Require 'open/trigger-active-outline' ($openOutline.R -eq 253 -and $openOutline.G -eq 253 -and $openOutline.B -eq 253) "rgb=$($openOutline.R),$($openOutline.G),$($openOutline.B)"
+    $openBright = 0
+    $openBitmap = Get-InspectBitmap $openShot
+    try {
+        for ($y = 88; $y -le 112; $y++) {
+            for ($x = 1076; $x -le 1110; $x++) {
+                $pixel = $openBitmap.GetPixel($x, $y)
+                if ($pixel.R -gt 180 -and $pixel.G -gt 180 -and $pixel.B -gt 180) { $openBright++ }
+            }
+        }
+    } finally { $openBitmap.Dispose() }
+    Require 'open/white-close-glyph' ($openBright -gt 100) "bright_pixels=$openBright"
+    Click-Local $triggerX $triggerY
+    Wait-Trace 'command_panel toggled open=false' 1 5000
+    Click-Local $triggerX $triggerY
+    Wait-Trace 'command_panel toggled open=true count=0 editing=true' 2 5000
     Click-Local 950 612
     Paste-Draft $firstCommand
     Wait-Trace ("command_draft pasted chars=$($firstCommand.Length) accepted=true")
@@ -383,7 +434,7 @@ try {
     Start-OwnedApp 'reload' 2
     $afterReload = Get-Content -Raw -Encoding UTF8 -LiteralPath $libraryPath | ConvertFrom-Json
     Require 'reload/file-unchanged' ($afterReload.next_id -eq 3 -and @($afterReload.commands).Count -eq 2 -and $afterReload.commands[1].command -ceq $ackCommand) 'two exact entries'
-    Click-Local 1065 109
+    Click-Local $triggerX $triggerY
     Wait-Trace 'command_panel toggled open=true count=2 editing=true'
     Save-Shot '06-reloaded.png'
     $deletePoint = Find-FirstDeleteCenter (Join-Path $outDir '06-reloaded.png')
@@ -416,7 +467,7 @@ try {
 
     # 6. The deletion itself is durable as well.
     Start-OwnedApp 'after-delete' 1
-    Click-Local 1065 109
+    Click-Local $triggerX $triggerY
     Wait-Trace 'command_panel toggled open=true count=1 editing=true'
     $finalFile = Read-Library
     Require 'after-delete/reloads-survivor-only' (@($finalFile.commands).Count -eq 1 -and $finalFile.commands[0].id -eq 1 -and $finalFile.commands[0].command -ceq $firstCommand) 'id=1 only'

@@ -33,8 +33,8 @@ use rustshell_term_core::Terminal;
 use crate::commands::CommandPanel;
 use crate::cursor::CursorBlinkState;
 use crate::design::{
-    CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CONTROL_OUTLINE, FONT_DISPLAY, HAIRLINE_ON_DARK,
-    NIGHT_CONTROL_ACTIVE, NIGHT_CONTROL_HOVER, ON_PRIMARY, ON_PRIMARY_MUTE,
+    CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CHROME_GLYPH_SIZE, CONTROL_OUTLINE, FONT_DISPLAY,
+    HAIRLINE_ON_DARK, ON_PRIMARY, ON_PRIMARY_MUTE, chrome_close_glyph, chrome_control,
 };
 use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
@@ -255,6 +255,14 @@ impl TitlebarHint {
             title: "设置".to_owned(),
             detail: "打开 config.toml，修改外观、终端和 Starship；保存后自动应用".to_owned(),
             shortcut: Some("Ctrl + ,"),
+        }
+    }
+
+    fn command_library() -> Self {
+        Self {
+            title: "命令库".to_owned(),
+            detail: "展开或收起右侧命令面板；点一下保存的命令即可填入当前终端".to_owned(),
+            shortcut: None,
         }
     }
 }
@@ -1953,44 +1961,18 @@ impl Render for Root {
                 ),
             )
             .child(brand);
-        // Both title-bar actions use embedded vector glyphs. Their hover hints
-        // carry the labels and explanations, leaving the bar free of prose.
-        // The sliders glyph is
-        // drawn from an embedded vector asset, so it needs no font or text.
+        // Every top-right action — settings, update, the window buttons here
+        // and the command library floating below — uses the same circular
+        // outline control from `design::chrome_control`. Labels live in the
+        // hover hints, leaving the chrome monochrome and free of prose.
         let settings_hint = TitlebarHint::settings();
         let update_hint = self.update_ui.tooltip();
-        let settings_button = div()
-            .id("config-trigger")
-            .flex()
-            .flex_row()
-            .items_center()
-            .flex_none()
-            .h(px(36.0))
-            .w(px(52.0))
-            .justify_center()
-            .mr(px(8.0))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(ON_PRIMARY))
-            .bg(rgb(CANVAS_NIGHT))
-            .cursor_pointer()
-            .text_color(rgb(ON_PRIMARY))
-            .hover(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_HOVER))
-                    .border_color(rgb(CANVAS_COOL))
-                    .text_color(rgb(ON_PRIMARY))
-            })
-            .active(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                    .border_color(rgb(ON_PRIMARY))
-            })
+        let settings_button = chrome_control("config-trigger")
             .child(
                 svg()
                     .path("icons/config.svg")
-                    .w(px(24.0))
-                    .h(px(24.0))
+                    .w(px(CHROME_GLYPH_SIZE))
+                    .h(px(CHROME_GLYPH_SIZE))
                     .text_color(rgb(ON_PRIMARY)),
             )
             .tooltip(move |_, cx| TitlebarHintView::into_any_view(settings_hint.clone(), cx))
@@ -2006,37 +1988,12 @@ impl Render for Root {
                     },
                 ),
             );
-        let update_button = div()
-            .id("update-trigger")
-            .flex()
-            .flex_row()
-            .items_center()
-            .flex_none()
-            .h(px(36.0))
-            .w(px(52.0))
-            .justify_center()
-            .mr(px(20.0))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(ON_PRIMARY))
-            .bg(rgb(CANVAS_NIGHT))
-            .cursor_pointer()
-            .text_color(rgb(ON_PRIMARY))
-            .hover(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_HOVER))
-                    .border_color(rgb(CANVAS_COOL))
-            })
-            .active(|style| {
-                style
-                    .bg(rgb(NIGHT_CONTROL_ACTIVE))
-                    .border_color(rgb(ON_PRIMARY))
-            })
+        let update_button = chrome_control("update-trigger")
             .child(
                 svg()
                     .path("icons/update.svg")
-                    .w(px(24.0))
-                    .h(px(24.0))
+                    .w(px(CHROME_GLYPH_SIZE))
+                    .h(px(CHROME_GLYPH_SIZE))
                     .text_color(rgb(if self.update_ui.busy() {
                         ON_PRIMARY_MUTE
                     } else {
@@ -2057,28 +2014,16 @@ impl Render for Root {
                     },
                 ),
             );
-        // Window controls share the monochrome system. They are compact
-        // circular outline buttons, never the old colored hover blocks.
-        let minimize = div()
-            .id("window-minimize")
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .w(px(34.0))
-            .h(px(34.0))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(HAIRLINE_ON_DARK))
-            .bg(rgb(CANVAS_NIGHT))
-            .hover(|style| style.bg(rgb(0x151515)).border_color(rgb(ON_PRIMARY_MUTE)))
-            .active(|style| style.bg(rgb(0x2a2a30)).border_color(rgb(ON_PRIMARY)))
-            .cursor_pointer()
-            .on_mouse_down(
+        // Window controls keep their native glyph shapes (a line, an outlined
+        // square and a cross) inside the shared circular outline.
+        // Minimize on release: the shared :active style clears on mouse-up, and
+        // hiding the window on mouse-down would leave no release to clear it.
+        let minimize = chrome_control("window-minimize")
+            .on_mouse_up(
                 MouseButton::Left,
                 cx.listener(
                     |root: &mut Root,
-                     _: &MouseDownEvent,
+                     _: &MouseUpEvent,
                      window: &mut Window,
                      cx: &mut Context<Self>| {
                         cx.stop_propagation();
@@ -2120,21 +2065,7 @@ impl Render for Root {
                 .border_1()
                 .border_color(rgb(ON_PRIMARY))
         };
-        let maximize = div()
-            .id("window-maximize")
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .w(px(34.0))
-            .h(px(34.0))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(HAIRLINE_ON_DARK))
-            .bg(rgb(CANVAS_NIGHT))
-            .hover(|style| style.bg(rgb(0x151515)).border_color(rgb(ON_PRIMARY_MUTE)))
-            .active(|style| style.bg(rgb(0x2a2a30)).border_color(rgb(ON_PRIMARY)))
-            .cursor_pointer()
+        let maximize = chrome_control("window-maximize")
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(
@@ -2149,21 +2080,7 @@ impl Render for Root {
                 ),
             )
             .child(maximize_glyph);
-        let close = div()
-            .id("window-close")
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .w(px(34.0))
-            .h(px(34.0))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(HAIRLINE_ON_DARK))
-            .bg(rgb(CANVAS_NIGHT))
-            .hover(|style| style.bg(rgb(0x151515)).border_color(rgb(ON_PRIMARY_MUTE)))
-            .active(|style| style.bg(rgb(0x2a2a30)).border_color(rgb(ON_PRIMARY)))
-            .cursor_pointer()
+        let close = chrome_control("window-close")
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(
@@ -2176,22 +2093,18 @@ impl Render for Root {
                     },
                 ),
             )
-            .child(
-                div()
-                    .font_family(FONT_DISPLAY)
-                    .text_size(px(21.0))
-                    .line_height(px(22.0))
-                    .font_weight(FontWeight::NORMAL)
-                    .text_color(rgb(ON_PRIMARY))
-                    .child("×"),
-            );
-        let window_controls = div()
+            .child(chrome_close_glyph());
+        // One evenly spaced action row: settings and update sit beside the
+        // three window buttons instead of floating in separate pill outlines.
+        let title_actions = div()
             .flex()
             .flex_row()
             .items_center()
             .flex_none()
             .gap(px(8.0))
             .pr(px(24.0))
+            .child(settings_button)
+            .child(update_button)
             .child(minimize)
             .child(maximize)
             .child(close);
@@ -2207,9 +2120,7 @@ impl Render for Root {
             .border_b_1()
             .border_color(rgb(HAIRLINE_ON_DARK))
             .child(drag_surface)
-            .child(settings_button)
-            .child(update_button)
-            .child(window_controls);
+            .child(title_actions);
         let mut config_banner = div()
             .id("config-status")
             .flex()

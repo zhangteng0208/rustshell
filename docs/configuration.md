@@ -1,6 +1,6 @@
 # RustShell 配置文件
 
-GPUI 新主线的配置是一份可直接编辑的 TOML 文件，不再使用窗内设置弹窗。编辑器保存后，应用在约 300 ms 内读取并校验变更；无需逐项点按钮或重启。此页描述公开预发布 `v0.1.0-alpha.10`（包含与 TOML 分开保存的命令库）；前一版 `v0.1.0-alpha.9` 引入中文热加载 TOML 与双图标标题栏，更早 `v0.1.0-alpha.8` 仍使用旧的弹窗。
+GPUI 新主线的配置是一份可直接编辑的 TOML 文件，不再使用窗内设置弹窗。编辑器保存后，应用在约 300 ms 内读取并校验变更；无需逐项点按钮或重启。此页描述公开预发布 `v0.1.0-alpha.11`（包含与 TOML 分开保存的命令库）；前一版 `v0.1.0-alpha.10` 引入命令库侧栏，`v0.1.0-alpha.9` 引入中文热加载 TOML 与双图标标题栏，更早 `v0.1.0-alpha.8` 仍使用旧的弹窗。
 
 ## 文件位置与打开方式
 
@@ -140,7 +140,7 @@ Profile 只影响**之后新开的窗格**或重启后的进程；正在执行�
 
 ## 命令库：与 TOML 分开保存
 
-公开预发布 `v0.1.0-alpha.10` 在主窗口终端区域右上方常驻「命令库」悬浮按钮。点击后右侧展开命令侧栏，同时缩窄终端工作区而不是把终端盖住；再次点击同一按钮或按 `Esc` 可收起。侧栏打开时，底部输入框自动进入单行编辑：可直接键入（含空格、符号与中文）、`Backspace` 删除末字符、`Ctrl+V` 粘贴单行文本、`Enter` 或「+ 添加」保存、`Esc` 取消未提交草稿。点击终端会把焦点还给终端，未提交草稿仍留在输入框。粘贴中的末尾换行会被移除，内部换行或控制字符会被拒绝。
+公开预发布 `v0.1.0-alpha.11` 在主窗口终端区域右上方常驻「命令库」入口。它与右上角的设置、更新及三个窗控共用 34×34 圆形描边样式：关闭侧栏时显示白色终端提示符 `>_`，展开时改为共享的关闭 `×` 符号；悬停与按下反馈也和窗控一致。设置、更新的滑杆与刷新仍为内嵌单色 SVG，其余符号使用同一居中布局的字形或描边。最小化在左键释放时触发，以便共享的按下态在窗口隐藏前清除。点击命令库入口后右侧展开命令侧栏，同时缩窄终端工作区而不是把终端盖住；再次点击同一按钮或按 `Esc` 可收起。侧栏打开时，底部输入框自动进入单行编辑：可直接键入（含空格、符号与中文）、`Backspace` 删除末字符、`Ctrl+V` 粘贴单行文本、`Enter` 或「+ 添加」保存、`Esc` 取消未提交草稿。点击终端会把焦点还给终端，未提交草稿仍留在输入框。粘贴中的末尾换行会被移除，内部换行或控制字符会被拒绝。
 
 新增命令会去除首尾空白；空命令、重复命令、超过 200 条或单条超过 4096 个字符会被拒绝。卡片按新增到旧排列，点击卡片正文会把该条命令写入当前活动窗格的命令行，保留可打印文本和空格，不附加回车或换行，也不自动执行。侧栏保持打开；随后物理按下的 `Enter` 或其它终端键走既有 PTY 键路径。若活动终端已结束或写入失败，侧栏显示对应提示，不声称已填入。
 
@@ -173,14 +173,16 @@ Profile 只影响**之后新开的窗格**或重启后的进程；正在执行�
   -ResultDirectory .\target\alpha9-release-run1
 ```
 
-公开预发布 `v0.1.0-alpha.10` 的 release 为 **11,529,728 字节**，SHA-256 `288F0C9BF37A205C64140A0F9EA3DD970D9D29BA486EF92A8DC5FB3C0C00DE1A`，`--version` 输出 `RustShell GPUI 0.1.0-alpha.10`。本地验证为 178 项默认单测通过、1 项资源压力测试 ignored，fmt、全目标 Clippy 和隔离 release 构建通过。命令库真实桌面回归使用下列独立目录，不以 alpha.9 配置烟测代替：
+公开预发布 `v0.1.0-alpha.11` 的 release 为 **11,505,152 字节**，SHA-256 `639FB9E90074D745876306BE4B7138B3A37C0018549A82D919DA515ADD8A0E20`，`--version` 输出 `RustShell GPUI 0.1.0-alpha.11`。本地验证为 178 项默认单测通过、1 项资源压力测试 ignored，fmt、全目标 Clippy 和隔离 release 构建通过。命令库入口与上方新圆控样式的真实桌面回归使用下列独立目录，不以早期 alpha.9 配置烟测代替：
 
 ```powershell
 .\scripts\smoke-command-library.ps1 `
-  -Executable .\target\alpha10-release-target\release\rustshell-gpui.exe `
-  -ResultDirectory .\target\alpha10-command-run1
+  -Executable .\target\alpha11-release-target\release\rustshell-gpui.exe `
+  -ResultDirectory .\target\alpha11-command-run1
 ```
 
-两次独立本地报告各 **47/47**、各 9 张 PNG：真实键盘添加两条，点击只填入而不自动执行，物理按 Enter 才生成 shell 回执；二次确认删除只移除目标，第三次启动读回幸存条目。证据见[命令库运行报告](evidence/command-library/run1/result.json)、[完整审计](evidence/command-library/audit.json)及[测试记录 §2.44](testing.md)。只读、损坏及写失败回滚由单测覆盖，真实 GUI 回归限于单机受控 Windows 桌面与隔离配置，不外推所有输入法、shell 或长期稳定性。完整发布资产与摘要见 [alpha.10 发布说明](releases/v0.1.0-alpha.10.md)。
+两次独立本地报告各 **52/52**、各 9 张 PNG：核对新圆形入口的默认/悬停/按下、旧橙色胶囊清零、再次点击开合与重新打开；并复核真实键盘添加两条、点击只填入而不自动执行、物理按 Enter 才生成 shell 回执、二次确认只删目标、第三次启动读回幸存条目。最终 release 的另一次受控指针截图核对六个按钮的默认/悬停/按下反馈、最大化/还原样式及最小化恢复后的按下态清除，详见[验证审计](evidence/command-library-alpha11/audit.json)及[测试记录 §2.45](testing.md)。只读、损坏及写失败回滚由单测覆盖，真实 GUI 回归限于单机受控 Windows 桌面与隔离配置，不外推所有输入法、shell 或长期稳定性。完整发布资产与摘要见 [alpha.11 发布说明](releases/v0.1.0-alpha.11.md)。
+
+历史 `v0.1.0-alpha.10` 的最终 release 为 **11,529,728 字节**，SHA-256 `288f0c9bf37a205c64140a0f9ea3dd970d9d29ba486ef92a8dc5fb3c0c00de1a`；当时命令库入口为 52×36 黑底白描边橙色提示符胶囊，两次真实桌面报告各 **47/47**。该版的行为回归与边界保留在[命令库运行报告](evidence/command-library/run1/result.json)、[历史审计](evidence/command-library/audit.json)、[测试记录 §2.44](testing.md)及 [alpha.10 发布说明](releases/v0.1.0-alpha.10.md)，不代表 alpha.11 的按钮外观或验证身份。
 
 更早 `v0.1.0-alpha.9` 的最终隔离 release 为 **11,340,800 字节**，SHA-256 `72d3de54aec1f93f06edc07c2bc1707b546ad9d51994bc0f380b12d5acbcf553`，其配置烟测保留两份各 69/69 的历史报告，详情见[测试记录 §2.43](testing.md)及 [alpha.9 发布说明](releases/v0.1.0-alpha.9.md)。

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "next_id": 3,
+  "commands": [
+    {
+      "id": 1,
+      "command": "Get-Location"
+    }
+  ]
+}

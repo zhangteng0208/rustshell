@@ -10,7 +10,6 @@ pub const CANVAS_COOL: u32 = 0xf0f0fa;
 pub const HAIRLINE_ON_DARK: u32 = 0x3a3a3f;
 pub const ON_PRIMARY: u32 = 0xffffff;
 pub const ON_PRIMARY_MUTE: u32 = 0xf0f0fa;
-pub const NIGHT_CONTROL_HOVER: u32 = 0x2b2b36;
 pub const NIGHT_CONTROL_ACTIVE: u32 = 0x3a3a47;
 pub const CONTROL_OUTLINE: u32 = 0x6b6b78;
 pub const BRAND_ORANGE: u32 = 0xfe7715;
@@ -25,6 +24,75 @@ pub const TEXT_MUTED_ON_DARK: u32 = 0xb8b8c4;
 /// unavailable. Terminal cells use the configured monospace family.
 pub const FONT_DISPLAY: &str = "Inter";
 pub const FONT_MONO: &str = "JetBrains Mono";
+
+/// Edge length of every circular action in the top-right chrome: settings,
+/// update, the command-library toggle and the three window buttons.
+pub const CHROME_CONTROL_SIZE: f32 = 34.0;
+/// Shared glyph box for the vector icons inside those controls.
+pub const CHROME_GLYPH_SIZE: f32 = 16.0;
+/// Hover and pressed fills shared by all circular chrome controls.
+pub const CHROME_CONTROL_HOVER: u32 = 0x151515;
+pub const CHROME_CONTROL_ACTIVE: u32 = 0x2a2a30;
+
+/// The single circular outline button used by every action in the top-right
+/// chrome. Callers add the glyph, hint and click handler; size, outline and
+/// hover/pressed feedback stay identical across all six actions.
+pub(crate) fn chrome_control(id: &'static str) -> gpui::Stateful<gpui::Div> {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .id(id)
+        .flex()
+        .flex_none()
+        .flex_row()
+        .items_center()
+        .justify_center()
+        .w(px(CHROME_CONTROL_SIZE))
+        .h(px(CHROME_CONTROL_SIZE))
+        .rounded(px(999.0))
+        .border_1()
+        .border_color(rgb(HAIRLINE_ON_DARK))
+        .bg(rgb(CANVAS_NIGHT))
+        .cursor_pointer()
+        .hover(|style| {
+            style
+                .bg(rgb(CHROME_CONTROL_HOVER))
+                .border_color(rgb(ON_PRIMARY_MUTE))
+        })
+        .active(|style| {
+            style
+                .bg(rgb(CHROME_CONTROL_ACTIVE))
+                .border_color(rgb(ON_PRIMARY))
+        })
+}
+
+/// The white monochrome "×" shared by the window close button and the open
+/// drawer state of the command-library control.
+pub(crate) fn chrome_close_glyph() -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .font_family(FONT_DISPLAY)
+        .text_size(px(21.0))
+        .line_height(px(22.0))
+        .font_weight(gpui::FontWeight::NORMAL)
+        .text_color(rgb(ON_PRIMARY))
+        .child("×")
+}
+
+/// The white terminal-prompt mark that identifies the collapsed command
+/// library. It uses the same monochrome treatment as the window glyphs.
+pub(crate) fn chrome_terminal_glyph() -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .font_family(FONT_MONO)
+        .text_size(px(13.0))
+        .line_height(px(16.0))
+        .font_weight(gpui::FontWeight::BOLD)
+        .text_color(rgb(ON_PRIMARY))
+        .child(">_")
+}
 
 #[cfg(test)]
 mod tests {
@@ -57,8 +125,11 @@ mod tests {
             (ON_PRIMARY, CANVAS_NIGHT),
             (ON_PRIMARY_MUTE, CANVAS_NIGHT_SOFT),
             (CANVAS_COOL, CANVAS_NIGHT_SOFT),
-            (ON_PRIMARY_MUTE, NIGHT_CONTROL_HOVER),
             (ON_PRIMARY, NIGHT_CONTROL_ACTIVE),
+            // Every top-right chrome action shares these two pressed states.
+            (ON_PRIMARY, CHROME_CONTROL_HOVER),
+            (ON_PRIMARY, CHROME_CONTROL_ACTIVE),
+            (ON_PRIMARY_MUTE, CHROME_CONTROL_HOVER),
             (TEXT_MUTED_ON_DARK, CANVAS_NIGHT_SOFT),
             (TEXT_MUTED_ON_DARK, COMMAND_SURFACE),
             (TEXT_MUTED_ON_DARK, COMMAND_INPUT),

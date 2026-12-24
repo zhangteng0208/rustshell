@@ -17,12 +17,12 @@ use rustshell_settings::commands::{
 };
 
 use crate::{
-    Root,
+    Root, TitlebarHint, TitlebarHintView,
     design::{
         BRAND_ORANGE, BRAND_ORANGE_ACTIVE, BRAND_ORANGE_HOVER, CANVAS_COOL, CANVAS_NIGHT,
         CANVAS_NIGHT_SOFT, COMMAND_INPUT, COMMAND_SURFACE, COMMAND_SURFACE_HOVER, CONTROL_OUTLINE,
         FONT_DISPLAY, FONT_MONO, HAIRLINE_ON_DARK, NIGHT_CONTROL_ACTIVE, ON_PRIMARY,
-        TEXT_MUTED_ON_DARK,
+        TEXT_MUTED_ON_DARK, chrome_close_glyph, chrome_control, chrome_terminal_glyph,
     },
     paste_bytes,
 };
@@ -32,7 +32,8 @@ pub(crate) const COMMAND_SIDEBAR_WIDTH: f32 = 332.0;
 /// Keep a usable terminal beside the drawer on narrower windows.
 const MIN_WORKSPACE_WIDTH: f32 = 240.0;
 const TOGGLE_TOP: f32 = 18.0;
-const TOGGLE_RIGHT: f32 = 18.0;
+/// Right edge lines up with the title-bar action row's 24 px inset.
+const TOGGLE_RIGHT: f32 = 24.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Feedback {
@@ -347,71 +348,24 @@ impl CommandPanel {
         });
     }
 
-    /// A compact floating pill on the right edge of the terminal. When the
-    /// drawer is open it sits over the drawer header and becomes its close
-    /// control, so it never floats over the list or the composer.
+    /// A compact floating button on the right edge of the terminal, built from
+    /// the same circular outline control as the title-bar buttons. Closed, it
+    /// shows the white terminal-prompt mark and opens the drawer; open, it
+    /// swaps to the shared close glyph and sits over the drawer header as its
+    /// close control, so it never floats over the list or the composer.
     pub(crate) fn render_trigger(&self, cx: &mut Context<Root>) -> AnyElement {
         let open = self.open;
         let content: AnyElement = if open {
-            div()
-                .font_family(FONT_DISPLAY)
-                .text_size(px(24.0))
-                .line_height(px(26.0))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(ON_PRIMARY))
-                .child("×")
-                .into_any_element()
+            chrome_close_glyph().into_any_element()
         } else {
-            div()
-                .flex()
-                .flex_row()
-                .items_center()
-                .gap(px(8.0))
-                .child(
-                    div()
-                        .font_family(FONT_MONO)
-                        .text_size(px(14.0))
-                        .line_height(px(18.0))
-                        .font_weight(FontWeight::BOLD)
-                        .text_color(rgb(BRAND_ORANGE))
-                        .child(">_"),
-                )
-                .child(
-                    div()
-                        .font_family(FONT_DISPLAY)
-                        .text_size(px(13.0))
-                        .line_height(px(18.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(CANVAS_COOL))
-                        .child("命令库"),
-                )
-                .into_any_element()
+            chrome_terminal_glyph().into_any_element()
         };
-        div()
-            .id("command-library-trigger")
+        chrome_control("command-library-trigger")
             .debug_selector(|| "command-library-trigger".into())
             .absolute()
             .top(px(TOGGLE_TOP))
             .right(px(TOGGLE_RIGHT))
-            .flex()
-            .flex_row()
-            .items_center()
-            .justify_center()
-            .flex_none()
-            .h(px(44.0))
-            .when(open, |button| button.w(px(44.0)))
-            .when(!open, |button| button.px(px(16.0)))
-            .rounded(px(999.0))
-            .border_1()
-            .border_color(rgb(if open { CONTROL_OUTLINE } else { ON_PRIMARY }))
-            .bg(rgb(CANVAS_NIGHT))
-            .cursor_pointer()
-            .hover(|style| {
-                style
-                    .bg(rgb(COMMAND_SURFACE_HOVER))
-                    .border_color(rgb(CANVAS_COOL))
-            })
-            .active(|style| style.bg(rgb(NIGHT_CONTROL_ACTIVE)))
+            .tooltip(|_, cx| TitlebarHintView::into_any_view(TitlebarHint::command_library(), cx))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|root, _, window, cx| {

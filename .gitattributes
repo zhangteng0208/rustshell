@@ -1,5 +1,4 @@
-* text=auto eol=lf
-*.png binary
-*.ttf binary
-*.rgba binary
-docs/evidence/gpui-starship/** -text
+# Keep archived verification captures byte-for-byte identical to the reviewed
+# originals: their SHA-256 values are recorded in the accompanying audit.
+docs/evidence/command-library-alpha11/** -text
+docs/evidence/chrome-controls-alpha11/** -text
