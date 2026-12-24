@@ -1453,6 +1453,26 @@ SpaceX 新分屏后的双窗格画面中，右窗格 `x=568..1120, y=65..719` �
 
 **归档、审阅与边界。** 最终回归原样归档在 [alpha.11 run1](evidence/command-library-alpha11/run1/result.json)／[run2](evidence/command-library-alpha11/run2/result.json)，窗口控制证据在 `docs/evidence/chrome-controls-alpha11`（19 PNG 加探针脚本与 stdout/stderr）。[审计清单](evidence/command-library-alpha11/audit.json) **78,782 字节**，SHA-256 `43ead097428d07bb318551f2ad10a1d86ab10bf267b62c28490906e95171b7c0`，逐文件核对正式原件与归档副本的字节数和摘要，并记录发布 exe、产品源、质量门、两轮报告、逐图按钮区域与探针日志；临时审计生成器不属于产品源码。已人工读取典型截图并核对按钮图标含义，但未对全部 19 张另做逐图审美签收。结论限于单一 Windows 桌面、100% DPI、默认暗色主题、受控最终 release 与所测真实键鼠切片；不逐主题、DPI、实体鼠标手感、IME、其他 Windows 版本或长时压力推广，也未验证签名。exe 未签名，缺口关闭前 M0 保持进行中。
 
+### 2.46 命令库面板说明字段、紧凑列表与圆控统一（alpha.12 冻结前样式候选）
+
+> 本节记录版本号与图标切换到 alpha.12 之前的同源样式候选；其 exe 身份仍是历史候选，最终发布件见 §2.47。
+
+**范围与实现。** 在 alpha.11 之后的工作区中，命令库模型升级为 `commands.json` 版本 2：条目可带可选单行 `description`（去首尾空白、最多 160 字符、拒绝控制字符、不参与去重，也不写入 PTY）。版本 1 文件加载时在内存升级且不改写磁盘，下一次成功保存时写入版本 2。面板新增第二个输入字段，`Tab` 在命令与说明之间切换，`Enter`（含 `Shift+Enter`）或底部 `+` 提交，说明为空时卡片显示「暂无说明」。卡片增加说明行，同时缩小卡片内边距、列表间距和滚动区内边距；卡片命令与说明各自限制为两行。卡片删除圆控和表单添加圆控改用 `design.rs::chrome_control`（与最小化、最大化相同外框、描边、悬停/按下反馈）；添加使用白色加号描边，删除使用共享圆框内的垃圾桶描边，确认时仅图标转为品牌橙色；点击行为、二次确认、草稿生命周期、只读错误与原子保存语义保持。使用边界见[配置指南](configuration.md#命令库与-toml-分开保存)。
+
+**源码冻结后的最终质量门。** `cargo fmt --all -- --check` 与 `cargo clippy --workspace --all-targets --locked --offline -- -D warnings` 退出码均为 0；Clippy 日志仅保留第三方 `proc-macro-error2 v2.0.1` 的 future-incompatibility 提示。`cargo test --workspace --locked --offline --quiet` 退出码 0，**181 passed / 0 failed / 1 ignored**：desktop 62、desktop config_cli 4、GPUI 49、pty 7、独立 pty-tests 2、settings 34、term-core 23；唯一 ignored 为既有 pty 资源压力测试。独立目标目录 `target/release-final` 的锁定离线 release 构建退出码 0，产物 `target/release-final/release/rustshell-gpui.exe`：**11,521,536 字节**，SHA-256 `C66D368BB315C3DFC8570B31DBB1524FD53D38AF13DD0DC7D89586C821B3A3DC`，`--version` 退出码 0、stdout `RustShell GPUI 0.1.0-alpha.11`（未提升版本号、未发布）。原始质量日志保存在 `target/command-redesign-qa/`，exe 身份与版本回执同目录留档；该 exe 是本地未发布候选，不是上面的 alpha.11 公开下载件，且整轮未提交或推送。
+
+**最终候选的真实桌面定向回归。** 用临时 Win32 指针探针在隔离 `--config target/command-redesign-live/config.toml` 上启动上述最终 exe，使用真实系统鼠标输入、键盘/系统剪贴板与真实 PowerShell PTY；不改日常 `%APPDATA%\RustShell`，不向其他运行窗口发输入。一次完整通过（退出码 0，`target/command-redesign-qa/release-probe.log`、`target/command-redesign-live/`）：六次添加覆盖鼠标 `+`、`Enter`、`Tab`、粘贴和带/不带说明、两行截断；新增 1–6 的状态与长度写入 trace，最终 `commands.json` 为版本 2、只保留 ID 1–5、`next_id=7`，其中 ID 5 的说明为空字符串、其余长度 10/13/12/32 字符。第一次点击删除圆控产生 `delete_armed id=6`（文件不变），第二次产生 `deleted id=6 count=5`；同时最大化/还原日志与窗口尺寸 `1888×1056`→`1136×729`、进程清理退出 0。探针曾因延迟的悬停提示遮挡底部添加圆控或干扰按下时序而只得到部分证据；这些轮次不计为通过，调整临时探针先移开再在提示延迟内完成按下后，最终 exe 上重新完整通过。
+
+**实际像素状态。** 对最终通过的截图核对同一色板：添加圆控默认内部 `rgb(0,0,0)`、悬停 `rgb(21,21,21)`、按下 `rgb(42,42,48)`，对应色域计数 733/717/717；删除圆控默认黑、悬停 `rgb(21,21,21)`、按下 `rgb(42,42,48)`，对应计数 691/675/675。同一 exe 标题栏最小化与最大化悬停内部也是 `rgb(21,21,21)`（729/706 像素），且两组控件直接共用 `chrome_control`。第一次删除点击后垃圾桶图标出现橙色并保留圆控结构，第二次点击移除条目；取消确认由面板状态机单测覆盖。探针截图是 `target/` 下的临时验收物，不纳入版本库，不声称为逐图审美审阅；未做真实 GUI 写盘失败注入、任意 IME、其他 DPI/主题矩阵，这些边界沿用既有单测并保留为未覆盖。
+
+### 2.47 alpha.12 最终发布件：Rust Signal 图标、质量门与隔离桌面回归
+
+**版本与门禁。** 工作区版本统一为 `0.1.0-alpha.12`；源冻结后记录 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet`，退出码均为 0（`target/alpha12-qa/gates.exit`、`fmt.log`、`clippy.log`、`test.log`）。默认测试 **181 passed / 0 failed / 1 ignored**，唯一忽略为既有 pty 资源压力测试；Clippy 仅保留第三方 `proc-macro-error2 v2.0.1` 的 future-incompatibility 提示。独立 `CARGO_TARGET_DIR=target/alpha12-release-target` 的锁定离线 release 构建退出 0（`target/alpha12-qa/release-build.exit`、`release-build.log`），产物 `target/alpha12-release-target/release/rustshell-gpui.exe` 为 **10,755,584 字节**，SHA-256 `5eba587e2289adab68573990b36cf317233c2b5e28c27de4ee28982cb6e2dbf2`；`--version` 退出 0 并输出 `RustShell GPUI 0.1.0-alpha.12`。上述门禁与身份只对应这一份最终源和 exe。
+
+**最终 release 的图标资源。** 用 `System.Drawing.Icon.ExtractAssociatedIcon` 的临时探针从最终 exe 提取图标为 `target/alpha12-qa/extracted-release-icon.png`（1630 字节）；其 SHA-256 与调试件 `target/alpha12-qa/extracted-debug-icon.png` 相同，为 `4C8018DC9B6DC43203209A6E87F5D728F841C3BF4358C8EEE206922D96A22E12`。以最终 exe 和隔离配置 `target/alpha12-qa/release-live-icon/config.toml` 启动，记录 `target/alpha12-qa/release-live-icon.log`，窗口实拍 `target/alpha12-qa/release-live-icon/00-idle.png`；从实拍裁出的标题栏放大核对图 `target/alpha12-qa/release-titlebar-brand-3x.png` 可见左侧圆形深色品牌位、白色 RUSTSHELL 字样与由内嵌资源绘制的标识。原压缩包内 PNG/ICO 已复制进 `assets/branding` 与 GPUI 资源目录，应用运行时仍从 exe 和内嵌资源加载，不依赖外部路径。
+
+**最终 release 的受控桌面回归。** 用 `target/command-redesign-probe.ps1` 对上述同哈希 exe 在隔离 `--config target/command-redesign-live/config.toml` 下发送真实系统指针/键盘与系统剪贴板输入：窗口从 `1136×729` 最大化到客户区 `1888×1056` 后恢复 `1136×729`，进程正常退出 0；空库启动后六次添加均成功（鼠标 `+`、`Tab`、`Enter`、有无说明与两行截断），第一次删除点击产生 `delete_armed id=6`，第二次产生 `deleted id=6 count=5`。最终隔离库读回为版本 2，仅保留 ID 1–5、`next_id=7`，说明长度 10/13/12/32 与空说明均保留。最终通过记录 `target/alpha12-qa/release-command-probe-rerun.log`，截图为 `target/command-redesign-live/00`–`16`。同一 exe 的首次探针运行中第二次系统鼠标按下没有产生应用事件，该轮未删除并留档 `target/alpha12-qa/delete-flicker-run1`，未计为通过；相同脚本复跑成功，未将一次输入时序异常记为压力稳定性结论。探针产物只留 `target/`，不纳入版本库；本切片不覆盖高 DPI、多显示器、任意 IME、写盘失败注入或长时间交互压力。
+
 ## 9. 尚未测量的项目
 
 - 显示扫描输出/光子到光子时延、GPU 栅格化与呈现耗时、VSync/掉帧、稳定负载帧时、设备丢失与恢复、不同驱动矩阵。

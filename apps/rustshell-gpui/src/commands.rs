@@ -13,16 +13,16 @@ use gpui::{
 };
 use rustshell_settings::commands::{
     COMMAND_LIBRARY_FILE_NAME, CommandLibrary, CommandLibraryError, MAX_COMMAND_CHARS,
-    SavedCommand, command_library_path,
+    MAX_DESCRIPTION_CHARS, SavedCommand, command_library_path,
 };
 
 use crate::{
     Root, TitlebarHint, TitlebarHintView,
     design::{
-        BRAND_ORANGE, BRAND_ORANGE_ACTIVE, BRAND_ORANGE_HOVER, CANVAS_COOL, CANVAS_NIGHT,
-        CANVAS_NIGHT_SOFT, COMMAND_INPUT, COMMAND_SURFACE, COMMAND_SURFACE_HOVER, CONTROL_OUTLINE,
-        FONT_DISPLAY, FONT_MONO, HAIRLINE_ON_DARK, NIGHT_CONTROL_ACTIVE, ON_PRIMARY,
-        TEXT_MUTED_ON_DARK, chrome_close_glyph, chrome_control, chrome_terminal_glyph,
+        BRAND_ORANGE, CANVAS_COOL, CANVAS_NIGHT_SOFT, COMMAND_INPUT, COMMAND_SURFACE,
+        COMMAND_SURFACE_HOVER, CONTROL_OUTLINE, FONT_DISPLAY, FONT_MONO, HAIRLINE_ON_DARK,
+        NIGHT_CONTROL_ACTIVE, ON_PRIMARY, TEXT_MUTED_ON_DARK, chrome_close_glyph, chrome_control,
+        chrome_delete_glyph, chrome_plus_glyph, chrome_terminal_glyph,
     },
     paste_bytes,
 };
@@ -48,6 +48,24 @@ pub(crate) enum DeleteAction {
     Deleted(SavedCommand),
 }
 
+/// The composer has two single-line fields. Descriptions are optional and
+/// exist only in the library UI; inserting a command still writes its command
+/// text alone to the active terminal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum EditorField {
+    Command,
+    Description,
+}
+
+impl EditorField {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Command => "command",
+            Self::Description => "description",
+        }
+    }
+}
+
 /// View state for the drawer plus the last valid in-memory library snapshot.
 pub(crate) struct CommandPanel {
     library: CommandLibrary,
@@ -58,7 +76,9 @@ pub(crate) struct CommandPanel {
     /// inserting a command the drawer stays open for browsing while the next
     /// Enter belongs to the terminal.
     editing: bool,
+    active_field: EditorField,
     draft: String,
+    description_draft: String,
     pending_delete: Option<u64>,
     feedback: Option<Feedback>,
     scroll: ScrollHandle,
@@ -100,7 +120,9 @@ impl CommandPanel {
             storage_error,
             open: false,
             editing: false,
+            active_field: EditorField::Command,
             draft: String::new(),
+            description_draft: String::new(),
             pending_delete: None,
             feedback: None,
             scroll: ScrollHandle::new(),
@@ -123,12 +145,14 @@ impl CommandPanel {
             // A damaged file leaves the composer visibly read-only. The
             // terminal shortcuts remain available while browsing the error.
             self.editing = self.storage_error.is_none();
+            self.active_field = EditorField::Command;
         } else {
             self.editing = false;
             // Cancellation on close makes reopening predictable; browsing an
             // open drawer never clears a draft. Clicking the terminal only
             // blurs the editor and preserves it.
             self.draft.clear();
+            self.description_draft.clear();
         }
         self.open
     }
@@ -141,11 +165,30 @@ impl CommandPanel {
         }
     }
 
+    #[cfg(test)]
     fn activate(&mut self) {
+        self.activate_field(EditorField::Command);
+    }
+
+    fn activate_field(&mut self, field: EditorField) {
         if self.storage_error.is_none() {
             self.editing = true;
+            self.active_field = field;
             self.pending_delete = None;
         }
+    }
+
+    /// Tab moves between the command and optional description without
+    /// submitting, mirroring a compact two-field form.
+    fn switch_field(&mut self) -> EditorField {
+        if self.editing && self.storage_error.is_none() {
+            self.active_field = match self.active_field {
+                EditorField::Command => EditorField::Description,
+                EditorField::Description => EditorField::Command,
+            };
+            self.pending_delete = None;
+        }
+        self.active_field
     }
 
     /// Blur the composer without discarding what the user typed. Used when
@@ -159,21 +202,41 @@ impl CommandPanel {
         if !self.editing || self.storage_error.is_some() {
             return false;
         }
+        let field = self.active_field;
+        let (current_len, max_chars) = match field {
+            EditorField::Command => (self.draft.chars().count(), MAX_COMMAND_CHARS),
+            EditorField::Description => (
+                self.description_draft.chars().count(),
+                MAX_DESCRIPTION_CHARS,
+            ),
+        };
         if text.is_empty() || text.chars().any(char::is_control) {
             self.feedback = Some(Feedback {
-                message: "命令仅支持单行可见文本".into(),
+                message: match field {
+                    EditorField::Command => "命令仅支持单行可见文本",
+                    EditorField::Description => "说明仅支持单行可见文本",
+                }
+                .into(),
                 error: true,
             });
             return false;
         }
-        if self.draft.chars().count() + text.chars().count() > MAX_COMMAND_CHARS {
+        if current_len + text.chars().count() > max_chars {
             self.feedback = Some(Feedback {
-                message: format!("单条命令最多 {MAX_COMMAND_CHARS} 个字符"),
+                message: match field {
+                    EditorField::Command => format!("单条命令最多 {MAX_COMMAND_CHARS} 个字符"),
+                    EditorField::Description => {
+                        format!("命令说明最多 {MAX_DESCRIPTION_CHARS} 个字符")
+                    }
+                },
                 error: true,
             });
             return false;
         }
-        self.draft.push_str(text);
+        match field {
+            EditorField::Command => self.draft.push_str(text),
+            EditorField::Description => self.description_draft.push_str(text),
+        }
         self.pending_delete = None;
         self.feedback = None;
         true
@@ -186,12 +249,16 @@ impl CommandPanel {
         if !self.editing || self.storage_error.is_some() {
             return Err("命令库当前只读".into());
         }
+        let noun = match self.active_field {
+            EditorField::Command => "命令",
+            EditorField::Description => "说明",
+        };
         let candidate = text.trim_end_matches(['\r', '\n']);
         if candidate.is_empty() {
-            return Err("剪贴板中没有可粘贴的命令".into());
+            return Err(format!("剪贴板中没有可粘贴的{noun}"));
         }
         if candidate.chars().any(char::is_control) {
-            let message = "仅支持单行命令；多行或控制字符未粘贴".to_owned();
+            let message = format!("仅支持单行{noun}；多行或控制字符未粘贴");
             self.feedback = Some(Feedback {
                 message: message.clone(),
                 error: true,
@@ -212,7 +279,11 @@ impl CommandPanel {
         if !self.editing || self.storage_error.is_some() {
             return false;
         }
-        if self.draft.pop().is_some() {
+        let removed = match self.active_field {
+            EditorField::Command => self.draft.pop(),
+            EditorField::Description => self.description_draft.pop(),
+        };
+        if removed.is_some() {
             self.pending_delete = None;
             self.feedback = None;
             true
@@ -227,9 +298,11 @@ impl CommandPanel {
         if !self.editing {
             return None;
         }
-        let discarded = self.draft.chars().count();
+        let discarded = self.draft.chars().count() + self.description_draft.chars().count();
         self.draft.clear();
+        self.description_draft.clear();
         self.editing = false;
+        self.active_field = EditorField::Command;
         self.pending_delete = None;
         self.feedback = None;
         Some(discarded)
@@ -247,7 +320,10 @@ impl CommandPanel {
             return Err(CommandLibraryError::Invalid(message));
         }
         let before = self.library.clone();
-        let entry = match self.library.add(&self.draft) {
+        let entry = match self
+            .library
+            .add_with_description(&self.draft, &self.description_draft)
+        {
             Ok(entry) => entry,
             Err(error) => {
                 self.feedback = Some(Feedback {
@@ -271,6 +347,8 @@ impl CommandPanel {
             return Err(error);
         }
         self.draft.clear();
+        self.description_draft.clear();
+        self.active_field = EditorField::Command;
         self.pending_delete = None;
         self.editing = true;
         self.feedback = Some(Feedback {
@@ -380,29 +458,38 @@ impl CommandPanel {
     fn render_entry(&self, entry: &SavedCommand, cx: &mut Context<Root>) -> AnyElement {
         let id = entry.id;
         let confirming = self.pending_delete == Some(id);
-        let delete_label = if confirming { "确认删除" } else { "删除" };
-        let delete_colors = if confirming {
-            (BRAND_ORANGE, BRAND_ORANGE, CANVAS_NIGHT)
+        let delete_hint = TitlebarHint::command_delete(confirming);
+        let description = if entry.description.is_empty() {
+            "暂无说明"
         } else {
-            (CANVAS_NIGHT_SOFT, HAIRLINE_ON_DARK, TEXT_MUTED_ON_DARK)
+            entry.description.as_str()
         };
         div()
             .id(("command-card", id as usize))
             .debug_selector(move || format!("command-card-{id}"))
             .flex()
-            .flex_col()
+            .flex_row()
             .flex_none()
+            .items_center()
             .gap(px(8.0))
-            .p(px(12.0))
-            .rounded(px(12.0))
+            .p(px(10.0))
+            .rounded(px(10.0))
             .border_1()
-            .border_color(rgb(HAIRLINE_ON_DARK))
+            .border_color(rgb(if confirming {
+                BRAND_ORANGE
+            } else {
+                HAIRLINE_ON_DARK
+            }))
             .bg(rgb(COMMAND_SURFACE))
             .cursor_pointer()
-            .hover(|style| {
+            .hover(move |style| {
                 style
                     .bg(rgb(COMMAND_SURFACE_HOVER))
-                    .border_color(rgb(CONTROL_OUTLINE))
+                    .border_color(rgb(if confirming {
+                        BRAND_ORANGE
+                    } else {
+                        CONTROL_OUTLINE
+                    }))
             })
             .active(|style| style.bg(rgb(NIGHT_CONTROL_ACTIVE)))
             .on_mouse_down(
@@ -414,94 +501,51 @@ impl CommandPanel {
             )
             .child(
                 div()
-                    .w_full()
-                    .font_family(FONT_MONO)
-                    .text_size(px(13.0))
-                    .line_height(px(20.0))
-                    .text_color(rgb(CANVAS_COOL))
-                    .child(entry.command.clone()),
-            )
-            .child(
-                div()
                     .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .gap(px(8.0))
+                    .flex_col()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .gap(px(2.0))
                     .child(
                         div()
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .gap(px(6.0))
-                            .min_w(px(0.0))
-                            .flex_1()
-                            .font_family(FONT_DISPLAY)
-                            .text_size(px(11.0))
-                            .line_height(px(16.0))
-                            .text_color(rgb(TEXT_MUTED_ON_DARK))
-                            .child(
-                                div()
-                                    .flex_none()
-                                    .w(px(5.0))
-                                    .h(px(5.0))
-                                    .rounded(px(999.0))
-                                    .bg(rgb(BRAND_ORANGE)),
-                            )
-                            .child(format!("#{:02} · 点击填入", entry.id)),
+                            .w_full()
+                            .font_family(FONT_MONO)
+                            .text_size(px(13.0))
+                            .line_height(px(18.0))
+                            .text_color(rgb(CANVAS_COOL))
+                            .line_clamp(2)
+                            .child(entry.command.clone()),
                     )
                     .child(
                         div()
-                            .id(("command-delete", id as usize))
-                            .debug_selector(move || format!("command-delete-{id}"))
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .justify_center()
-                            .flex_none()
-                            .h(px(44.0))
-                            .px(px(14.0))
-                            .rounded(px(999.0))
-                            .border_1()
-                            .border_color(rgb(delete_colors.1))
-                            .bg(rgb(delete_colors.0))
-                            .cursor_pointer()
+                            .w_full()
                             .font_family(FONT_DISPLAY)
                             .text_size(px(12.0))
-                            .line_height(px(16.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(delete_colors.2))
-                            .hover(|style| {
-                                if confirming {
-                                    style
-                                        .bg(rgb(BRAND_ORANGE_HOVER))
-                                        .border_color(rgb(BRAND_ORANGE_HOVER))
-                                        .text_color(rgb(CANVAS_NIGHT))
-                                } else {
-                                    style
-                                        .bg(rgb(COMMAND_SURFACE_HOVER))
-                                        .border_color(rgb(BRAND_ORANGE))
-                                        .text_color(rgb(BRAND_ORANGE))
-                                }
-                            })
-                            .active(|style| {
-                                if confirming {
-                                    style
-                                        .bg(rgb(BRAND_ORANGE_ACTIVE))
-                                        .border_color(rgb(BRAND_ORANGE_ACTIVE))
-                                } else {
-                                    style.bg(rgb(NIGHT_CONTROL_ACTIVE))
-                                }
-                            })
-                            .on_mouse_down(
-                                MouseButton::Left,
-                                cx.listener(move |root, _, _, cx| {
-                                    cx.stop_propagation();
-                                    root.delete_saved_command(id, cx);
-                                }),
-                            )
-                            .child(delete_label),
+                            .line_height(px(17.0))
+                            .text_color(rgb(TEXT_MUTED_ON_DARK))
+                            .line_clamp(2)
+                            .child(description.to_owned()),
                     ),
+            )
+            .child(
+                // Add and delete use the exact same circular outline control
+                // as minimize/maximize. Only the delete glyph is accented
+                // while confirmation is armed.
+                chrome_control(("command-delete", id as usize))
+                    .debug_selector(move || format!("command-delete-{id}"))
+                    .tooltip(move |_, cx| TitlebarHintView::into_any_view(delete_hint.clone(), cx))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |root, _, _, cx| {
+                            cx.stop_propagation();
+                            root.delete_saved_command(id, cx);
+                        }),
+                    )
+                    .child(chrome_delete_glyph(if confirming {
+                        BRAND_ORANGE
+                    } else {
+                        ON_PRIMARY
+                    })),
             )
             .into_any_element()
     }
@@ -579,8 +623,8 @@ impl CommandPanel {
             .min_h(px(0.0))
             .overflow_y_scroll()
             .track_scroll(&self.scroll)
-            .gap(px(10.0))
-            .p(px(20.0));
+            .gap(px(6.0))
+            .p(px(14.0));
         if let Some(error) = &self.storage_error {
             list = list.child(
                 div()
@@ -679,42 +723,98 @@ impl CommandPanel {
         }
 
         let blocked = self.storage_error.is_some();
-        let can_add = !blocked && !self.draft.trim().is_empty();
         let editing = self.editing && !blocked;
-        let (input_text, input_color) = if self.draft.is_empty() {
-            if editing {
-                ("▌".to_owned(), BRAND_ORANGE)
+        let command_active = editing && self.active_field == EditorField::Command;
+        let description_active = editing && self.active_field == EditorField::Description;
+        let command_active_empty = command_active && self.draft.is_empty();
+        let (command_text, command_color) = if self.draft.is_empty() {
+            if command_active {
+                (String::new(), CANVAS_COOL)
             } else {
                 (
                     "输入命令，例如 git status --short".to_owned(),
                     TEXT_MUTED_ON_DARK,
                 )
             }
-        } else if editing {
+        } else if command_active {
             (format!("{}▌", self.draft), CANVAS_COOL)
         } else {
             (self.draft.clone(), TEXT_MUTED_ON_DARK)
         };
-        let (add_bg, add_border, add_text) = if can_add {
-            (BRAND_ORANGE, BRAND_ORANGE, CANVAS_NIGHT)
+        let description_active_empty = description_active && self.description_draft.is_empty();
+        let (description_text, description_color) = if self.description_draft.is_empty() {
+            if description_active {
+                (String::new(), CANVAS_COOL)
+            } else {
+                (
+                    "说明（可选），例如：查看当前工作树".to_owned(),
+                    TEXT_MUTED_ON_DARK,
+                )
+            }
+        } else if description_active {
+            (format!("{}▌", self.description_draft), CANVAS_COOL)
         } else {
-            (COMMAND_SURFACE_HOVER, HAIRLINE_ON_DARK, TEXT_MUTED_ON_DARK)
+            (self.description_draft.clone(), TEXT_MUTED_ON_DARK)
+        };
+        // Keep the hint visible beside the caret while a field is focused.
+        // The orange caret and border show focus; the muted hint stays
+        // visually distinct from text the user has actually entered.
+        let command_content: AnyElement = if command_active_empty {
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(px(2.0))
+                .child(div().flex_none().text_color(rgb(BRAND_ORANGE)).child("▌"))
+                .child(
+                    div()
+                        .min_w(px(0.0))
+                        .text_color(rgb(TEXT_MUTED_ON_DARK))
+                        .child("输入命令，例如 git status --short"),
+                )
+                .into_any_element()
+        } else {
+            div()
+                .text_color(rgb(command_color))
+                .child(command_text)
+                .into_any_element()
+        };
+        let description_content: AnyElement = if description_active_empty {
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(px(2.0))
+                .child(div().flex_none().text_color(rgb(BRAND_ORANGE)).child("▌"))
+                .child(
+                    div()
+                        .min_w(px(0.0))
+                        .text_color(rgb(TEXT_MUTED_ON_DARK))
+                        .child("说明（可选），例如：查看当前工作树"),
+                )
+                .into_any_element()
+        } else {
+            div()
+                .text_color(rgb(description_color))
+                .child(description_text)
+                .into_any_element()
         };
         let (status, status_error) = if blocked {
             ("只读 · 请先处理原文件".to_owned(), true)
         } else if let Some(feedback) = &self.feedback {
             (feedback.message.clone(), feedback.error)
         } else {
-            ("点击命令填入当前命令行".to_owned(), false)
+            ("点击命令填入 · 说明仅供识别".to_owned(), false)
         };
+        let add_hint = TitlebarHint::command_add();
         let composer = div()
             .flex()
             .flex_col()
             .flex_none()
-            .gap(px(10.0))
-            .px(px(20.0))
-            .pt(px(14.0))
-            .pb(px(16.0))
+            .gap(px(8.0))
+            .px(px(14.0))
+            .pt(px(12.0))
+            .pb(px(14.0))
             .border_t_1()
             .border_color(rgb(HAIRLINE_ON_DARK))
             .child(
@@ -755,9 +855,9 @@ impl CommandPanel {
                             .child(if blocked {
                                 "原文件只读"
                             } else if editing {
-                                "Enter 添加 · Esc 取消"
+                                "Tab 切换 · Enter 添加"
                             } else {
-                                "点击输入框添加"
+                                "点击字段填写"
                             }),
                     ),
             )
@@ -766,43 +866,75 @@ impl CommandPanel {
                     .id("command-draft")
                     .debug_selector(|| "command-draft".into())
                     .w_full()
-                    .min_h(px(76.0))
-                    .max_h(px(124.0))
+                    .min_h(px(44.0))
+                    .max_h(px(76.0))
                     .overflow_hidden()
-                    .px(px(12.0))
-                    .py(px(10.0))
-                    .rounded(px(12.0))
+                    .px(px(10.0))
+                    .py(px(8.0))
+                    .rounded(px(10.0))
                     .border_1()
-                    .border_color(rgb(if editing {
+                    .border_color(rgb(if command_active {
                         BRAND_ORANGE
+                    } else if blocked {
+                        TEXT_MUTED_ON_DARK
                     } else {
-                        if blocked {
-                            TEXT_MUTED_ON_DARK
-                        } else {
-                            HAIRLINE_ON_DARK
-                        }
+                        HAIRLINE_ON_DARK
                     }))
                     .bg(rgb(COMMAND_INPUT))
                     .font_family(FONT_MONO)
                     .text_size(px(13.0))
-                    .line_height(px(20.0))
-                    .text_color(rgb(input_color))
+                    .line_height(px(18.0))
+                    .text_color(rgb(command_color))
                     .when(!blocked, |input| input.cursor_pointer())
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(|root, _, window, cx| {
                             cx.stop_propagation();
-                            root.activate_command_draft(window, cx);
+                            root.activate_command_field(EditorField::Command, window, cx);
                         }),
                     )
-                    .child(input_text),
+                    .child(command_content),
+            )
+            .child(
+                div()
+                    .id("command-description-draft")
+                    .debug_selector(|| "command-description-draft".into())
+                    .w_full()
+                    .min_h(px(36.0))
+                    .max_h(px(54.0))
+                    .overflow_hidden()
+                    .px(px(10.0))
+                    .py(px(7.0))
+                    .rounded(px(10.0))
+                    .border_1()
+                    .border_color(rgb(if description_active {
+                        BRAND_ORANGE
+                    } else if blocked {
+                        TEXT_MUTED_ON_DARK
+                    } else {
+                        HAIRLINE_ON_DARK
+                    }))
+                    .bg(rgb(COMMAND_INPUT))
+                    .font_family(FONT_DISPLAY)
+                    .text_size(px(12.0))
+                    .line_height(px(17.0))
+                    .text_color(rgb(description_color))
+                    .when(!blocked, |input| input.cursor_pointer())
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|root, _, window, cx| {
+                            cx.stop_propagation();
+                            root.activate_command_field(EditorField::Description, window, cx);
+                        }),
+                    )
+                    .child(description_content),
             )
             .child(
                 div()
                     .flex()
                     .flex_row()
                     .items_center()
-                    .gap(px(10.0))
+                    .gap(px(8.0))
                     .child(
                         div()
                             .flex_1()
@@ -820,45 +952,12 @@ impl CommandPanel {
                             .child(status),
                     )
                     .child(
-                        div()
-                            .id("command-add")
+                        // Both composer actions share the native circle, outline
+                        // and hover/pressed tokens with minimize/maximize.
+                        chrome_control("command-add")
                             .debug_selector(|| "command-add".into())
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .justify_center()
-                            .flex_none()
-                            .h(px(44.0))
-                            .px(px(18.0))
-                            .rounded(px(999.0))
-                            .border_1()
-                            .border_color(rgb(add_border))
-                            .bg(rgb(add_bg))
-                            .cursor_pointer()
-                            .font_family(FONT_DISPLAY)
-                            .text_size(px(13.0))
-                            .line_height(px(18.0))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(add_text))
-                            .hover(|style| {
-                                if can_add {
-                                    style
-                                        .bg(rgb(BRAND_ORANGE_HOVER))
-                                        .border_color(rgb(BRAND_ORANGE_HOVER))
-                                        .text_color(rgb(CANVAS_NIGHT))
-                                } else {
-                                    style.border_color(rgb(CONTROL_OUTLINE))
-                                }
-                            })
-                            .active(|style| {
-                                if can_add {
-                                    style
-                                        .bg(rgb(BRAND_ORANGE_ACTIVE))
-                                        .border_color(rgb(BRAND_ORANGE_ACTIVE))
-                                        .text_color(rgb(CANVAS_NIGHT))
-                                } else {
-                                    style.bg(rgb(NIGHT_CONTROL_ACTIVE))
-                                }
+                            .tooltip(move |_, cx| {
+                                TitlebarHintView::into_any_view(add_hint.clone(), cx)
                             })
                             .on_mouse_down(
                                 MouseButton::Left,
@@ -867,10 +966,9 @@ impl CommandPanel {
                                     root.submit_command_draft(window, cx);
                                 }),
                             )
-                            .child("+ 添加"),
+                            .child(chrome_plus_glyph()),
                     ),
             );
-
         div()
             .id("command-sidebar")
             .debug_selector(|| "command-sidebar".into())
@@ -940,12 +1038,22 @@ impl Root {
         cx.notify();
     }
 
-    pub(crate) fn activate_command_draft(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn activate_command_field(
+        &mut self,
+        field: EditorField,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.command_panel.storage_error.is_some() {
             return;
         }
-        self.command_panel.activate();
+        self.command_panel.activate_field(field);
         self.focus_handle.focus(window);
+        eprintln!(
+            "[rustshell:gpui:event] command_panel field={} editing={}",
+            field.name(),
+            self.command_panel.editing
+        );
         cx.notify();
     }
 
@@ -954,9 +1062,10 @@ impl Root {
         match self.command_panel.add_draft() {
             Ok((entry, count)) => {
                 eprintln!(
-                    "[rustshell:gpui:event] command_library added id={} chars={} count={count}",
+                    "[rustshell:gpui:event] command_library added id={} chars={} count={count} desc_chars={}",
                     entry.id,
-                    entry.command.chars().count()
+                    entry.command.chars().count(),
+                    entry.description.chars().count()
                 );
             }
             Err(error) => {
@@ -1031,14 +1140,17 @@ impl Root {
             return;
         };
         let chars = text.chars().count();
+        let field = self.command_panel.active_field.name();
         let outcome = self.command_panel.paste_text(&text);
         if let Err(error) = &outcome {
             eprintln!(
-                "[rustshell:gpui:event] command_draft paste_rejected chars={chars} error={}",
+                "[rustshell:gpui:event] command_draft paste_rejected field={field} chars={chars} error={}",
                 error.replace(['\r', '\n'], " ")
             );
         } else {
-            eprintln!("[rustshell:gpui:event] command_draft pasted chars={chars} accepted=true");
+            eprintln!(
+                "[rustshell:gpui:event] command_draft pasted field={field} chars={chars} accepted=true"
+            );
         }
         cx.notify();
     }
@@ -1066,6 +1178,16 @@ impl Root {
             self.submit_command_draft_for_key(cx);
             return true;
         }
+        if key == "tab" && !ctrl && !alt && !platform {
+            let field = self.command_panel.switch_field();
+            eprintln!(
+                "[rustshell:gpui:event] command_panel field={} editing={}",
+                field.name(),
+                self.command_panel.editing
+            );
+            cx.notify();
+            return true;
+        }
         if key == "backspace" && !ctrl && !alt && !platform {
             if self.command_panel.backspace() {
                 cx.notify();
@@ -1088,7 +1210,8 @@ impl Root {
                 cx.notify();
             } else {
                 eprintln!(
-                    "[rustshell:gpui:event] command_draft input_rejected errors={}",
+                    "[rustshell:gpui:event] command_draft input_rejected field={} errors={}",
+                    self.command_panel.active_field.name(),
                     self.command_panel
                         .feedback
                         .as_ref()
@@ -1103,9 +1226,10 @@ impl Root {
     fn submit_command_draft_for_key(&mut self, cx: &mut Context<Self>) {
         match self.command_panel.add_draft() {
             Ok((entry, count)) => eprintln!(
-                "[rustshell:gpui:event] command_library added id={} chars={} count={count} source=keyboard",
+                "[rustshell:gpui:event] command_library added id={} chars={} count={count} source=keyboard desc_chars={}",
                 entry.id,
-                entry.command.chars().count()
+                entry.command.chars().count(),
+                entry.description.chars().count()
             ),
             Err(error) => eprintln!(
                 "[rustshell:gpui:event] command_library add_rejected error={}",
@@ -1173,24 +1297,66 @@ mod tests {
     }
 
     #[test]
+    fn description_field_is_optional_local_and_shares_the_draft_lifecycle() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut panel = panel_at(&directory);
+        panel.toggle();
+        assert!(panel.append_typed("git log --oneline"));
+        assert_eq!(panel.switch_field(), EditorField::Description);
+        assert!(panel.editing);
+        assert!(panel.append_typed("查看最近提交"));
+        assert!(!panel.append_typed("bad\nline"));
+        assert_eq!(panel.description_draft, "查看最近提交");
+        assert!(panel.backspace());
+        assert_eq!(panel.description_draft, "查看最近提");
+        assert!(panel.paste_text("交记录\r\n").is_ok());
+        assert_eq!(panel.description_draft, "查看最近提交记录");
+        assert_eq!(panel.draft, "git log --oneline");
+        // Clicking the terminal keeps both unfinished values. Reactivating
+        // by click puts the caret back in the command field.
+        panel.leave_editor();
+        assert_eq!(panel.switch_field(), EditorField::Description);
+        assert!(panel.paste_text("ignored").is_err());
+        panel.activate();
+        assert_ne!(panel.active_field, EditorField::Description);
+        assert_eq!(panel.draft, "git log --oneline");
+        assert_eq!(panel.description_draft, "查看最近提交记录");
+        let discarded = panel.draft.chars().count() + panel.description_draft.chars().count();
+        assert_eq!(panel.cancel_draft(), Some(discarded));
+        assert!(panel.draft.is_empty() && panel.description_draft.is_empty());
+        assert!(!panel.editing);
+        assert!(!directory.path().join(COMMAND_LIBRARY_FILE_NAME).exists());
+    }
+
+    #[test]
     fn add_commits_trimmed_command_and_selection_returns_it_without_newline() {
         let directory = tempfile::tempdir().unwrap();
         let mut panel = panel_at(&directory);
         panel.toggle();
         assert!(panel.append_typed("  git status --short  "));
+        assert_eq!(panel.switch_field(), EditorField::Description);
+        assert!(panel.append_typed("  查看当前工作树  "));
         let (entry, count) = panel.add_draft().unwrap();
         assert_eq!(
-            (entry.id, entry.command.as_str(), count),
-            (1, "git status --short", 1)
+            (
+                entry.id,
+                entry.command.as_str(),
+                entry.description.as_str(),
+                count
+            ),
+            (1, "git status --short", "查看当前工作树", 1)
         );
         assert!(
             panel.draft.is_empty(),
             "successful add clears only the composer"
         );
+        assert!(panel.description_draft.is_empty());
+        assert_ne!(panel.active_field, EditorField::Description);
         assert!(panel.editing, "the next command can be typed immediately");
         assert!(panel.feedback.as_ref().is_some_and(|f| !f.error));
         let on_disk = CommandLibrary::load(&panel.path).unwrap();
         assert_eq!(on_disk.commands(), panel.library.commands());
+        assert_eq!(on_disk.commands()[0].description, "查看当前工作树");
         assert_eq!(
             panel.prepare_insert(1).as_deref(),
             Some("git status --short")
@@ -1279,6 +1445,23 @@ mod tests {
         assert!(panel.paste_text(&max).is_ok());
         assert!(!panel.append_typed("x"));
         assert_eq!(panel.draft.chars().count(), MAX_COMMAND_CHARS);
+        // The limit is independent per field: the description accepts its
+        // own quota and rejects overflow without changing the text.
+        assert_eq!(panel.switch_field(), EditorField::Description);
+        let max_description = "说".repeat(MAX_DESCRIPTION_CHARS);
+        assert!(panel.paste_text(&max_description).is_ok());
+        assert_eq!(
+            panel.description_draft.chars().count(),
+            MAX_DESCRIPTION_CHARS
+        );
+        assert!(!panel.append_typed("x"));
+        assert_eq!(panel.description_draft, max_description);
+        assert!(panel.backspace());
+        assert!(panel.append_typed("x"));
+        assert_eq!(
+            panel.description_draft,
+            format!("{}x", "说".repeat(MAX_DESCRIPTION_CHARS - 1))
+        );
         assert_eq!(printable_command_text("space", None).as_deref(), Some(" "));
         assert_eq!(
             printable_command_text("a", Some("你")).as_deref(),

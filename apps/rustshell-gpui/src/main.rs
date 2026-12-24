@@ -265,6 +265,30 @@ impl TitlebarHint {
             shortcut: None,
         }
     }
+
+    fn command_add() -> Self {
+        Self {
+            title: "添加命令".to_owned(),
+            detail: "点击添加当前命令；说明可选，只用于识别，不会发送到终端".to_owned(),
+            shortcut: Some("Enter"),
+        }
+    }
+
+    fn command_delete(confirming: bool) -> Self {
+        if confirming {
+            Self {
+                title: "确认删除".to_owned(),
+                detail: "再次点击移除这条命令；保存失败时原命令库保持不变".to_owned(),
+                shortcut: None,
+            }
+        } else {
+            Self {
+                title: "删除命令".to_owned(),
+                detail: "第一次点击仅进入确认；再次点击才从命令库移除".to_owned(),
+                shortcut: None,
+            }
+        }
+    }
 }
 
 struct TitlebarHintView(TitlebarHint);

@@ -13,8 +13,6 @@ pub const ON_PRIMARY_MUTE: u32 = 0xf0f0fa;
 pub const NIGHT_CONTROL_ACTIVE: u32 = 0x3a3a47;
 pub const CONTROL_OUTLINE: u32 = 0x6b6b78;
 pub const BRAND_ORANGE: u32 = 0xfe7715;
-pub const BRAND_ORANGE_HOVER: u32 = 0xff9347;
-pub const BRAND_ORANGE_ACTIVE: u32 = 0xe9670d;
 pub const COMMAND_SURFACE: u32 = 0x141419;
 pub const COMMAND_SURFACE_HOVER: u32 = 0x202028;
 pub const COMMAND_INPUT: u32 = 0x111116;
@@ -37,7 +35,7 @@ pub const CHROME_CONTROL_ACTIVE: u32 = 0x2a2a30;
 /// The single circular outline button used by every action in the top-right
 /// chrome. Callers add the glyph, hint and click handler; size, outline and
 /// hover/pressed feedback stay identical across all six actions.
-pub(crate) fn chrome_control(id: &'static str) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn chrome_control(id: impl Into<gpui::ElementId>) -> gpui::Stateful<gpui::Div> {
     use gpui::{div, prelude::*, px, rgb};
 
     div()
@@ -94,6 +92,94 @@ pub(crate) fn chrome_terminal_glyph() -> gpui::Div {
         .child(">_")
 }
 
+/// White plus drawn with the same thin, hard-edged strokes as the native
+/// window glyphs. Used by the command-library add action.
+pub(crate) fn chrome_plus_glyph() -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .relative()
+        .w(px(14.0))
+        .h(px(14.0))
+        .child(
+            div()
+                .absolute()
+                .top(px(6.0))
+                .left(px(1.0))
+                .w(px(12.0))
+                .h(px(1.0))
+                .bg(rgb(ON_PRIMARY)),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(1.0))
+                .left(px(6.0))
+                .w(px(1.0))
+                .h(px(12.0))
+                .bg(rgb(ON_PRIMARY)),
+        )
+}
+
+/// A compact trash-can outline matching the monochrome window glyphs. The
+/// colour is parameterised so the armed deletion state can accent the glyph
+/// without changing the shared circular control's outline or feedback.
+pub(crate) fn chrome_delete_glyph(color: u32) -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .relative()
+        .w(px(12.0))
+        .h(px(14.0))
+        .child(
+            div()
+                .absolute()
+                .top(px(0.0))
+                .left(px(3.5))
+                .w(px(5.0))
+                .h(px(1.0))
+                .bg(rgb(color)),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(2.0))
+                .left(px(0.0))
+                .w(px(12.0))
+                .h(px(1.0))
+                .bg(rgb(color)),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(4.0))
+                .left(px(1.5))
+                .w(px(9.0))
+                .h(px(10.0))
+                .rounded_b(px(2.0))
+                .border_1()
+                .border_color(rgb(color)),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(6.0))
+                .left(px(4.5))
+                .w(px(1.0))
+                .h(px(6.0))
+                .bg(rgb(color)),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(6.0))
+                .left(px(6.5))
+                .w(px(1.0))
+                .h(px(6.0))
+                .bg(rgb(color)),
+        )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -137,8 +223,6 @@ mod tests {
             (BRAND_ORANGE, CANVAS_NIGHT_SOFT),
             (BRAND_ORANGE, COMMAND_SURFACE),
             (CANVAS_NIGHT, BRAND_ORANGE),
-            (CANVAS_NIGHT, BRAND_ORANGE_HOVER),
-            (CANVAS_NIGHT, BRAND_ORANGE_ACTIVE),
         ] {
             assert!(
                 contrast(foreground, background) >= 4.5,
