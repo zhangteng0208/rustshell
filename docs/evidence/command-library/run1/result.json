@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "task": "command-library",
+  "status": "passed",
+  "started_at_utc": "2026-12-24T04:55:43.0371747Z",
+  "finished_at_utc": "2026-12-24T04:56:23.0443527Z",
+  "executable": {
+    "path": "E:\\RustShell\\target\\alpha10-release-target\\release\\rustshell-gpui.exe",
+    "bytes": 11529728,
+    "sha256": "288f0c9bf37a205c64140a0f9ea3dd970d9d29ba486ef92a8dc5fb3c0c00de1a"
+  },
+  "ps_version": "7.7.1",
+  "checks_passed": 47,
+  "checks_total": 47,
+  "checks": [
+    {
+      "name": "first/window-created",
+      "passed": true,
+      "detail": "pid=13904"
+    },
+    {
+      "name": "first/missing-library-not-created",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\commands.json"
+    },
+    {
+      "name": "first/config-created-in-isolation",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\config.toml"
+    },
+    {
+      "name": "shot/01-idle.png",
+      "passed": true,
+      "detail": "bytes=18658 1136x729"
+    },
+    {
+      "name": "idle/floating-trigger-orange-icon",
+      "passed": true,
+      "detail": "orange_pixels=13"
+    },
+    {
+      "name": "shot/02-open-empty.png",
+      "passed": true,
+      "detail": "bytes=31458 1136x729"
+    },
+    {
+      "name": "library/file-exists",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\commands.json"
+    },
+    {
+      "name": "library/schema-version",
+      "passed": true,
+      "detail": "version=1"
+    },
+    {
+      "name": "first-add/next-id",
+      "passed": true,
+      "detail": "next_id=2"
+    },
+    {
+      "name": "first-add/one-command",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "first-add/exact-command",
+      "passed": true,
+      "detail": "saved=Get-Location"
+    },
+    {
+      "name": "add-never-executes",
+      "passed": true,
+      "detail": "probe-ack.txt is absent before any saved command is used"
+    },
+    {
+      "name": "library/file-exists",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\commands.json"
+    },
+    {
+      "name": "library/schema-version",
+      "passed": true,
+      "detail": "version=1"
+    },
+    {
+      "name": "second-add/next-id",
+      "passed": true,
+      "detail": "next_id=3"
+    },
+    {
+      "name": "second-add/two-commands-in-creation-order",
+      "passed": true,
+      "detail": "id=1 then id=2"
+    },
+    {
+      "name": "shot/03-added.png",
+      "passed": true,
+      "detail": "bytes=39954 1136x729"
+    },
+    {
+      "name": "insert/does-not-create-ack",
+      "passed": true,
+      "detail": "waited 800 ms without Enter"
+    },
+    {
+      "name": "insert/exactly-one-write",
+      "passed": true,
+      "detail": "before=0 after=1"
+    },
+    {
+      "name": "shot/04-filled-not-executed.png",
+      "passed": true,
+      "detail": "bytes=44846 1136x729"
+    },
+    {
+      "name": "enter/executes-filled-command",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\probe-ack.txt"
+    },
+    {
+      "name": "enter/exact-output-and-no-newline",
+      "passed": true,
+      "detail": "bytes=10 text=<enter-only>"
+    },
+    {
+      "name": "enter/does-not-repeat-insert",
+      "passed": true,
+      "detail": "before=1 after=1"
+    },
+    {
+      "name": "shot/05-executed.png",
+      "passed": true,
+      "detail": "bytes=45801 1136x729"
+    },
+    {
+      "name": "first/clean-exit",
+      "passed": true,
+      "detail": "exit=0"
+    },
+    {
+      "name": "reload/window-created",
+      "passed": true,
+      "detail": "pid=11944"
+    },
+    {
+      "name": "reload/file-unchanged",
+      "passed": true,
+      "detail": "two exact entries"
+    },
+    {
+      "name": "shot/06-reloaded.png",
+      "passed": true,
+      "detail": "bytes=39998 1136x729"
+    },
+    {
+      "name": "delete/first-click-preserves-file",
+      "passed": true,
+      "detail": "sha256=fe42eb013f362eaf217952f77256ebef713bc8e01472c3a8d4ef79fad4c3da3a"
+    },
+    {
+      "name": "delete/first-click-does-not-insert",
+      "passed": true,
+      "detail": "only browsing/deletion events in reloaded process"
+    },
+    {
+      "name": "shot/07-delete-armed.png",
+      "passed": true,
+      "detail": "bytes=39170 1136x729"
+    },
+    {
+      "name": "delete/armed-button-is-orange",
+      "passed": true,
+      "detail": "orange_or_hover_pixels_in_button=1786"
+    },
+    {
+      "name": "library/file-exists",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\commands.json"
+    },
+    {
+      "name": "library/schema-version",
+      "passed": true,
+      "detail": "version=1"
+    },
+    {
+      "name": "delete/removes-only-selected-id",
+      "passed": true,
+      "detail": "id=1 Get-Location remains"
+    },
+    {
+      "name": "delete/monotonic-next-id",
+      "passed": true,
+      "detail": "next_id=3"
+    },
+    {
+      "name": "delete/does-not-insert-or-execute",
+      "passed": true,
+      "detail": "no new insert event; prior ack is still present"
+    },
+    {
+      "name": "delete/second-click-replaces-file",
+      "passed": true,
+      "detail": "before=fe42eb013f362eaf217952f77256ebef713bc8e01472c3a8d4ef79fad4c3da3a after=87d0ad38ce68713c1ec929e0286e044f680a9574f69f9e7063a90df1a92b8ce1"
+    },
+    {
+      "name": "shot/08-deleted.png",
+      "passed": true,
+      "detail": "bytes=31830 1136x729"
+    },
+    {
+      "name": "reload/clean-exit",
+      "passed": true,
+      "detail": "exit=0"
+    },
+    {
+      "name": "after-delete/window-created",
+      "passed": true,
+      "detail": "pid=19452"
+    },
+    {
+      "name": "library/file-exists",
+      "passed": true,
+      "detail": "E:\\RustShell\\target\\alpha10-command-run1\\commands.json"
+    },
+    {
+      "name": "library/schema-version",
+      "passed": true,
+      "detail": "version=1"
+    },
+    {
+      "name": "after-delete/reloads-survivor-only",
+      "passed": true,
+      "detail": "id=1 only"
+    },
+    {
+      "name": "after-delete/file-stable",
+      "passed": true,
+      "detail": "sha256=87d0ad38ce68713c1ec929e0286e044f680a9574f69f9e7063a90df1a92b8ce1"
+    },
+    {
+      "name": "shot/09-survivor-after-reload.png",
+      "passed": true,
+      "detail": "bytes=31831 1136x729"
+    },
+    {
+      "name": "after-delete/clean-exit",
+      "passed": true,
+      "detail": "exit=0"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-idle.png",
+      "bytes": 18658,
+      "width": 1136,
+      "height": 729,
+      "sha256": "1664522ebf2aa32a11ff88432de4def05a22195c12a0dbf372751bc0d6fff685"
+    },
+    {
+      "file": "02-open-empty.png",
+      "bytes": 31458,
+      "width": 1136,
+      "height": 729,
+      "sha256": "5942e9b88de61080fea5e1fa44967f832e68d18f7aa34481ddb80786b7ade6c9"
+    },
+    {
+      "file": "03-added.png",
+      "bytes": 39954,
+      "width": 1136,
+      "height": 729,
+      "sha256": "fe9c8a91154003aec6ed824e35a44923f6415279186beccf60c5cd983c6bb541"
+    },
+    {
+      "file": "04-filled-not-executed.png",
+      "bytes": 44846,
+      "width": 1136,
+      "height": 729,
+      "sha256": "c3ad5ea0aa5a938e18b57077618458031eaa1ed948a52a80df06f40b08c69bb3"
+    },
+    {
+      "file": "05-executed.png",
+      "bytes": 45801,
+      "width": 1136,
+      "height": 729,
+      "sha256": "229651974203a7ceac085e4a2ec37520c9365e6741ecfc92cc3390827f110b85"
+    },
+    {
+      "file": "06-reloaded.png",
+      "bytes": 39998,
+      "width": 1136,
+      "height": 729,
+      "sha256": "459fadf5683a9615c945e865ae6761964cbc14255beda2e771b28bfabd79c370"
+    },
+    {
+      "file": "07-delete-armed.png",
+      "bytes": 39170,
+      "width": 1136,
+      "height": 729,
+      "sha256": "33f89b2d04311229aab5744c76124b33c89d9cff99ae97162a5b857334ea93bb"
+    },
+    {
+      "file": "08-deleted.png",
+      "bytes": 31830,
+      "width": 1136,
+      "height": 729,
+      "sha256": "4204e3e5c1d4b6b88fa64dce6564117ff5f2ade3ef7f7c8a6be5fc4d9abbd7a6"
+    },
+    {
+      "file": "09-survivor-after-reload.png",
+      "bytes": 31831,
+      "width": 1136,
+      "height": 729,
+      "sha256": "9b2065b8cc15009779a030a46d177c8e70a0f25f5ec13ed4e14e7664310ede19"
+    }
+  ],
+  "failure": null
+}

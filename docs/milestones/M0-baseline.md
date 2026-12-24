@@ -1,12 +1,15 @@
 # M0 基线与未完成项
 
-- 版本：`0.1.0-alpha.9`（公开预发布）
-- 状态：**进行中**（M0 退出标准尚未达到；可用性增量继续以单测、真实 GUI 证据与边界记录交付。最新公开预发布 `0.1.0-alpha.9` 将 GPUI 设置改为自动校验、热加载、错误回退的 TOML，首次生成中文说明与字段注释；标题栏保留设置（滑杆）与检查更新（循环刷新）两枚纯白矢量图标，悬停均显示中文介绍；Starship 四档与真实 PTY 分屏继续保留。以下 alpha.8 数字保留为历史核验。）
-- 最近核对：2026-12-23
+- 版本：`0.1.0-alpha.10`（公开预发布，Windows x64）
+- 状态：**进行中**（M0 退出标准尚未达到；可用性增量继续以单测、真实 GUI 证据与边界记录交付。`0.1.0-alpha.10` 新增可持久化的右侧命令库，点击卡片只填入当前活动终端，由用户再按 Enter 执行；沿用 alpha.9 的中文热加载 TOML、双图标标题栏与中文悬停说明、四档 Starship 提示符和真实独立 PTY 分屏。以下旧版数字保留为历史核验。）
+- 最近核对：2026-12-24
+- 本节记录 `0.1.0-alpha.10` 的命令库及构建身份；此前 `0.1.0-alpha.9` 的增量验收作为历史保留。
 
 ## 目标
 
-- 最近核对：2026-12-23。自 2026-12-19 起，新主线为官方 GPUI 的 `apps/rustshell-gpui`，旧壳为 legacy 对照；共享 PTY、终端核心与配置。GPUI 具备真实 PowerShell、文字/主题色、键鼠、外观设置与持久化、自绘窗控、嵌入品牌图标及软件更新流程。`0.1.0-alpha.9` 公开预发布把设置从窗内弹窗改为 `%APPDATA%\RustShell\config.toml`：首次生成的文件以中文解释用途、热加载与错误回退、外观/颜色、终端、Starship 与全部 Profiles 字段，合法外观/终端编辑约 300 ms 自动生效且手编文件不被回写；坏快照整体拒绝并保留上一有效配置和运行终端，修正后自动恢复。已有旧 `settings.json` 首次导入并保留原件，已有 TOML 优先；Profiles 用于新窗格或重启，已有 shell 不重写。`Ctrl+,` 或标题栏纯白三滑杆图标用系统记事本打开当前配置；检查更新由文字胶囊改为同尺寸纯白循环刷新图标，原状态机和下方非模态进度保留，悬停显示随状态变化的中文说明。发布 exe **11,340,800 字节**，SHA-256 `72d3de54aec1f93f06edc07c2bc1707b546ad9d51994bc0f380b12d5acbcf553`，`--version` 为 `RustShell GPUI 0.1.0-alpha.9`；168 项默认测试通过、1 ignored（GPUI 43、settings 27），fmt/全目标 clippy 通过。两份独立真实应用报告各 69/69、每次两次启动共 9 PNG，详见 [测试记录 §2.43](../testing.md)、[配置审计](../evidence/gpui-config/audit.json) 与 [alpha.9 发布说明](../releases/v0.1.0-alpha.9.md)。此前 alpha.8 的 Starship 四档与更早版本证据保留为历史；exe 未签名，本版仍不宣称已达到默认终端所需的完整稳定性，M0 保持进行中。
+- `v0.1.0-alpha.9` 的核验记录（2026-12-23，历史）：自 2026-12-19 起，新主线为官方 GPUI 的 `apps/rustshell-gpui`，旧壳为 legacy 对照；共享 PTY、终端核心与配置。GPUI 具备真实 PowerShell、文字/主题色、键鼠、外观设置与持久化、自绘窗控、嵌入品牌图标及软件更新流程。`0.1.0-alpha.9` 公开预发布把设置从窗内弹窗改为 `%APPDATA%\RustShell\config.toml`：首次生成的文件以中文解释用途、热加载与错误回退、外观/颜色、终端、Starship 与全部 Profiles 字段，合法外观/终端编辑约 300 ms 自动生效且手编文件不被回写；坏快照整体拒绝并保留上一有效配置和运行终端，修正后自动恢复。已有旧 `settings.json` 首次导入并保留原件，已有 TOML 优先；Profiles 用于新窗格或重启，已有 shell 不重写。`Ctrl+,` 或标题栏纯白三滑杆图标用系统记事本打开当前配置；检查更新由文字胶囊改为同尺寸纯白循环刷新图标，原状态机和下方非模态进度保留，悬停显示随状态变化的中文说明。该版发布 exe **11,340,800 字节**，SHA-256 `72d3de54aec1f93f06edc07c2bc1707b546ad9d51994bc0f380b12d5acbcf553`，`--version` 为 `RustShell GPUI 0.1.0-alpha.9`；168 项默认测试通过、1 ignored（GPUI 43、settings 27），fmt/全目标 clippy 通过。两份独立真实应用报告各 69/69、每次两次启动共 9 PNG，详见 [测试记录 §2.43](../testing.md)、[配置审计](../evidence/gpui-config/audit.json) 与 [alpha.9 发布说明](../releases/v0.1.0-alpha.9.md)。
+
+- `v0.1.0-alpha.10` 公开预发布（2026-12-24 核验）：在 alpha.9 的中文 TOML、双标题栏图标与 Starship 四档上新增命令库。终端右上方悬浮药丸打开右侧面板并让终端区实时缩窄；单行输入可键入/粘贴、Enter 或按钮添加、Esc 取消；点击卡片只向当前活动真实 PTY 写原始命令、不追加 Enter；同卡二次确认才删除；独立 `commands.json` 与 TOML 同目录、原子写入，写失败恢复内存。最终隔离 release exe **11,529,728 字节**，SHA-256 `288F0C9BF37A205C64140A0F9EA3DD970D9D29BA486EF92A8DC5FB3C0C00DE1A`，`--version` 为 `RustShell GPUI 0.1.0-alpha.10`；**178 项默认测试通过、1 ignored**（GPUI 48、settings 32），fmt/全目标 Clippy/release 构建通过。两份独立真实应用报告各 **47/47**、9 PNG，详见 [测试记录 §2.44](../testing.md)、[alpha.10 发布说明](../releases/v0.1.0-alpha.10.md)与[命令库审计](../evidence/command-library/audit.json)。exe 未签名；结论限于隔离构建和受控桌面切片，M0 保持进行中。升级会结束当前并发的终端会话，请先保存工作。
 
 ## legacy 壳已落地的切片
 
@@ -33,6 +36,19 @@
 | 运行中回滚缓冲上限（FR-08 / 设置早期增量） | 第七项面板以 `1000` 行步进调整 `terminal.scrollback`，配置允许 `0…1000000`；保存成功后同步活动与后台 parked 终端，降低上限即时裁掉最旧历史并夹紧偏移/选择，提高只给未来输出增加空间；后台查找缓存随网格失效，真实用户输入仍自动回底 | `term-core` 20 项含运行中缩小裁剪、扩大不造历史、后续输出增长、零上限与备用屏等覆盖；桌面设置面板步进/钳位测试通过。最终 release 两轮真实 GUI 各 `18/18`：新配置 `1500` 降到 `500` 保存后历史从 `1500→500` 且可到顶，逐次提高到 `1500/2500` 实际仍 `500`；真实粘贴 `m` 后探针返回第二批输出，历史 `500→1701` 且输入把偏移归零，探针仅收到 `6d0d`；浏览后再降到 `1500→500` 即时分批裁剪；重启只恢复 `500`，再提高到 `2500` 保存后本进程仍 `500`。两应用与探针退出码 0、无强制关闭或预期外 stderr。真机仅单标签、普通屏幕、默认块光标、100% DPI 短时；多标签/parked 真机、备屏实机、查找重建、宽字符/折行、极端上限与压力未验，不是完整 FR-08 |
 | 本地清空回溯（FR-08 早期增量） | `Ctrl+Shift+K` 在普通屏幕由应用本地清空已保留的回溯历史，清除选择并返回实时底部；不向 PTY 发送按键、不改变当前可见网格、配置的缓冲上限或运行中的子进程。无历史、无偏移且无选择时返回无变化；备用屏幕下无操作并保留普通屏历史/选择。物理键与 Ctrl/Shift/不带 Alt 条件独立判定，仍受设置/查找/picker/IME 预编辑等模态优先级约束 | `term-core` 现 23 项含新增 2 项：普通屏 40 行历史与实时尾屏清空后完整可见快照不变、历史/偏移归零、无选择、再次 false、只清除选择也 true、之后新输出遵守原上限；备用屏输出及选择不被清空修改，退出备用屏恢复原普通历史。桌面在既有快捷键测试加入组合的正例与缺 Ctrl/Shift、Alt 或其他键反例，未另增测试计数；最终 release 两轮各 13/13，真实 Ctrl+Shift+K 后保留实时画面与运行探针，真实 q/Enter 最终只交付原始字节 0x71，短时单标签无鼠标上报，详见 2.23 | 
 | 新标签终端配置选择器与继承（FR-02 / FR-10 早期增量） | `Ctrl+Shift+N` 打开底部原生 wgpu 模态列表，按配置列表顺序显示已有名称；`↑/↓` 循环、`Home/End` 首尾、`Enter` 以选中配置启动独立新标签、`Esc` 取消且保留原会话；打开时预选当前标签实际 `profile_id`，缺省时回退 `profile_override`/默认配置；`Ctrl+Shift+T` 沿用当前标签实际配置。选择器不改写配置或列表，不提供搜索、鼠标选择或增删改；设置面板可替换已打开的列表并保持输入法状态一致 | 2.19 交付时桌面 32 项测试（当前 62 项）中包含 3 项选择器状态测试（预选/缺失回退、循环/首尾/空列表、取消/重开）与 2 项覆盖层渲染测试（选项、预留八行滚动及窄网格）；最终 release 两轮真实 GUI 各 `26/26`，窗口 DPI 实测 `96`。隔离配置按名称顺序为 Alpha probe（`rustshell-pty-probe keys` 原始按键探针）、Beta probe（同程序 `focus-tabs` 专用焦点探针）与 Gamma cmd（仅列出，未确认启动）。从唯一运行的 Alpha 打开预选当前 Alpha，真实方向/`Home`/`End`/`Enter`/`Esc` 与模态 `X` 隔离；取消后对 Alpha 发 `Ctrl+F12`，原始报告仅 7 字节结束标记、不含 `x`，Alpha 正常退出而标签与报告保留。重开仍预选原 Alpha，选择 Beta 启动独立真实探针；Beta 上重开预选 Beta，取消后原 Beta 同 PID 存活；`Ctrl+Shift+T` 再建一个独立 Beta，两个 Beta 各有唯一 PID 就绪文件；`Alt+1` 回保留的原 Alpha 标签，退出提示与原始报告可见。每轮 13 条选择器事件、应用退出码 0、全部子进程回收、未强制关闭、无预期外 stderr 与 8 张截图。仅三项短名称、从单标签到三标签、同程序不同参数、100% 缩放；Gamma 未启动、空列表/启动失败/长列表滚动/多行/宽字符/高 DPI/鼠标及完整配置管理未验，不是完整 FR-10 |
+
+### `v0.1.0-alpha.10`：命令库侧栏（公开预发布）
+
+- 功能与边界：终端区右上黑底白描边橙色提示符入口，右侧侧栏展开时终端区实时缩窄；独立 `commands.json` 原子保存，不改 `config.toml`。命令面板单行输入自动聚焦，`Enter`／「+ 添加」保存、`Esc` 取消草稿，拒绝空、重复、多行、控制字符、超过 4096 字符或 200 条；点击卡片只向当前活动真实 PTY 写原始命令，不附回车，用户随后物理按 Enter 才执行。删除须同卡二次点击「确认删除」，焦点/选择改变取消确认；写盘失败恢复内存快照。
+- 构建身份：Rust/Cargo 1.100.0，发布 exe 取自隔离 release `target/alpha10-release-target/release/rustshell-gpui.exe`，**11,529,728 字节**，SHA-256 `288F0C9BF37A205C64140A0F9EA3DD970D9D29BA486EF92A8DC5FB3C0C00DE1A`，`--version` 为 `RustShell GPUI 0.1.0-alpha.10`；fmt、全目标 Clippy、隔离 release 构建退出 0（Clippy 有第三方依赖 future-incompatibility 提示）。**178 项默认测试通过、0 失败、1 ignored**（GPUI 48、settings 32、其他 98），见[测试记录 §2.44](../testing.md#244-alpha10右侧命令库的添加填入执行确认删除与持久化2026-12-24公开预发布)。
+- 真实桌面：`scripts/smoke-command-library.ps1` 22,181 字节 SHA-256 `eb48686d12b920b1e9d460cc4c64272d7b500569b6817ff58bb61501884bf96d`；发布件两次独立运行各 **47/47**、各 9 张 PNG、19 文件。首跑添加两条后点击仅填入，等待 800 ms 无回执；真实 Enter 才由 PowerShell 写出 10 字节 `enter-only`；重开读回两条，首点删除保持文件与界面，二击只删目标；第三次启动幸存条目与文件稳定。只读/损坏/未来版本/写失败回滚由单测覆盖，未在真实 GUI 强制写失败。证据归档 `docs/evidence/command-library/run1|2`，[审计清单](../evidence/command-library/audit.json) **14,113 字节** SHA-256 `a4390e755fa5c98ec025663130357b47c5324bbfec29b1bda522ff26f70239a4`；详细限制见[测试记录 §2.44](../testing.md)、[配置指南](../configuration.md)、[发布说明](../releases/v0.1.0-alpha.10.md)。
+
+### alpha.10 本地早期验收记录（alpha.9 版本号的隔离构建，历史）
+
+- 用户要求：窗体右侧常驻悬浮按钮，点击展开命令库；可添加、删除命令；点击已保存命令直接填入当前终端命令行，再由用户按 Enter 执行。
+- 落地：终端区右上黑底白描边橙色提示符入口，右侧侧栏展开时终端区实时缩窄；独立 `commands.json` 原子保存，不改 `config.toml`。命令面板单行输入自动聚焦，`Enter`／「+ 添加」保存、`Esc` 取消草稿，拒绝空、重复、多行、控制字符、超过 4096 字符或 200 条；点击卡片只向当前活动真实 PTY 写原始命令，不附回车，用户随后物理按 Enter 才执行。删除须同卡二次点击「确认删除」，焦点/选择改变取消确认；写盘失败恢复内存快照。
+- 验证：2026-12-24 Rust/Cargo 1.100.0，隔离 release `target/command-release-target/release/rustshell-gpui.exe` **11,524,608 字节**，SHA-256 `61B137962EAA628915DD9BCEB5C411DD21109FE3E6E31CC9E8A6DE7AC2FD077A`，`--version` 为 `RustShell GPUI 0.1.0-alpha.9`。fmt、全目标 Clippy、隔离 release 构建退出 0（Clippy 有第三方依赖 future-incompatibility 提示）；**178 项默认测试通过、0 失败、1 ignored**（GPUI 48、settings 32、其他 98）。这是提升版本号前沿用 alpha.9 版本号的隔离构建，正式 alpha.10 的身份与验证见 §2.44。
+- 真实桌面：`scripts/smoke-command-library.ps1` 22,181 字节 SHA-256 `eb48686d12b920b1e9d460cc4c64272d7b500569b6817ff58bb61501884bf96d`，该阶段本地 release 两次独立运行各 **47/47**、各 9 张 PNG、19 文件，当时未提交和发布。首跑添加两条后点击仅填入，等待 800 ms 无回执；真实 Enter 才由 PowerShell 写出 10 字节无换行 `enter-only`；重开读回两条，首点删除保持文件与界面，二击只删目标；第三次启动幸存条目与文件稳定。只读/损坏/未来版本/写失败回滚由单测覆盖，未在真实 GUI 强制写失败。该阶段本地归档后由正式 alpha.10 的两轮回归报告与审计替换，保留在 `target/evidence-command-library-prealpha10-20261224` 和旧构建目录；当时公开下载/更新源仍为 alpha.9。实拍、摘要及限制见 [测试记录 §2.44](../testing.md)。
 
 ## 仍未完成
 
@@ -67,7 +83,9 @@
 
 ## 本轮核验记录
 
-2026-12-17 至 2026-12-22 在本机累计完成：
+2026-12-17 至 2026-12-24 在本机累计完成：
+
+- `v0.1.0-alpha.10` 最终发布源 `cargo test --workspace --locked --offline --quiet`：**178 项默认测试通过、0 失败、1 ignored**（term-core 23、pty 7 项及独立 pty-tests 2 项且资源压力 1 ignored、settings 32、desktop 62、desktop config_cli 4、GPUI 48）；`cargo fmt --all -- --check`、全 workspace/全目标 Clippy `-D warnings`、锁定离线隔离 release 构建均通过。发布 exe 与两轮命令库报告见[测试记录 §2.44](../testing.md#244-alpha10右侧命令库的添加填入执行确认删除与持久化2026-12-24公开预发布)及[发布说明](../releases/v0.1.0-alpha.10.md)。公开 alpha.9 的历史记录为 168 项及两轮 69/69，保留于 §2.43。
 
 - `v0.1.0-alpha.9` 最终 `cargo test --workspace --locked --offline`：**168 项默认测试通过、0 失败、1 ignored**（term-core 23、pty 7 项及独立 pty-tests 2 项、资源压力 1 ignored、settings 27、desktop 62、desktop 的 config_cli 4、GPUI 43）。`cargo fmt --all -- --check`、全 workspace/全目标 Clippy `-D warnings`、锁定离线隔离 release 构建均通过，日志位于 `target/alpha9-checks`。相比公开 alpha.8 的旧弹窗，本版删除设置弹窗模块及其 9 项交互测试；settings 27 项覆盖中文初始注释、TOML 作用域、最短小数、严格校验、迁移、手写往返与 watcher；GPUI main 5 项覆盖嵌入图标和标题栏提示模型。最终 release 两次真实桌面验证各 69/69：中文初始注释、设置/更新图标真实悬停及移开消失、更新图标真实点击发出一次检查事件、设置图标点击打开隔离配置，以及手编热加载、坏快照保留 PTY 可用、恢复与重启读回，详见 §2.43。公开 alpha.8 的历史核验为 **168 项默认通过、settings 20、GPUI 49、两份各 260/260**，保留见 §2.42；更早 alpha.7 的 160 项与 alpha.6 的 149 项也仅作历史。
 - `cargo test --offline -p rustshell-pty-windows --test large_input -- --ignored --nocapture`：16 MiB 原始 ASCII 通过真实 ConPTY 写入专用 raw-mode 探针；调用方排队 12.906 ms，完整传输 38.110 s，长度与 FNV-1a 指纹一致。它证明输入写线程不再把 UI 调用方阻塞到子进程读完整块，不等同于 GUI 剪贴板路径已验收。

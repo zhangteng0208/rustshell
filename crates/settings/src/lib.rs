@@ -14,6 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use rustshell_term_core::{RgbColor, TerminalTheme};
 use serde::{Deserialize, Serialize};
 
+pub mod commands;
 pub mod config;
 pub mod wt_import;
 pub use config::{default_gui_config_path, ConfigPoll, ConfigWatcher, GUI_CONFIG_FILE_NAME};

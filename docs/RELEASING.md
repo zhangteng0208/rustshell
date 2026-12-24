@@ -1,6 +1,6 @@
 # 发布与更新源
 
-公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；最新公开预发布是 `v0.1.0-alpha.9`，对应 workspace 版本 `0.1.0-alpha.9`；本版以可热加载的中文注释 TOML 配置取代窗内设置弹窗，标题栏保留设置/检查更新两枚图标并提供中文悬停介绍（见 [alpha.9 发布说明](releases/v0.1.0-alpha.9.md)）。前一版 `v0.1.0-alpha.8` 加入 Starship 预设。本版由发布者在本机构建与打包、上传完整五资产并公开为 prerelease；已有完整同名资产时标签触发的 Release 工作流保留它们，不覆盖已验证的二进制。`v0.1.0-alpha.8` 可通过内置更新器发现本版；`alpha.1` 没有更新器，仍需手动首次替换。
+公开仓库：[zhangteng0208/rustshell](https://github.com/zhangteng0208/rustshell)。首个版本是预发布 `v0.1.0-alpha.1`；最新公开预发布是 `v0.1.0-alpha.10`，对应 workspace 版本 `0.1.0-alpha.10`；本版新增独立持久化的右侧命令库，点击条目只把原始命令填入当前活动终端，由用户再按 Enter 执行。前一版 `v0.1.0-alpha.9` 将设置改为中文注释、自动校验、热加载的 TOML，并保留带中文悬停提示的设置与更新图标。本版由发布者在本机构建与打包、上传完整五资产并公开为 prerelease；已有完整同名资产时标签触发的 Release 工作流保留它们，不覆盖已验证的二进制。已有内置更新器的 `v0.1.0-alpha.9` 可发现本版，升级会结束当前会话；`alpha.1` 没有更新器，仍需手动首次替换。
 
 ## 当前状态
 

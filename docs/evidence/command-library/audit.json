@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "task": "command-library",
+  "status": "Final alpha.10 release binary validated locally on Windows before publication",
+  "captured_at_utc": "2026-12-24T05:00:38Z",
+  "baseline": {
+    "head": "91ca64b",
+    "public_version": "0.1.0-alpha.9",
+    "workspace_version": "0.1.0-alpha.10",
+    "public_assets_contain_feature_at_baseline": false
+  },
+  "release_binary": {
+    "path": "target/alpha10-release-target/release/rustshell-gpui.exe",
+    "bytes": 11529728,
+    "sha256": "288f0c9bf37a205c64140a0f9ea3dd970d9d29ba486ef92a8dc5fb3c0c00de1a",
+    "version_stdout": "RustShell GPUI 0.1.0-alpha.10",
+    "version_exit_code": 0,
+    "version_stderr_bytes": 0
+  },
+  "product_sources": [
+    {
+      "path": "apps/rustshell-gpui/src/commands.rs",
+      "bytes": 52519,
+      "sha256": "91bdbfa12cf9e72586aeb451ba751f8797cf497e70051e894866e06273693253"
+    },
+    {
+      "path": "apps/rustshell-gpui/src/design.rs",
+      "bytes": 3184,
+      "sha256": "065fde5bd7a109157ab6e8cfcb8cbcee55680510825dcae4f92eb2d7e3b7175b"
+    },
+    {
+      "path": "apps/rustshell-gpui/src/main.rs",
+      "bytes": 98887,
+      "sha256": "c7d028fc97400f8369d91d3043157371d5a34c25bb8248e440cf06bcc6ba4326"
+    },
+    {
+      "path": "crates/settings/src/commands.rs",
+      "bytes": 13825,
+      "sha256": "0f712b8e128066d989de01900329804fcdd24d0782f553e820f07c2ad4165f2a"
+    },
+    {
+      "path": "crates/settings/src/lib.rs",
+      "bytes": 37652,
+      "sha256": "a8b09106b7ac808cdefc6965271ddf24e4ece0d0acdb2f405948afc328712ac1"
+    },
+    {
+      "path": "scripts/smoke-command-library.ps1",
+      "bytes": 22181,
+      "sha256": "eb48686d12b920b1e9d460cc4c64272d7b500569b6817ff58bb61501884bf96d"
+    }
+  ],
+  "quality_gate": {
+    "fmt_passed": true,
+    "clippy_passed": true,
+    "clippy_note": "Clippy finished with -D warnings; log carries a future-incompatibility notice for dependency proc-macro-error2 v2.0.1.",
+    "default_tests_passed": 178,
+    "default_tests_failed": 0,
+    "default_tests_ignored": 1,
+    "ignored_test": "pty resource stress test sixteen_mib_paste_is_nonblocking_and_arrives_intact",
+    "suites": {
+      "desktop": 62,
+      "desktop_config_cli": 4,
+      "gpui": 48,
+      "pty": 7,
+      "pty_tests_independent_stress_suite": "2 passed, 1 ignored",
+      "settings": 32,
+      "term_core": 23
+    },
+    "release_build_passed": true,
+    "tools": {
+      "rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+      "cargo": "1.100.0 (3acc79c0c 2026-11-05)"
+    },
+    "logs": [
+      {
+        "path": "target/alpha10-checks/fmt.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "target/alpha10-checks/clippy.log",
+        "bytes": 16723,
+        "sha256": "3efedbb7071dddb7abc0f444d73eb44d71448a20799382573dfbfdf00687a056"
+      },
+      {
+        "path": "target/alpha10-checks/tests.log",
+        "bytes": 1857,
+        "sha256": "c121c0f9f37af6a850eea08d614f61bf26036a4bf5857f2a7031afea80f953fd"
+      },
+      {
+        "path": "target/alpha10-checks/build.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "runs": {
+    "run1": {
+      "directory": "docs/evidence/command-library/run1",
+      "status": "passed",
+      "started_at_utc": "2026-12-24T04:55:43.0371747Z",
+      "finished_at_utc": "2026-12-24T04:56:23.0443527Z",
+      "checks_passed": 47,
+      "checks_total": 47,
+      "png_count": 9,
+      "file_count": 19,
+      "result": {
+        "path": "docs/evidence/command-library/run1/result.json",
+        "bytes": 8493,
+        "sha256": "8e5b8c0058845f5214d8408e600c582ebebc0cb81473491998f9bac1cbe5cf54"
+      },
+      "events": {
+        "first": "0 entries loaded; two real keyboard additions; one insert of id=2 into pane=1; physical Enter produces the 10-byte probe-ack.txt",
+        "reload": "2 entries loaded after restart; delete first arms id=2 without removal; second click deletes id=2 leaving id=1; no insert event",
+        "after_delete": "1 entry survives a third isolated launch"
+      },
+      "files": [
+        {
+          "path": "docs/evidence/command-library/run1/01-idle.png",
+          "bytes": 18658,
+          "sha256": "1664522ebf2aa32a11ff88432de4def05a22195c12a0dbf372751bc0d6fff685"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/02-open-empty.png",
+          "bytes": 31458,
+          "sha256": "5942e9b88de61080fea5e1fa44967f832e68d18f7aa34481ddb80786b7ade6c9"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/03-added.png",
+          "bytes": 39954,
+          "sha256": "fe9c8a91154003aec6ed824e35a44923f6415279186beccf60c5cd983c6bb541"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/04-filled-not-executed.png",
+          "bytes": 44846,
+          "sha256": "c3ad5ea0aa5a938e18b57077618458031eaa1ed948a52a80df06f40b08c69bb3"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/05-executed.png",
+          "bytes": 45801,
+          "sha256": "229651974203a7ceac085e4a2ec37520c9365e6741ecfc92cc3390827f110b85"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/06-reloaded.png",
+          "bytes": 39998,
+          "sha256": "459fadf5683a9615c945e865ae6761964cbc14255beda2e771b28bfabd79c370"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/07-delete-armed.png",
+          "bytes": 39170,
+          "sha256": "33f89b2d04311229aab5744c76124b33c89d9cff99ae97162a5b857334ea93bb"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/08-deleted.png",
+          "bytes": 31830,
+          "sha256": "4204e3e5c1d4b6b88fa64dce6564117ff5f2ade3ef7f7c8a6be5fc4d9abbd7a6"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/09-survivor-after-reload.png",
+          "bytes": 31831,
+          "sha256": "9b2065b8cc15009779a030a46d177c8e70a0f25f5ec13ed4e14e7664310ede19"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/after-delete-stderr.log",
+          "bytes": 675,
+          "sha256": "197d519b87676405a064c9fc1b2aa3cc81a11ed3432edbc4e9455765b200aee1"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/after-delete-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/commands.json",
+          "bytes": 115,
+          "sha256": "87d0ad38ce68713c1ec929e0286e044f680a9574f69f9e7063a90df1a92b8ce1"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/config.toml",
+          "bytes": 3753,
+          "sha256": "53803817c68c32024b71f5b90b99ab355cdc7f8b0d79827aee7133feda8fdcb3"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/first-stderr.log",
+          "bytes": 1077,
+          "sha256": "44ee81720abb032b3a8b6cd16b6a4b92bb3de9d867b9e8721c71c67c4ddf3b9f"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/first-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/probe-ack.txt",
+          "bytes": 10,
+          "sha256": "8e718692ddd3d58508226f8022c56377db4b310ba2d30f65aaac24d673b467eb"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/reload-stderr.log",
+          "bytes": 791,
+          "sha256": "dd045d0f436f222fd57f44becebcfe41ba0d3f7631a72e25d6bb25c39f44ea16"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/reload-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library/run1/result.json",
+          "bytes": 8493,
+          "sha256": "8e5b8c0058845f5214d8408e600c582ebebc0cb81473491998f9bac1cbe5cf54"
+        }
+      ]
+    },
+    "run2": {
+      "directory": "docs/evidence/command-library/run2",
+      "status": "passed",
+      "started_at_utc": "2026-12-24T04:56:32.5525001Z",
+      "finished_at_utc": "2026-12-24T04:57:09.4944486Z",
+      "checks_passed": 47,
+      "checks_total": 47,
+      "png_count": 9,
+      "file_count": 19,
+      "result": {
+        "path": "docs/evidence/command-library/run2/result.json",
+        "bytes": 8492,
+        "sha256": "1f1724b92f9e8b79b136c73f9b437747625aaae3822d11118d90473e26077ff4"
+      },
+      "events": {
+        "first": "0 entries loaded; two real keyboard additions; one insert of id=2 into pane=1; physical Enter produces the 10-byte probe-ack.txt",
+        "reload": "2 entries loaded after restart; delete first arms id=2 without removal; second click deletes id=2 leaving id=1; no insert event",
+        "after_delete": "1 entry survives a third isolated launch"
+      },
+      "files": [
+        {
+          "path": "docs/evidence/command-library/run2/01-idle.png",
+          "bytes": 18729,
+          "sha256": "32fc397f809979b40c020e9faa5ec353d773cc6599e935a77310141439d5a947"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/02-open-empty.png",
+          "bytes": 31430,
+          "sha256": "2c7a784b1f48dad5bd4763f7ab8984fd7ccc69a79d60af72c50fe8679f034d0a"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/03-added.png",
+          "bytes": 39958,
+          "sha256": "f3bdaf0b523b963fa394205e70456b6dd8eb58188eb8314b71c23f5fadc5ed81"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/04-filled-not-executed.png",
+          "bytes": 44957,
+          "sha256": "c4c0e5ac972818de59b9233923cdf612da68ade43f6a184879bf9ef4a20f9c31"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/05-executed.png",
+          "bytes": 45895,
+          "sha256": "d18dbc741325f956beb8b2b2ed500a58910739e93e66ecbbeda425ad26576771"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/06-reloaded.png",
+          "bytes": 39996,
+          "sha256": "42ba419838318247feef7edd0c41169fef3ed300c4dc02cc91b11e9014ac36b3"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/07-delete-armed.png",
+          "bytes": 39165,
+          "sha256": "1f27c4aea2f7a29a583d4be499643aa7e4a2ea718a780e921ede2f9dc6dbf52f"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/08-deleted.png",
+          "bytes": 31796,
+          "sha256": "9f7e56f775d6bae7421da44ebaf3d4115a78241e7abb0503f7349fcabb41b1df"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/09-survivor-after-reload.png",
+          "bytes": 31847,
+          "sha256": "14a8f6451a7e60cc7558f712a296c10de08a20f63374c8dd5dc8bfdf859ec531"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/after-delete-stderr.log",
+          "bytes": 675,
+          "sha256": "fdb2fe5427dfb245bf38743f4e2bc6ad294286626fd584254b1030f6a5dc29d5"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/after-delete-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/commands.json",
+          "bytes": 115,
+          "sha256": "87d0ad38ce68713c1ec929e0286e044f680a9574f69f9e7063a90df1a92b8ce1"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/config.toml",
+          "bytes": 3753,
+          "sha256": "53803817c68c32024b71f5b90b99ab355cdc7f8b0d79827aee7133feda8fdcb3"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/first-stderr.log",
+          "bytes": 1078,
+          "sha256": "5d34969cb73b151bde2ff758441ae45d974dff9a61a98ac3c7b1645ad465fc1a"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/first-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/probe-ack.txt",
+          "bytes": 10,
+          "sha256": "8e718692ddd3d58508226f8022c56377db4b310ba2d30f65aaac24d673b467eb"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/reload-stderr.log",
+          "bytes": 792,
+          "sha256": "e3dc4331e56fb522769999b0f6578de14e87199cd5bdaadc879abecf3be79f68"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/reload-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "docs/evidence/command-library/run2/result.json",
+          "bytes": 8492,
+          "sha256": "1f1724b92f9e8b79b136c73f9b437747625aaae3822d11118d90473e26077ff4"
+        }
+      ]
+    }
+  },
+  "total": {
+    "runs": 2,
+    "checks_each": [
+      47,
+      47
+    ],
+    "png_each": [
+      9,
+      9
+    ],
+    "archived_files_per_run": 19
+  },
+  "scope": [
+    "Windows single desktop, controlled 1136x729 window, isolated config and commands.json locations, no daily APPDATA edits",
+    "One final release binary and script, two independent sequential runs",
+    "Adds through keyboard-driven paste and Enter; inserts command without newline through real PTY; user-entered physical Enter produces exact shell output",
+    "First delete click does not alter file or insert command; second click same card removes only selected item; survivor persists across relaunch",
+    "Read-only, corrupted, future-version and write-failure paths are covered by Rust unit tests, not forced in these GUI runs",
+    "The formal run1 PNGs 01/03/04/05/07/08/09 and run2 04 were inspected via image reader; remaining screenshots were report-hash checked, not individually visually accepted",
+    "This audit records local validation before publication of alpha.10; it does not claim code signing, every IME or keyboard layout, or stability beyond the recorded scenarios"
+  ]
+}

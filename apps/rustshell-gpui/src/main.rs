@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod commands;
 mod cursor;
 mod design;
 mod panes;
@@ -29,6 +30,7 @@ use rustshell_settings::{
 };
 use rustshell_term_core::Terminal;
 
+use crate::commands::CommandPanel;
 use crate::cursor::CursorBlinkState;
 use crate::design::{
     CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CONTROL_OUTLINE, FONT_DISPLAY, HAIRLINE_ON_DARK,
@@ -711,6 +713,7 @@ struct Root {
     relaunch_args: Vec<String>,
     window_hwnd: Option<isize>,
     starship: StarshipManager,
+    command_panel: CommandPanel,
 }
 
 impl Root {
@@ -754,6 +757,7 @@ impl Root {
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window);
         let config_watcher = ConfigWatcher::new(startup.config_path.clone(), startup.config_bytes);
+        let command_panel = CommandPanel::new(&startup.config_path);
         let root = Self {
             settings: startup.settings,
             settings_path: startup.config_path,
@@ -775,6 +779,7 @@ impl Root {
             relaunch_args: startup.relaunch_args,
             window_hwnd: native_window_handle(window),
             starship,
+            command_panel,
         };
         if has_live_event_stream {
             let task = cx.spawn(async move |this, cx| {
@@ -1365,6 +1370,7 @@ impl Root {
     }
 
     fn open_config_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.command_panel.leave_editor();
         #[cfg(target_os = "windows")]
         let launched = std::process::Command::new("notepad.exe")
             .arg(&self.settings_path)
@@ -1480,6 +1486,22 @@ impl Root {
             self.open_config_file(window, cx);
             return;
         }
+        if self.command_panel.is_editing() {
+            // The command composer owns all text keys until Esc, a click in
+            // the terminal, or selecting a saved command. Draft keystrokes
+            // never reach the shell, including shortcuts handled below.
+            self.on_command_editor_key(keystroke, cx);
+            return;
+        }
+        if self.command_panel.is_open()
+            && key == "escape"
+            && !ctrl
+            && !alt
+            && !keystroke.modifiers.platform
+        {
+            self.toggle_command_panel(window, cx);
+            return;
+        }
         let has_text = character.as_deref().is_some_and(|text| !text.is_empty());
         if let Some(command) = pane_shortcut(&key, ctrl, alt, shift, has_text) {
             self.run_pane_shortcut(command, window, cx);
@@ -1527,6 +1549,9 @@ impl Root {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Clicks that bubble to the terminal/titlebar leave the library
+        // composer. The drawer's own controls stop propagation first.
+        self.command_panel.leave_editor();
         if event.button == MouseButton::Right && self.settings.terminal.right_click_paste {
             self.focus_handle.focus(window);
             self.paste_clipboard(cx);
@@ -1534,7 +1559,7 @@ impl Root {
             self.focus_handle.focus(window);
             self.pane_drag = None;
             let viewport = window.viewport_size();
-            let width = f32::from(viewport.width).max(1.0);
+            let width = self.workspace_width(f32::from(viewport.width));
             let content_height = (f32::from(viewport.height) - self.chrome_height()).max(1.0);
             let x = f32::from(event.position.x);
             let y = f32::from(event.position.y) - self.chrome_height();
@@ -1595,7 +1620,7 @@ impl Root {
         }
         let viewport = window.viewport_size();
         let axis_length = if drag.axis == Axis::Horizontal {
-            f32::from(viewport.width)
+            self.workspace_width(f32::from(viewport.width))
         } else {
             f32::from(viewport.height) - self.chrome_height()
         }
@@ -1636,17 +1661,19 @@ impl Root {
     fn on_scroll(&mut self, event: &ScrollWheelEvent, window: &mut Window, cx: &mut Context<Self>) {
         let (_cell_width, line_height, _padding) = self.font_metrics(cx);
         let viewport = window.viewport_size();
-        let width = f32::from(viewport.width).max(1.0);
+        let width = self.workspace_width(f32::from(viewport.width));
         let content_height = (f32::from(viewport.height) - self.chrome_height()).max(1.0);
         let x = f32::from(event.position.x);
         let y = f32::from(event.position.y) - self.chrome_height();
-        let target = if x >= 0.0 && x <= width && y >= 0.0 && y <= content_height {
-            self.workspace
-                .pane_at(x / width, y / content_height)
-                .unwrap_or_else(|| self.workspace.active())
-        } else {
-            self.workspace.active()
-        };
+        // The drawer scrolls itself. Never turn its wheel events into hidden
+        // terminal scrollback movement underneath the right-hand column.
+        if x >= width || y < 0.0 || y > content_height {
+            return;
+        }
+        let target = self
+            .workspace
+            .pane_at(x / width, y / content_height)
+            .unwrap_or_else(|| self.workspace.active());
         let target_index = self
             .panes
             .iter()
@@ -1696,15 +1723,20 @@ impl Render for Root {
         };
         let config_banner_height = if banner.is_some() { 34.0 } else { 0.0 };
         let content_height = (height - TITLE_BAR_HEIGHT - config_banner_height).max(1.0);
+        // The floating library drawer is part of the layout, not an overlay
+        // hiding live terminal columns. Panes, dividers and pointer hit tests
+        // all use the same reduced workspace width while it is open.
+        let workspace_width = self.workspace_width(width);
+        let command_sidebar_open = self.command_panel.is_open();
         let placements = self.workspace.pane_rects();
         let mut pane_elements: Vec<AnyElement> = Vec::with_capacity(placements.len());
         for placement in placements {
             let Some(index) = self.panes.iter().position(|pane| pane.id == placement.id) else {
                 continue;
             };
-            let left = placement.rect.x * width;
+            let left = placement.rect.x * workspace_width;
             let top = placement.rect.y * content_height;
-            let pane_width = placement.rect.width * width;
+            let pane_width = placement.rect.width * workspace_width;
             let pane_height = placement.rect.height * content_height;
             let geometry = self.resize_pane(index, pane_width, pane_height, cx);
             let pane = &self.panes[index];
@@ -2214,15 +2246,15 @@ impl Render for Root {
             .map(|handle| {
                 let (left, top, width, height) = match handle.axis {
                     Axis::Horizontal => (
-                        handle.boundary * width - 0.5,
+                        handle.boundary * workspace_width - 0.5,
                         handle.cross_start * content_height,
                         1.0,
                         handle.cross_extent * content_height,
                     ),
                     Axis::Vertical => (
-                        handle.cross_start * width,
+                        handle.cross_start * workspace_width,
                         handle.boundary * content_height - 0.5,
-                        handle.cross_extent * width,
+                        handle.cross_extent * workspace_width,
                         1.0,
                     ),
                 };
@@ -2246,7 +2278,7 @@ impl Render for Root {
             .flex()
             .flex_col()
             .flex_none()
-            .w_full()
+            .w(px(workspace_width))
             .h(px(content_height))
             .overflow_hidden()
             .bg(rgb((u32::from(background.r) << 16)
@@ -2254,6 +2286,20 @@ impl Render for Root {
                 | u32::from(background.b)))
             .children(pane_elements)
             .children(divider_elements);
+        let mut workspace = div()
+            .relative()
+            .flex()
+            .flex_row()
+            .flex_none()
+            .w_full()
+            .h(px(content_height))
+            .overflow_hidden()
+            .child(terminal_area);
+        if command_sidebar_open {
+            workspace = workspace.child(self.command_panel.render_sidebar(width, cx));
+        }
+        let command_trigger = self.command_panel.render_trigger(cx);
+        workspace = workspace.child(command_trigger);
         div()
             .id("rustshell-root")
             .relative()
@@ -2315,7 +2361,7 @@ impl Render for Root {
             .when(config_banner_height > 0.0, |element| {
                 element.child(config_banner)
             })
-            .child(terminal_area)
+            .child(workspace)
     }
 }
 

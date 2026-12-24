@@ -13,10 +13,18 @@ pub const ON_PRIMARY_MUTE: u32 = 0xf0f0fa;
 pub const NIGHT_CONTROL_HOVER: u32 = 0x2b2b36;
 pub const NIGHT_CONTROL_ACTIVE: u32 = 0x3a3a47;
 pub const CONTROL_OUTLINE: u32 = 0x6b6b78;
+pub const BRAND_ORANGE: u32 = 0xfe7715;
+pub const BRAND_ORANGE_HOVER: u32 = 0xff9347;
+pub const BRAND_ORANGE_ACTIVE: u32 = 0xe9670d;
+pub const COMMAND_SURFACE: u32 = 0x141419;
+pub const COMMAND_SURFACE_HOVER: u32 = 0x202028;
+pub const COMMAND_INPUT: u32 = 0x111116;
+pub const TEXT_MUTED_ON_DARK: u32 = 0xb8b8c4;
 
 /// Inter is the substitute recommended by the supplied brief when D-DIN is
 /// unavailable. Terminal cells use the configured monospace family.
 pub const FONT_DISPLAY: &str = "Inter";
+pub const FONT_MONO: &str = "JetBrains Mono";
 
 #[cfg(test)]
 mod tests {
@@ -51,6 +59,15 @@ mod tests {
             (CANVAS_COOL, CANVAS_NIGHT_SOFT),
             (ON_PRIMARY_MUTE, NIGHT_CONTROL_HOVER),
             (ON_PRIMARY, NIGHT_CONTROL_ACTIVE),
+            (TEXT_MUTED_ON_DARK, CANVAS_NIGHT_SOFT),
+            (TEXT_MUTED_ON_DARK, COMMAND_SURFACE),
+            (TEXT_MUTED_ON_DARK, COMMAND_INPUT),
+            (TEXT_MUTED_ON_DARK, COMMAND_SURFACE_HOVER),
+            (BRAND_ORANGE, CANVAS_NIGHT_SOFT),
+            (BRAND_ORANGE, COMMAND_SURFACE),
+            (CANVAS_NIGHT, BRAND_ORANGE),
+            (CANVAS_NIGHT, BRAND_ORANGE_HOVER),
+            (CANVAS_NIGHT, BRAND_ORANGE_ACTIVE),
         ] {
             assert!(
                 contrast(foreground, background) >= 4.5,
@@ -59,5 +76,7 @@ mod tests {
         }
         assert!(contrast(ON_PRIMARY, CANVAS_NIGHT) >= 7.0);
         assert!(contrast(CONTROL_OUTLINE, CANVAS_NIGHT) >= 3.0);
+        assert!(contrast(CONTROL_OUTLINE, COMMAND_SURFACE) >= 3.0);
+        assert!(contrast(CONTROL_OUTLINE, COMMAND_SURFACE_HOVER) >= 3.0);
     }
 }
