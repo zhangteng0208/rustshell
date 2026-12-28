@@ -9,6 +9,7 @@ mod remote;
 mod ssh;
 mod starship;
 mod terminal_view;
+mod text_input;
 mod updater;
 
 use std::{
@@ -44,12 +45,13 @@ use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
 };
 use crate::remote::RemoteContext;
-use crate::ssh::SshPanel;
+use crate::ssh::{SshKeyAction, SshPanel};
 use crate::starship::{ProbeOutcome, StarshipManager};
 use crate::terminal_view::{
     GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_pane_grid,
     packed_color, paste_bytes, shape_frame,
 };
+use crate::text_input::RootInputElement;
 
 const HELP: &str = "RustShell GPUI — experimental native GPUI front end\n\n\
 Usage: rustshell-gpui [OPTIONS]\n\
@@ -499,12 +501,12 @@ fn run() -> Result<()> {
         // legitimately have no GPUI input node focused yet.
         let weak_root = root.entity(cx).expect("RustShell root entity").downgrade();
         let interceptor = cx.intercept_keystrokes(move |event, window, cx| {
-            if weak_root
+            let handled = weak_root
                 .update(cx, |root, cx| {
-                    root.on_keystroke(&event.keystroke, window, cx);
+                    root.on_keystroke(&event.keystroke, window, cx)
                 })
-                .is_ok()
-            {
+                .unwrap_or(true);
+            if handled {
                 cx.stop_propagation();
             }
         });
@@ -1621,14 +1623,21 @@ impl Root {
         }
     }
 
-    fn on_keystroke(&mut self, keystroke: &Keystroke, window: &mut Window, cx: &mut Context<Self>) {
+    fn on_keystroke(
+        &mut self,
+        keystroke: &Keystroke,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         let key = keystroke.key.to_ascii_lowercase();
         let character = keystroke.key_char.clone();
         let ctrl = keystroke.modifiers.control;
         let alt = keystroke.modifiers.alt;
         let shift = keystroke.modifiers.shift;
-        if self.on_ssh_panel_key(keystroke, cx) {
-            return;
+        match self.on_ssh_panel_key(keystroke, cx) {
+            SshKeyAction::Handled => return true,
+            SshKeyAction::Input => return false,
+            SshKeyAction::Continue => {}
         }
         if is_settings_chord(
             &keystroke.key,
@@ -1638,7 +1647,7 @@ impl Root {
             keystroke.modifiers.platform,
         ) {
             self.open_config_file(window, cx);
-            return;
+            return true;
         }
         if self.directory_menu.is_open()
             && key == "escape"
@@ -1652,14 +1661,14 @@ impl Root {
                 self.close_directory_menu();
                 cx.notify();
             }
-            return;
+            return true;
         }
         if self.command_panel.is_editing() {
             // The command composer owns all text keys until Esc, a click in
             // the terminal, or selecting a saved command. Draft keystrokes
             // never reach the shell, including shortcuts handled below.
             self.on_command_editor_key(keystroke, cx);
-            return;
+            return true;
         }
         if self.command_panel.is_open()
             && key == "escape"
@@ -1668,24 +1677,24 @@ impl Root {
             && !keystroke.modifiers.platform
         {
             self.toggle_command_panel(window, cx);
-            return;
+            return true;
         }
         let has_text = character.as_deref().is_some_and(|text| !text.is_empty());
         if let Some(command) = pane_shortcut(&key, ctrl, alt, shift, has_text) {
             self.run_pane_shortcut(command, window, cx);
-            return;
+            return true;
         }
         if ctrl && shift && key == "v" {
             self.paste_clipboard(cx);
-            return;
+            return true;
         }
         if ctrl && !alt && key == "v" && !shift {
             self.paste_clipboard(cx);
-            return;
+            return true;
         }
         if ctrl && shift && key == "c" {
             self.copy_selection(cx);
-            return;
+            return true;
         }
         if shift && !ctrl && !alt && (key == "pageup" || key == "pagedown") {
             let direction = if key == "pageup" { 1 } else { -1 };
@@ -1694,7 +1703,7 @@ impl Root {
             let rows = pane.geometry_rows.max(1) as i32;
             pane.terminal.scroll_display(direction * rows);
             cx.notify();
-            return;
+            return true;
         }
         let chord = KeyChord {
             key,
@@ -1709,6 +1718,7 @@ impl Root {
             // window update is fabricated here.
             let _ = self.write_pty(&bytes);
         }
+        true
     }
 
     fn on_mouse_down(
@@ -2401,7 +2411,7 @@ impl Render for Root {
         if let Some(directory_context) = directory_context {
             workspace = workspace.child(directory_context);
         }
-        div()
+        let shell = div()
             .id("rustshell-root")
             .relative()
             .flex()
@@ -2463,6 +2473,8 @@ impl Render for Root {
                 element.child(config_banner)
             })
             .child(workspace)
+            .into_any_element();
+        RootInputElement::new(shell, cx.entity()).into_any_element()
     }
 }
 

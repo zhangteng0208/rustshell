@@ -1511,7 +1511,7 @@ SpaceX 新分屏后的双窗格画面中，右窗格 `x=568..1120, y=65..719` �
 
 **覆盖边界。** 真实桌面只验证一个受控 Windows 桌面的本机 OpenSSH 9.5 客户端与回环 paramiko 夹具，不能等同于公网/真实服务器矩阵；未逐项实机覆盖移除凭据、重启读回、错误密码/口令、主机密钥变更、断网/超时/超大目录、键盘完整遍历和无口令私钥。相应校验、原子替换、过期结果、远端空态/错误与 SFTP 异常/上限主要由单元测试覆盖，未验证远端上传下载、端口转发、SFTP 自动跟随或远端默认程序打开。终端最初本地提示符仍出现既有的缺字方框（见 §9），不属于 SSH 表单或远端路径的错误；未逐张人工审美签收全部 18 图。
 
-### 2.52 alpha.14 最终发布件：版本提升、质量门与同一 exe 的 SSH 回归
+### 2.52 alpha.14 公开预发布：版本提升、质量门与同一 exe 的 SSH 回归
 
 **版本与质量门。** SSH 增量在冻结候选上验收后，发布前只把 workspace 各包版本同步提升到 `0.1.0-alpha.14`（`Cargo.toml` 与 `Cargo.lock` 的五个工作区包）；随后源码冻结，只编辑 README、配置/发布/M0/测试文档、归档截图与发行说明，并打包上传。在最终源码上，`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet` 均退出 0；日志为 `target\alpha14-fmt.log`、`target\alpha14-clippy.log`、`target\alpha14-tests.log`，退出码另记在对应的 `target\alpha14-*.exit`。Clippy 仅有第三方 `proc-macro-error2 v2.0.1` future-incompatibility 提示。测试合计 **205 passed / 0 failed / 1 ignored**：desktop 62、desktop config_cli 4、GPUI 69、pty 9、独立 pty-tests 2 通过／1 既有资源压力忽略、settings 34、term-core 25。独立目标目录 `target\release-final` 的锁定离线 release 构建退出 0（`target\alpha14-release-build.log`、`target\alpha14-release-build.exit`）。
 
@@ -1523,6 +1523,58 @@ SpaceX 新分屏后的双窗格画面中，右窗格 `x=568..1120, y=65..719` �
 - **远端目录树。** 在活动 SSH 分屏点击文件目录，日志 `directory_menu toggled open=true pane=2 remote=fixture@127.0.0.1:22422 generation=1`；SFTP 根 `loaded pane=2 node=0 path=/home/fixture entries=5 dirs=2 files=3`，展开服务端目录 `项目 空间` 后 `loaded pane=2 node=2 path=/home/fixture/项目 空间 entries=1 dirs=0 files=1`。截图显示双分屏中右侧 SSH 会话、目录栏 `/home/fixture`、`~`、`.config`、`项目空间`、`设计稿.txt`、`README.md`、`run.sh`、`中文文件.txt`；这一轮仍保持单目录面板覆盖终端右缘，未把远端路径交给本机打开。归档成品截图：[远端目录树](evidence/ssh/remote-tree.png)（35,979 字节，SHA-256 `4500B169F4CAAD4146A4AB70E0E9E50A2681C16C9101F7C2C3D107995BD56ED9`）与[两条已保存密码/密钥连接](evidence/ssh/saved-connections.png)（40,882 字节，SHA-256 `280E17AABE74694EDF83E6AB11F9123E339012E8D678B06206E90DDD96CC851D`），均取自本次最终 exe 产物。
 
 **边界。** 本轮为定向复验，不重复铺开全部错误状态或 UI 变体；单测与 §2.51 的冻结前真实桌面证据继续覆盖表单焦点/密钥字段、非法字符、DPAPI 原子替换、SFTP 短包/属性解析、远端右键不触发本机打开等边界。真实桌面仅一个受控 Windows 桌面、本机 OpenSSH 9.5 客户端与回环夹具，不外推公网、其他服务器、移除/重启读回、错误口令、主机密钥变更、断网/超时、超大目录或全部键盘导航；不提供远端上传下载、端口转发、远端默认程序打开或 SFTP 目录自动跟随。终端本地提示符的既有缺字方框不属于 SSH 表单或远端路径错误；未逐张人工审美签收 18 张图。
+
+### 2.53 alpha.14 后续源码候选：SSH 表单剪贴板与右键粘贴
+
+**范围与实现。** §2.52 的发行件发布后，用户反馈 SSH 新建表单难以粘贴内容。该修复只改 `apps/rustshell-gpui/src/ssh.rs`：表单获得键盘焦点时，`Ctrl+V`（以及平台主修饰键 `Cmd+V`）与 `Shift+Insert` 读取剪贴板并追加到当前字段；每个可编辑字段支持真实右键打开一个小型「粘贴 Ctrl+V」菜单，左键动作只作用于它所对应的字段，菜单随字段/焦点与面板生命周期关闭。首尾 `CR`/`LF` 仅作为剪贴板行框架剥离，内部换行与控制字符、空文本、超长内容不修改表单并显示提示；保留密码、路径和口令中的空格，不记录粘贴明文，不将快捷键传入终端。右键菜单定位限在当前表单面板可见范围内，不跨越文件目录菜单或窗口边缘。§2.51–§2.52 保留为已公开发行件及其冻结前候选的历史证据；本节实测的修复 exe 版本字符串仍为 `0.1.0-alpha.14`，但哈希不同，尚未提交、推送或重新发布。
+
+**冻结源码的质量门。** 调试候选通过真实桌面交互后冻结源码，仅在 `ssh.rs` 的测试模块新增右键菜单边界、字段对应与焦点/生命周期清理检查；随后只编辑文档和归档一张已生成的截图。最终源上 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet` 和独立 `CARGO_TARGET_DIR=E:\RustShell\target\release-final` 的锁定离线 release 构建均退出 0；日志与退出码记录在 `target/paste-fix-fmt.log`/`.exit`、`target/paste-fix-clippy.log`/`.exit`、`target/paste-fix-tests.log`/`.exit`、`target/paste-fix-release-build.log`/`.exit`。Clippy 仅有既有的第三方 `proc-macro-error2 v2.0.1` future-incompatibility 提示。测试 **208 passed / 0 failed / 1 ignored**：desktop 62、desktop config_cli 4、GPUI 72、pty 9、独立 pty-tests 2 通过／1 既有资源压力忽略、settings 34、term-core 25。新增单测覆盖空文本、多行/内部控制字符、超长内容、首尾换行剥离、追加及空格保留，以及右键菜单的字段作用域、边界夹取和焦点/表单生命周期清理；快捷键与菜单点击的输入路由由真实桌面回归核对。
+
+**同源最终候选身份。** `target\release-final\release\rustshell-gpui.exe` 为 **11,317,760 字节**，SHA-256 `DE3305E2A456158AFE144421BF1500419C484E931990308156D65C0E4A299091`。经 `.NET Diagnostics.Process` 重定向运行 `--version` 退出 0，stdout 为 `RustShell GPUI 0.1.0-alpha.14`，stderr 0 字节（`target/paste-fix-version.stdout`/`.stderr`）。它是本节候选修复件，不替代 §2.52 的公开发行资产身份。
+
+**同一候选 exe 的真实桌面回归。** 对上述 exe 运行 `pwsh -NoProfile -File target\probe-ssh-paste.ps1 -Executable target\release-final\release\rustshell-gpui.exe -ResultDirectory target\ad-hoc-ssh-paste-release`，退出 0，日志 `target/paste-fix-release-probe.log` 末行为 `SSH PROBE PASSED`。探针用真实系统剪贴板、键盘与鼠标输入驱动隔离配置下的应用，连接本机回环 OpenSSH/SFTP 夹具，产出 22 张截图；应用 `stderr.log` 4,151 字节、`stdout.log` 0 字节，无 `panicked` 或 `RefCell already borrowed`。日志确认：
+
+- 主机字段用 `Shift+Insert` 贴入 `127.0.0`，真实右键出现 `ssh_form paste_menu opened field=host`，左键菜单项后追加 `.1`（`ssh_form pasted field=host chars=2`）；整个表单继续保存密码凭据并登录 `fixture@127.0.0.1:22422`。端口、用户名、密码（28 字符）、名称及密钥路径、口令也各自通过真实剪贴板写入和 `Ctrl+V` 录入并保存；第二个 SSH 分屏一按已保存凭据即登录成功。事件日志不含明文密码或口令。
+- 在同一活动的 SSH 分屏打开文件目录，SFTP 根目录加载 `/home/fixture`（`entries=5 dirs=2 files=3`），展开远端子目录成功；远程目录识别与分屏登录路径没有回归。产物 `config.toml` 与 `ssh-credentials.json` 仅位于隔离目录，夹具密码未明文落盘。
+- 归档[最终候选的字段右键粘贴菜单](evidence/ssh/paste-menu.png)取自本次候选的 `03b-host-paste-menu.png`：31,727 字节，SHA-256 `7DACB68AD58D8B3EBE5AEC8F5F77795B2321D4D902474812D3646FBD5BB07455`。
+
+**边界。** 真实桌面测试集中在一个受控 Windows 桌面、本机 OpenSSH 9.5 与回环夹具；快捷键与右键菜单的 GUI 验证聚焦主机路径与密码/密钥保存主流程，其余字段和边界主要由单测及表单控件验证。未将修复件混同已公开的 alpha.14 发行资产，也未声称 CI、发布或公网服务器验证完成；原发行说明仍保留其自身哈希与验收记录。
+
+### 2.54 alpha.14 后续源码候选：SSH 表单原生中文输入与输入法组合（触发按钮图标调整前）
+
+**范围与实现。** 用户继续反馈 SSH 表单输入中文时上屏及拼音残留问题。新增共享的 GPUI 文本输入桥接 `apps/rustshell-gpui/src/text_input.rs`，仅当终端根获得焦点时向 GPUI 注册元素输入处理器；根键盘拦截只有在真正处理该事件时才停止传播，原生文本输入不阻断。`apps/rustshell-gpui/src/ssh.rs` 的新建表单接入文本/组合事件：中文输入法等待选时的拼音只作为临时预览，上屏才提交到对应字段，取消、失焦或切换字段清理临时态；直接 Unicode 字符同样可入字段，控制字符、超长输入与组合范围边界由单测校验。本次没有改写终端自身的键盘编码和普通终端 IME 路径。§2.51–§2.53 保留为发行件及此前候选的历史证据；本节 exe 的版本字符串仍是 `0.1.0-alpha.14`，但源码与哈希已不同，尚未提交、推送或重新发布。
+
+**冻结源码的质量门。** 调试候选完成真实桌面验收后冻结源码，只在 `ssh.rs` 的测试模块追加两条组合态检查，随后仅编辑文档和归档两张已生成截图。最终源上 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet` 和独立 `CARGO_TARGET_DIR=E:\RustShell\target\release-final` 的锁定离线 release 构建均退出 0；日志与退出码在 `target/ime-final-fmt.exit`、`target/ime-final-clippy.log`/`.exit`、`target/ime-final-tests.log`/`.exit`、`target/ime-final-release-build.log`/`.exit`。Clippy 仅有既有的第三方 `proc-macro-error2 v2.0.1` future-incompatibility 提示。测试 **210 passed / 0 failed / 1 ignored**：desktop 62、desktop config_cli 4、GPUI 74、pty 9、独立 pty-tests 2 通过／1 既有资源压力忽略、settings 34、term-core 25。新增单测验证预填内容与组合范围、替换及提交 Unicode、空提交、取消/切换模式不残留预览、非法内部控制文本与字段上限不改动原值；SSH 定向测试 7 项通过。
+
+**同源最终候选身份。** `target\release-final\release\rustshell-gpui.exe` 为 **11,353,088 字节**，SHA-256 `4D2369967E6DB0DF90D6D26F02FBDD1626EEE5B9211FE4C6D51B376EF3383FF3`。经 `.NET Diagnostics.Process` 重定向运行 `--version` 退出 0，stdout 为 `RustShell GPUI 0.1.0-alpha.14`，stderr 0 字节（`target/ime-final-version.stdout`/`.stderr`）。这是图标调整前的候选修复件，其验收记录保持当时的产物身份；仅修改触发按钮绘制的后续候选见 §2.55，不替代 §2.52 的公开发行资产身份。
+
+**同一候选 exe 的真实桌面 IME 验收。** 对上述 exe 运行 `pwsh -NoProfile -File target\probe-ime-compose.ps1 -Executable target\release-final\release\rustshell-gpui.exe -ResultDirectory target\ime-final-release`，退出 0，日志 `target/ime-final-release-probe.log` 末行为 `IME PROBE PASSED: 04090409 -> 08040804 ; 08040804 -> 04090409`。探针用真实系统键盘事件驱动隔离配置下的 SSH 新建表单，切换到中文键盘布局（`08040804`）后依次按 `N I H A O`，应用记录五次 `ssh_form composition field=host chars=1/2/4/5/6`；[组合中截图](evidence/ssh/ime-composing.png)可见主机字段直接显示待上屏的 `中文ni'hao`。真实空格提交后只记录一次 `ssh_form text_input field=host chars=2`，切到英文布局（`04090409`）逐键输入 `abc123` 产生六条 `chars=1`，[提交后截图](evidence/ssh/ime-committed.png)显示 `中文你好abc123`；更早的逐字符原生 Unicode 探针也确认直接输入“中文输入测试”可用。最终 exe 的 `stderr.log` 1,443 字节、`stdout.log` 0 字节，无 `panicked` 或 `RefCell already borrowed`。归档两张图分别为 30,801 字节／SHA-256 `18917A7BACB34578FAF2F1832A23B6EBEC02075EFF6F429930470B6C79FB0D6A` 与 31,024 字节／SHA-256 `580B4A67F2DA1BAB79592D4FCEA469DF5E3364A0B7D89544E9DE02D923A31EE4`。
+
+**同一候选 exe 的相邻回归。** 对同一 exe 再运行 `target\probe-ssh-paste.ps1 -Executable target\release-final\release\rustshell-gpui.exe -ResultDirectory target\ad-hoc-ime-regression-release`，退出 0，日志 `target/ime-final-ssh-regression.log` 为 `SSH PROBE PASSED`；剪贴板与右键粘贴录入、密码与密钥凭据保存、一键登录、远端 SFTP 文件目录仍通过。测试只启动隔离配置和自有进程；未触碰桌面上原有的用户进程。
+
+**边界。** GUI 实测覆盖一个受控 Windows 桌面、微软拼音简体中文与英文布局及主机字段的临时组合、提交、直接 Unicode 和 ASCII 输入；候选窗口本身的定位、遮挡与各字段的 GUI 组合态没有逐项截屏，其余字段共用表单状态机并由七项定向单测覆盖。不外推到其他输入法、其他语言、终端本体 IME、多显示器、高 DPI 或已公开的 alpha.14 发行件。
+
+### 2.55 alpha.14 后续源码候选：SSH 触发按钮改用矢量图标
+
+**范围与实现。** 用户提供按钮截图要求把圆形入口的 `SSH` 字样换成图标。本次只在 `apps/rustshell-gpui/src/design.rs` 新增白色单色矢量 `chrome_ssh_glyph()`（带显示器和底座的远程终端，屏幕内为阶梯绘制的 `>` 提示符与光标下划线），并在 `apps/rustshell-gpui/src/ssh.rs` 的 `render_trigger` 中用它替换原文字子节点。仍复用未改动的 `chrome_control`，因此圆形尺寸、位置、描边、悬停/按下底色与边框、提示和点击动作保持一致；面板标题及已保存凭据行的 SSH 徽标保留，仅入口由字母改为图标。未改输入、登录、凭据或远端目录逻辑，也未新增外部资源或依赖；纯绘制调整不新增单测。§2.53–§2.54 保留为前两个候选的历史证据。
+
+**冻结源码的质量门。** 调试候选通过真实桌面回归并查看默认图标后冻结源码，随后只编辑文档和归档截图。最终源上 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet` 与独立 `CARGO_TARGET_DIR=E:\RustShell\target\release-final` 的锁定离线 release 构建均退出 0；记录在 `target/ssh-icon-fmt.log`/`.exit`、`target/ssh-icon-clippy.log`/`.exit`、`target/ssh-icon-tests.log`/`.exit`、`target/ssh-icon-release-build.log`/`.exit`。Clippy 仅有既有的第三方 `proc-macro-error2 v2.0.1` future-incompatibility 提示。测试 **210 passed / 0 failed / 1 ignored**：desktop 62、desktop config_cli 4、GPUI 74、pty 9、独立 pty-tests 2 通过／1 既有资源压力忽略、settings 34、term-core 25。
+
+**同源最终候选身份。** `target\release-final\release\rustshell-gpui.exe` 为 **11,361,280 字节**，SHA-256 `C02E5E2D86425BDAFA670FB2BC4B61B6AE4B1FE7575A5A7F399175623C553B5C`。经 `.NET Diagnostics.Process` 重定向运行 `--version` 退出 0，stdout 为 `RustShell GPUI 0.1.0-alpha.14`，stderr 0 字节（`target/ssh-icon-version.stdout`/`.stderr`）。这是本节候选修复件，不替代 §2.52 的公开发行资产身份。
+
+**同一候选 exe 的真实桌面回归。** 对上述 exe 运行 `pwsh -NoProfile -File target\probe-ssh-paste.ps1 -Executable target\release-final\release\rustshell-gpui.exe -ResultDirectory target\ad-hoc-ssh-icon-release`，退出 0，日志 `target/ssh-icon-final-probe.log` 为 `SSH PROBE PASSED`。默认和悬停截图可见第三个圆形入口不再显示 `SSH` 字母，而是居中的白色显示器／终端提示符图标；悬停时仍出现 SSH 连接提示并保留共享亮边。后续真实剪贴板与右键粘贴、密码和密钥保存、一键 SSH 登录、远端 SFTP 文件目录全流程仍通过，应用 `stderr.log` 4,151 字节、`stdout.log` 0 字节，无 `panicked` 或 `RefCell already borrowed`；探针位于隔离目录，测试自有进程在记录后关闭。归档[最终候选的 SSH 入口图标](evidence/ssh/ssh-trigger-icon.png)是从本次 `01-idle.png` 的按钮区域裁出 70×60 像素，再以最近邻放大 4 倍为 280×240 像素，4,329 字节，SHA-256 `7C6C767F5D2A938DFF7B47CA1EAF4147747E2EFEE3A9A61DB3079C9FFF8EEB50`。
+
+**边界。** 真机核对覆盖一个受控 Windows 桌面、默认窗口尺寸和 100% 缩放下的默认与悬停图标外观；没有单独截图逐项核对最大化、多显示器或高 DPI，也不把这些外推到其他字体环境或桌面主题。图标为几何矢量，提示符为刻意阶梯绘制；未改测试数、共享按下态实现或 alpha.14 公开发行资产。
+
+### 2.56 alpha.15 公开预发布：版本提升、质量门与同一 exe 的 SSH 回归
+
+**版本与质量门。** 剪贴板与右键粘贴、原生中文输入法和矢量入口图标在 alpha.14 之后的同源候选上验收（§2.53–§2.55）；发布前只将 workspace 五个包版本从 `0.1.0-alpha.14` 提升为 `0.1.0-alpha.15` 并刷新锁文件，源码功能冻结。在最终源上 `cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline --quiet` 与独立 `CARGO_TARGET_DIR=E:\RustShell\target\release-final` 的锁定离线 release 构建退出码均为 0。输出记录在 `target/release-alpha15-{fmt,clippy,tests,build}.log`、退出标记 `target/release-alpha15-gates.exit`；Clippy 仅有既有的第三方 `proc-macro-error2 v2.0.1` future-incompatibility 提示。测试 **210 passed / 0 failed / 1 ignored**：desktop 62、desktop config_cli 4、GPUI 74、pty 9、独立 pty-tests 2 通过／1 既有资源压力忽略、settings 34、term-core 25。
+
+**最终发布件身份。** `target\release-final\release\rustshell-gpui.exe` 为 **11,361,280 字节**，SHA-256 `ABC8D45309097B283638CF526C69C7F43369659D7332F4C950D1ECDAB4A17DB4`。经 `.NET Diagnostics.Process` 重定向运行 `--version` 退出 0，stdout 为 `RustShell GPUI 0.1.0-alpha.15`，stderr 0 字节；回执在 `target/release-alpha15-version.stdout`/`.stderr`。版本提升后的 exe 与 §2.55 的同大小候选哈希不同，四份发行资产由发布者从这一最终件打包，CI 独立重建。§2.52 的 alpha.14 公开资产及 §2.53–§2.55 的候选验收均保留自身产物身份。
+
+**同一最终 exe 的隔离桌面回归。** 对上述最终 exe 运行 `pwsh -NoProfile -File target\probe-ssh-paste.ps1 -Executable target\release-final\release\rustshell-gpui.exe -ResultDirectory target\ad-hoc-ssh-alpha15-release`，退出 0，输出记录 `target/ssh-alpha15-final-probe.log` 末行为 `SSH PROBE PASSED`。探针使用真实系统鼠标/键盘/剪贴板与隔离配置、受控本机回环 OpenSSH/SFTP 夹具，22 张截图保存在 `target/ad-hoc-ssh-alpha15-release/`。应用 `stdout.log` 0 字节、`stderr.log` 4,154 字节，无 `panicked` 或 `RefCell already borrowed`：主机字段经 `Shift+Insert`、真实右键「粘贴 Ctrl+V」菜单与 `Ctrl+V` 录入，其余字段经剪贴板粘贴，密码和带口令 RSA 密钥凭据保存后分别点击一键在独立分屏认证成功，日志无夹具密码或口令明文，隔离凭据 JSON 不含两段明文。SSH 活动分屏打开远端 SFTP 目录树并展开嵌套目录，远端条目不触发本机默认程序；探针自有应用退出并回收分屏。实看最终[空闲窗口及第三个矢量入口](evidence/ssh/alpha15-idle.png)（17,159 字节，SHA-256 `640F776198618BA3A54916480B541F27620B69B1BB6459A479F5E472AA928F3B`）；原始终端提示符中的字体缺字方框为既有渲染现象，非本版引入。
+
+**相邻证据与边界。** 最终提升只改包版本，不修改输入、登录或图标代码；中文输入法的真实桌面合成、提交和英文布局续输入由 §2.54 同源候选探针核对，矢量图标的默认/悬停及完整粘贴/保存/登录/远端树路径由 §2.55 同源候选与本节最终 exe 分别核对。归档的[字段右键菜单](evidence/ssh/paste-menu.png)、[组合中](evidence/ssh/ime-composing.png)、[上屏后](evidence/ssh/ime-committed.png)与[入口图标近照](evidence/ssh/ssh-trigger-icon.png)是此前同源候选的历史证据，不冒充 alpha.15 最终 exe 的新截图。未在最终 exe 上重新运行 IME 探针，亦未逐项覆盖其他输入法/语言、终端本体 IME、高 DPI、多显示器、公网服务器或全部凭据错误分支；这些边界同 §2.53–§2.55 与 §2.52。
 
 ## 9. 尚未测量的项目
 

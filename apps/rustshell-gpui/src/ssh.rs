@@ -1,10 +1,14 @@
 //! SSH connection popover: saved endpoints, an editor for password/key login,
 //! and a remote terminal attached to the active pane.
 
-use std::path::{Path, PathBuf};
+use std::{
+    ops::Range,
+    path::{Path, PathBuf},
+};
 
 use gpui::{
-    AnyElement, Context, FontWeight, Keystroke, MouseButton, ScrollHandle, div, prelude::*, px, rgb,
+    AnyElement, Bounds, Context, EntityInputHandler, FontWeight, Keystroke, MouseButton, Pixels,
+    ScrollHandle, UTF16Selection, Window, div, point, prelude::*, px, rgb,
 };
 
 use crate::{
@@ -13,7 +17,7 @@ use crate::{
     design::{
         BRAND_ORANGE, CANVAS_NIGHT_SOFT, CHROME_CONTROL_SIZE, COMMAND_INPUT, COMMAND_SURFACE_HOVER,
         CONTROL_OUTLINE, FONT_DISPLAY, FONT_MONO, HAIRLINE_ON_DARK, NIGHT_CONTROL_ACTIVE,
-        ON_PRIMARY, ON_PRIMARY_MUTE, TEXT_MUTED_ON_DARK, chrome_control,
+        ON_PRIMARY, ON_PRIMARY_MUTE, TEXT_MUTED_ON_DARK, chrome_control, chrome_ssh_glyph,
     },
     remote::{self, SshCredential},
 };
@@ -22,6 +26,8 @@ const SSH_TOP: f32 = TOGGLE_TOP + (CHROME_CONTROL_SIZE + 8.0) * 3.0;
 const PANEL_WIDTH: f32 = 396.0;
 const PANEL_MAX_HEIGHT: f32 = 548.0;
 const PANEL_BOTTOM_GAP: f32 = 16.0;
+const PASTE_MENU_WIDTH: f32 = 132.0;
+const PASTE_MENU_HEIGHT: f32 = 36.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum SshField {
@@ -35,6 +41,18 @@ pub(crate) enum SshField {
 }
 
 impl SshField {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Name => "name",
+            Self::Host => "host",
+            Self::Port => "port",
+            Self::Username => "username",
+            Self::Password => "password",
+            Self::KeyPath => "key_path",
+            Self::Passphrase => "passphrase",
+        }
+    }
+
     fn is_secret(self) -> bool {
         matches!(self, Self::Password | Self::Passphrase)
     }
@@ -86,6 +104,118 @@ mod tests {
         assert_eq!(form.value(SshField::Name), "");
         assert!(!form.backspace());
     }
+
+    #[test]
+    fn composition_previews_and_commits_unicode_without_leaking_pending_input() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert!(form.append("现有"));
+        assert!(form.set_composition("sheng'chan"));
+        assert_eq!(form.value(SshField::Name), "现有sheng'chan");
+        assert_eq!(form.composition_range_utf16(), Some(2..12));
+
+        assert!(form.set_composition("生产"));
+        assert_eq!(form.value(SshField::Name), "现有生产");
+        assert_eq!(form.composition_range_utf16(), Some(2..4));
+        assert_eq!(form.commit_composition("生产"), Ok(2));
+        assert_eq!(form.value(SshField::Name), "现有生产");
+        assert_eq!(form.composition_range_utf16(), None);
+
+        assert!(form.set_composition("huan"));
+        assert_eq!(form.commit_composition(""), Ok(0));
+        assert_eq!(form.value(SshField::Name), "现有生产");
+
+        assert!(form.set_composition("ce'shi"));
+        form.discard_composition();
+        assert_eq!(form.value(SshField::Name), "现有生产");
+
+        assert!(form.set_composition("ce'shi"));
+        form.set_key_mode(true);
+        assert_eq!(form.value(SshField::Name), "现有生产");
+        assert_eq!(form.composition_range_utf16(), None);
+    }
+
+    #[test]
+    fn composition_never_publishes_invalid_text_or_exceeds_field_limit() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert!(form.append("ab"));
+        assert!(!form.set_composition("bad\nime"));
+        assert_eq!(form.value(SshField::Name), "ab");
+        let excess = "字".repeat(SshField::Name.max_chars());
+        assert!(!form.set_composition(&excess));
+        assert_eq!(form.value(SshField::Name), "ab");
+        assert_eq!(form.composition_range_utf16(), None);
+        assert!(form.commit_composition("字").is_ok());
+        assert_eq!(form.value(SshField::Name), "ab字");
+        assert!(form.commit_composition("\r\n").is_err());
+        assert_eq!(form.value(SshField::Name), "ab字");
+    }
+
+    #[test]
+    fn paste_accepts_trailing_line_endings_and_preserves_spaces() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert_eq!(form.paste("生产服务器\r\n"), Ok(5));
+        assert_eq!(form.value(SshField::Name), "生产服务器");
+
+        form.focus = SshField::Password;
+        let password = " p@ss word!# ";
+        assert_eq!(form.paste(&format!("{password}\r\n")), Ok(password.len()));
+        assert_eq!(form.value(SshField::Password), password);
+    }
+
+    #[test]
+    fn paste_rejects_empty_multiline_and_oversized_text_without_changes() {
+        let mut form = SshForm::new();
+        form.paste("example.com").unwrap();
+        let original = form.value(SshField::Host).to_owned();
+        for invalid in [
+            "",
+            "\r\n",
+            "example.com\nother",
+            "example.com\t",
+            "bad\0host",
+        ] {
+            assert!(form.paste(invalid).is_err());
+            assert_eq!(form.value(SshField::Host), original);
+        }
+        assert!(form.paste(&"a".repeat(SshField::Host.max_chars())).is_err());
+        assert_eq!(form.value(SshField::Host), original);
+        form.focus = SshField::Port;
+        assert_eq!(form.paste("22\r\n"), Ok(2));
+        assert!(form.paste("222").is_err());
+        assert_eq!(form.value(SshField::Port), "2222");
+    }
+
+    #[test]
+    fn paste_menu_follows_the_field_and_stays_inside_the_panel() {
+        let mut panel = SshPanel::new(Path::new("unused.toml"));
+        assert!(!panel.show_paste_menu(SshField::Host, 850.0, 390.0, 396.0, 548.0, 1136.0));
+
+        panel.start_new();
+        assert!(panel.show_paste_menu(SshField::Password, 100.0, -500.0, 396.0, 548.0, 1136.0));
+        let menu = panel.paste_menu.as_ref().unwrap();
+        assert_eq!((menu.x, menu.y), (8.0, 8.0));
+        assert_eq!(panel.form.as_ref().unwrap().focus, SshField::Password);
+
+        assert!(panel.show_paste_menu(SshField::Host, 5000.0, 5000.0, 396.0, 548.0, 1136.0));
+        let menu = panel.paste_menu.as_ref().unwrap();
+        assert_eq!((menu.x, menu.y), (256.0, 504.0));
+        assert_eq!(panel.form.as_ref().unwrap().focus, SshField::Host);
+
+        assert!(panel.dismiss_paste_menu());
+        assert!(!panel.dismiss_paste_menu());
+        assert!(panel.show_paste_menu(SshField::KeyPath, 850.0, 390.0, 396.0, 548.0, 1136.0));
+        panel.cancel_form();
+        assert!(panel.paste_menu.is_none());
+    }
+}
+
+#[derive(Debug)]
+struct SshComposition {
+    field: SshField,
+    original: String,
 }
 
 #[derive(Debug)]
@@ -99,6 +229,7 @@ struct SshForm {
     passphrase: String,
     key_mode: bool,
     focus: SshField,
+    composition: Option<SshComposition>,
 }
 
 impl SshForm {
@@ -113,6 +244,7 @@ impl SshForm {
             passphrase: String::new(),
             key_mode: false,
             focus: SshField::Host,
+            composition: None,
         }
     }
 
@@ -140,7 +272,73 @@ impl SshForm {
         }
     }
 
+    fn discard_composition(&mut self) {
+        if let Some(composition) = self.composition.take() {
+            *self.value_mut(composition.field) = composition.original;
+        }
+    }
+
+    /// Keep provisional IME text separate from committed input so replacing,
+    /// committing, or cancelling it never leaks romanization into a field.
+    fn set_composition(&mut self, text: &str) -> bool {
+        if text.is_empty() {
+            self.discard_composition();
+            return true;
+        }
+        if text.chars().any(char::is_control) {
+            return false;
+        }
+        let field = self.focus;
+        let original = match self.composition.take() {
+            Some(composition) if composition.field == field => composition.original,
+            Some(composition) => {
+                *self.value_mut(composition.field) = composition.original;
+                self.value(field).to_owned()
+            }
+            None => self.value(field).to_owned(),
+        };
+        if original.chars().count() + text.chars().count() > field.max_chars() {
+            *self.value_mut(field) = original;
+            return false;
+        }
+        let mut preview = original.clone();
+        preview.push_str(text);
+        *self.value_mut(field) = preview;
+        self.composition = Some(SshComposition { field, original });
+        true
+    }
+
+    fn commit_composition(&mut self, text: &str) -> Result<usize, &'static str> {
+        let field = self.focus;
+        if let Some(composition) = self.composition.take() {
+            *self.value_mut(composition.field) = composition.original;
+            if composition.field != field {
+                return Err("输入目标已改变");
+            }
+        }
+        if text.is_empty() {
+            return Ok(0);
+        }
+        if text.chars().any(char::is_control) {
+            return Err("仅支持单行文本");
+        }
+        if self.value(field).chars().count() + text.chars().count() > field.max_chars() {
+            return Err("已达到字符上限");
+        }
+        self.value_mut(field).push_str(text);
+        Ok(text.chars().count())
+    }
+
+    fn composition_range_utf16(&self) -> Option<Range<usize>> {
+        let composition = self.composition.as_ref()?;
+        Some(
+            composition.original.encode_utf16().count()
+                ..self.value(self.focus).encode_utf16().count(),
+        )
+    }
+
     fn append(&mut self, text: &str) -> bool {
+        self.discard_composition();
         if text.is_empty() || text.chars().any(char::is_control) {
             return false;
         }
@@ -153,12 +351,39 @@ impl SshForm {
         true
     }
 
+    /// Clipboard line endings are framing, not part of a single-line field.
+    /// Keep all other characters (including spaces in a password) unchanged.
+    fn paste(&mut self, text: &str) -> Result<usize, String> {
+        self.discard_composition();
+        let candidate = text.trim_matches(['\r', '\n']);
+        if candidate.is_empty() {
+            return Err("剪贴板中没有可粘贴的文本".to_owned());
+        }
+        if candidate.chars().any(char::is_control) {
+            return Err("仅支持单行文本；多行内容未粘贴".to_owned());
+        }
+        let chars = candidate.chars().count();
+        let limit = self.focus.max_chars();
+        if self.value(self.focus).chars().count() + chars > limit {
+            return Err(format!("内容过长，最多 {limit} 个字符"));
+        }
+        if !self.append(candidate) {
+            return Err("粘贴内容无效".to_owned());
+        }
+        Ok(chars)
+    }
+
     fn backspace(&mut self) -> bool {
+        if let Some(composition) = self.composition.take() {
+            *self.value_mut(composition.field) = composition.original;
+            return true;
+        }
         let field = self.focus;
         self.value_mut(field).pop().is_some()
     }
 
     fn set_key_mode(&mut self, key_mode: bool) {
+        self.discard_composition();
         self.key_mode = key_mode;
         if key_mode && matches!(self.focus, SshField::Password) {
             self.focus = SshField::KeyPath;
@@ -168,6 +393,7 @@ impl SshForm {
     }
 
     fn next_field(&mut self, backward: bool) {
+        self.discard_composition();
         let fields = if self.key_mode {
             &[
                 SshField::Name,
@@ -205,6 +431,22 @@ struct SshNotice {
     error: bool,
 }
 
+#[derive(Debug, Clone, Copy)]
+struct SshPasteMenu {
+    x: f32,
+    y: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SshKeyAction {
+    /// The panel used this key and it must not reach the terminal or GPUI.
+    Handled,
+    /// The saved-connection list leaves terminal shortcuts available.
+    Continue,
+    /// A printable field key goes through WM_CHAR and the native IME handlers.
+    Input,
+}
+
 /// Popover state. Credentials are loaded only in memory from the protected
 /// file beside the active configuration; the plaintext secret is never kept
 /// here after it has been encrypted for OpenSSH's askpass helper.
@@ -215,6 +457,7 @@ pub(crate) struct SshPanel {
     form: Option<SshForm>,
     notice: Option<SshNotice>,
     delete_confirm: Option<u64>,
+    paste_menu: Option<SshPasteMenu>,
     scroll: ScrollHandle,
 }
 
@@ -227,6 +470,7 @@ impl SshPanel {
             form: None,
             notice: None,
             delete_confirm: None,
+            paste_menu: None,
             scroll: ScrollHandle::new(),
         }
     }
@@ -238,6 +482,7 @@ impl SshPanel {
     pub(crate) fn close(&mut self) -> bool {
         self.form = None;
         self.delete_confirm = None;
+        self.paste_menu = None;
         self.notice = None;
         if self.open {
             self.open = false;
@@ -252,6 +497,7 @@ impl SshPanel {
         self.open = true;
         self.form = None;
         self.delete_confirm = None;
+        self.paste_menu = None;
         self.notice = None;
         self.scroll = ScrollHandle::new();
         match remote::load_credentials(&self.store_path) {
@@ -281,12 +527,14 @@ impl SshPanel {
         self.form = Some(SshForm::new());
         self.notice = None;
         self.delete_confirm = None;
+        self.paste_menu = None;
     }
 
     fn cancel_form(&mut self) {
         self.form = None;
         self.notice = None;
         self.delete_confirm = None;
+        self.paste_menu = None;
     }
 
     fn submit(&mut self) -> Result<SshCredential, String> {
@@ -323,6 +571,7 @@ impl SshPanel {
         }
         self.form = None;
         self.notice = None;
+        self.paste_menu = None;
         Ok(credential)
     }
 
@@ -331,6 +580,61 @@ impl SshPanel {
             .iter()
             .find(|credential| credential.id == id)
             .cloned()
+    }
+
+    fn paste_text(&mut self, text: Option<&str>) -> Result<usize, String> {
+        self.paste_menu = None;
+        let Some(form) = self.form.as_mut() else {
+            return Err("没有正在编辑的连接".to_owned());
+        };
+        let field = form.focus;
+        let result = match text {
+            Some(text) => form.paste(text),
+            None => Err("剪贴板中没有可粘贴的文本".to_owned()),
+        };
+        match &result {
+            Ok(chars) => {
+                self.notice = None;
+                eprintln!(
+                    "[rustshell:gpui:event] ssh_form pasted field={} chars={chars}",
+                    field.name()
+                );
+            }
+            Err(error) => {
+                self.set_error(format!("粘贴失败 · {error}"));
+                eprintln!(
+                    "[rustshell:gpui:event] ssh_form paste_rejected field={} error={error}",
+                    field.name()
+                );
+            }
+        }
+        result
+    }
+
+    fn show_paste_menu(
+        &mut self,
+        field: SshField,
+        cursor_x: f32,
+        cursor_y: f32,
+        panel_width: f32,
+        panel_height: f32,
+        viewport_width: f32,
+    ) -> bool {
+        let Some(form) = self.form.as_mut() else {
+            return false;
+        };
+        form.focus = field;
+        let panel_left = viewport_width - TOGGLE_RIGHT - panel_width;
+        let x = (cursor_x - panel_left + 2.0)
+            .clamp(8.0, (panel_width - PASTE_MENU_WIDTH - 8.0).max(8.0));
+        let y = (cursor_y - SSH_TOP + 2.0)
+            .clamp(8.0, (panel_height - PASTE_MENU_HEIGHT - 8.0).max(8.0));
+        self.paste_menu = Some(SshPasteMenu { x, y });
+        true
+    }
+
+    fn dismiss_paste_menu(&mut self) -> bool {
+        self.paste_menu.take().is_some()
     }
 
     fn arm_delete(&mut self, id: u64) -> bool {
@@ -401,15 +705,7 @@ impl SshPanel {
                     root.toggle_ssh_panel(cx);
                 }),
             )
-            .child(
-                div()
-                    .font_family(FONT_DISPLAY)
-                    .text_size(px(11.0))
-                    .line_height(px(14.0))
-                    .font_weight(FontWeight::BOLD)
-                    .text_color(rgb(ON_PRIMARY))
-                    .child("SSH"),
-            )
+            .child(chrome_ssh_glyph())
             .into_any_element()
     }
 
@@ -438,8 +734,20 @@ impl SshPanel {
             .border_1()
             .border_color(rgb(CONTROL_OUTLINE))
             .bg(rgb(CANVAS_NIGHT_SOFT))
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|root, _, _, cx| {
+                    cx.stop_propagation();
+                    root.dismiss_ssh_paste_menu(cx);
+                }),
+            )
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(|root, _, _, cx| {
+                    cx.stop_propagation();
+                    root.dismiss_ssh_paste_menu(cx);
+                }),
+            )
             .child(render_header(self.form.is_some()));
         let panel = if let Some(form) = &self.form {
             panel.child(self.render_form(form, width, cx))
@@ -448,6 +756,11 @@ impl SshPanel {
         };
         let panel = if let Some(notice) = &self.notice {
             panel.child(render_notice(&notice.text, notice.error))
+        } else {
+            panel
+        };
+        let panel = if let Some(menu) = self.paste_menu {
+            panel.child(render_paste_menu(menu, cx))
         } else {
             panel
         };
@@ -754,31 +1067,106 @@ impl SshPanel {
                     .flex_row()
                     .flex_none()
                     .items_center()
-                    .justify_end()
+                    .justify_between()
                     .gap(px(8.0))
                     .h(px(58.0))
                     .px(px(14.0))
                     .border_t_1()
                     .border_color(rgb(HAIRLINE_ON_DARK))
-                    .child(render_text_button(
-                        if self.credentials.is_empty() {
-                            "取消"
-                        } else {
-                            "返回"
-                        },
-                        "ssh-form-cancel",
-                        cx,
-                        |root, cx| root.cancel_ssh_form(cx),
-                    ))
-                    .child(render_primary_button(
-                        "保存并登录",
-                        "ssh-form-save",
-                        cx,
-                        |root, cx| root.save_and_login_ssh(cx),
-                    )),
+                    .child(
+                        div()
+                            .flex_none()
+                            .font_family(FONT_DISPLAY)
+                            .text_size(px(9.5))
+                            .text_color(rgb(TEXT_MUTED_ON_DARK))
+                            .whitespace_nowrap()
+                            .child(if width >= 320.0 {
+                                "Ctrl+V / 右键粘贴"
+                            } else {
+                                "Ctrl+V 粘贴"
+                            }),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .gap(px(8.0))
+                            .child(render_text_button(
+                                if self.credentials.is_empty() {
+                                    "取消"
+                                } else {
+                                    "返回"
+                                },
+                                "ssh-form-cancel",
+                                cx,
+                                |root, cx| root.cancel_ssh_form(cx),
+                            ))
+                            .child(render_primary_button(
+                                "保存并登录",
+                                "ssh-form-save",
+                                cx,
+                                |root, cx| root.save_and_login_ssh(cx),
+                            )),
+                    ),
             )
             .into_any_element()
     }
+}
+
+fn render_paste_menu(menu: SshPasteMenu, cx: &mut Context<Root>) -> AnyElement {
+    div()
+        .id("ssh-paste-menu")
+        .debug_selector(|| "ssh-paste-menu".into())
+        .absolute()
+        .left(px(menu.x))
+        .top(px(menu.y))
+        .w(px(PASTE_MENU_WIDTH))
+        .h(px(PASTE_MENU_HEIGHT))
+        .p(px(3.0))
+        .rounded(px(9.0))
+        .border_1()
+        .border_color(rgb(CONTROL_OUTLINE))
+        .bg(rgb(COMMAND_SURFACE_HOVER))
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+        .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+        .child(
+            div()
+                .id("ssh-paste-action")
+                .debug_selector(|| "ssh-paste-action".into())
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .w_full()
+                .h_full()
+                .px(px(8.0))
+                .rounded(px(6.0))
+                .cursor_pointer()
+                .hover(|style| style.bg(rgb(NIGHT_CONTROL_ACTIVE)))
+                .active(|style| style.bg(rgb(COMMAND_SURFACE_HOVER)))
+                .font_family(FONT_DISPLAY)
+                .text_size(px(11.5))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(ON_PRIMARY))
+                .child("粘贴")
+                .child(
+                    div()
+                        .font_family(FONT_MONO)
+                        .text_size(px(9.0))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(rgb(TEXT_MUTED_ON_DARK))
+                        .child("Ctrl+V"),
+                )
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|root, _, _, cx| {
+                        cx.stop_propagation();
+                        root.paste_ssh_clipboard(cx);
+                    }),
+                ),
+        )
+        .into_any_element()
 }
 
 fn render_header(editing: bool) -> gpui::Div {
@@ -912,6 +1300,23 @@ fn render_labeled_input(
                     cx.listener(move |root, _, _, cx| {
                         cx.stop_propagation();
                         root.focus_ssh_field(field, cx);
+                    }),
+                )
+                .on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |root, event: &gpui::MouseDownEvent, window, cx| {
+                        cx.stop_propagation();
+                        let viewport = window.viewport_size();
+                        let workspace_height = f32::from(viewport.height) - root.chrome_height();
+                        let local_y = f32::from(event.position.y) - root.chrome_height();
+                        root.show_ssh_paste_menu(
+                            field,
+                            f32::from(event.position.x),
+                            local_y,
+                            f32::from(viewport.width),
+                            workspace_height,
+                            cx,
+                        );
                     }),
                 )
                 .child(
@@ -1151,15 +1556,56 @@ impl Root {
     }
 
     pub(crate) fn focus_ssh_field(&mut self, field: SshField, cx: &mut Context<Self>) {
+        self.ssh_panel.paste_menu = None;
         if let Some(form) = self.ssh_panel.form.as_mut() {
+            form.discard_composition();
             form.focus = field;
             cx.notify();
         }
     }
 
     pub(crate) fn set_ssh_key_mode(&mut self, key_mode: bool, cx: &mut Context<Self>) {
+        self.ssh_panel.paste_menu = None;
         if let Some(form) = self.ssh_panel.form.as_mut() {
             form.set_key_mode(key_mode);
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn paste_ssh_clipboard(&mut self, cx: &mut Context<Self>) {
+        if self.ssh_panel.form.is_none() {
+            return;
+        }
+        let text = cx.read_from_clipboard().and_then(|item| item.text());
+        let _ = self.ssh_panel.paste_text(text.as_deref());
+        cx.notify();
+    }
+
+    pub(crate) fn show_ssh_paste_menu(
+        &mut self,
+        field: SshField,
+        cursor_x: f32,
+        cursor_y: f32,
+        viewport_width: f32,
+        content_height: f32,
+        cx: &mut Context<Self>,
+    ) {
+        let (width, height) = self.ssh_panel.metrics(viewport_width, content_height);
+        if self
+            .ssh_panel
+            .show_paste_menu(field, cursor_x, cursor_y, width, height, viewport_width)
+        {
+            eprintln!(
+                "[rustshell:gpui:event] ssh_form paste_menu opened field={}",
+                field.name()
+            );
+            cx.notify();
+        }
+    }
+
+    pub(crate) fn dismiss_ssh_paste_menu(&mut self, cx: &mut Context<Self>) {
+        if self.ssh_panel.dismiss_paste_menu() {
+            eprintln!("[rustshell:gpui:event] ssh_form paste_menu opened=false");
             cx.notify();
         }
     }
@@ -1258,70 +1704,214 @@ impl Root {
         &mut self,
         keystroke: &Keystroke,
         cx: &mut Context<Self>,
-    ) -> bool {
+    ) -> SshKeyAction {
         if !self.ssh_panel.is_open() {
-            return false;
+            return SshKeyAction::Continue;
         }
         let key = keystroke.key.to_ascii_lowercase();
         let ctrl = keystroke.modifiers.control;
         let alt = keystroke.modifiers.alt;
         let platform = keystroke.modifiers.platform;
         let plain_escape = key == "escape" && !ctrl && !alt && !platform;
+        if plain_escape && self.ssh_panel.dismiss_paste_menu() {
+            eprintln!("[rustshell:gpui:event] ssh_form paste_menu opened=false");
+            cx.notify();
+            return SshKeyAction::Handled;
+        }
         if self.ssh_panel.form.is_none() {
             if plain_escape {
                 self.close_ssh_panel();
                 cx.notify();
-                return true;
+                return SshKeyAction::Handled;
             }
-            return false;
+            return SshKeyAction::Continue;
         }
+        self.ssh_panel.paste_menu = None;
         if plain_escape {
             self.cancel_ssh_form(cx);
-            return true;
+            return SshKeyAction::Handled;
         }
         if (key == "enter" || key == "return") && !ctrl && !alt && !platform {
             self.save_and_login_ssh(cx);
-            return true;
+            return SshKeyAction::Handled;
         }
         if key == "tab" && !ctrl && !alt && !platform {
             if let Some(form) = self.ssh_panel.form.as_mut() {
                 form.next_field(keystroke.modifiers.shift);
                 cx.notify();
             }
-            return true;
+            return SshKeyAction::Handled;
         }
         if key == "backspace" && !ctrl && !alt && !platform {
-            if let Some(form) = self.ssh_panel.form.as_mut()
-                && form.backspace()
-            {
+            let changed = self.ssh_panel.form.as_mut().is_some_and(SshForm::backspace);
+            if changed {
+                self.ssh_panel.notice = None;
                 cx.notify();
             }
-            return true;
+            return SshKeyAction::Handled;
         }
         let primary_shortcut = (ctrl || platform) && !alt;
         if primary_shortcut && key == "v" {
-            if let Some(form) = self.ssh_panel.form.as_mut() {
-                let paste = cx
-                    .read_from_clipboard()
-                    .and_then(|item| item.text())
-                    .and_then(|text| text.lines().next().map(str::to_owned));
-                if let Some(text) = paste
-                    && form.append(text.trim_end_matches('\r'))
-                {
-                    cx.notify();
-                }
-            }
-            return true;
+            self.paste_ssh_clipboard(cx);
+            return SshKeyAction::Handled;
+        }
+        if key == "insert" && keystroke.modifiers.shift && !ctrl && !alt && !platform {
+            self.paste_ssh_clipboard(cx);
+            return SshKeyAction::Handled;
         }
         if primary_shortcut || (alt && !ctrl) {
-            return true;
+            return SshKeyAction::Handled;
         }
-        if let Some(text) = printable_command_text(&key, keystroke.key_char.as_deref())
-            && let Some(form) = self.ssh_panel.form.as_mut()
-            && form.append(&text)
+        if printable_command_text(&key, keystroke.key_char.as_deref()).is_some() {
+            return SshKeyAction::Input;
+        }
+        SshKeyAction::Handled
+    }
+}
+
+impl EntityInputHandler for Root {
+    fn text_for_range(
+        &mut self,
+        range: Range<usize>,
+        adjusted_range: &mut Option<Range<usize>>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<String> {
+        let form = self.ssh_panel.form.as_ref()?;
+        let units: Vec<u16> = form.value(form.focus).encode_utf16().collect();
+        if range.start > range.end || range.end > units.len() {
+            return None;
+        }
+        adjusted_range.replace(range.clone());
+        Some(String::from_utf16_lossy(&units[range]))
+    }
+
+    fn selected_text_range(
+        &mut self,
+        _ignore_disabled_input: bool,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<UTF16Selection> {
+        let form = self.ssh_panel.form.as_ref()?;
+        let end = form.value(form.focus).encode_utf16().count();
+        Some(UTF16Selection {
+            range: end..end,
+            reversed: false,
+        })
+    }
+
+    fn marked_text_range(
+        &self,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<Range<usize>> {
+        self.ssh_panel.form.as_ref()?.composition_range_utf16()
+    }
+
+    fn unmark_text(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(form) = self.ssh_panel.form.as_mut()
+            && form.composition.take().is_some()
         {
             cx.notify();
         }
-        true
+    }
+
+    fn replace_text_in_range(
+        &mut self,
+        _range: Option<Range<usize>>,
+        text: &str,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(form) = self.ssh_panel.form.as_mut() else {
+            return;
+        };
+        let field = form.focus;
+        match form.commit_composition(text) {
+            Ok(chars) => {
+                if chars > 0 {
+                    self.ssh_panel.notice = None;
+                    eprintln!(
+                        "[rustshell:gpui:event] ssh_form text_input field={} chars={chars}",
+                        field.name()
+                    );
+                }
+            }
+            Err(error) => {
+                self.ssh_panel.set_error(format!("输入失败 · {error}"));
+                eprintln!(
+                    "[rustshell:gpui:event] ssh_form text_rejected field={} error={error}",
+                    field.name()
+                );
+            }
+        }
+        cx.notify();
+    }
+
+    fn replace_and_mark_text_in_range(
+        &mut self,
+        _range: Option<Range<usize>>,
+        new_text: &str,
+        _new_selected_range: Option<Range<usize>>,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(form) = self.ssh_panel.form.as_mut() else {
+            return;
+        };
+        let field = form.focus;
+        if form.set_composition(new_text) {
+            self.ssh_panel.notice = None;
+        } else {
+            self.ssh_panel
+                .set_error("输入失败 · 已达到字符上限".to_string());
+        }
+        eprintln!(
+            "[rustshell:gpui:event] ssh_form composition field={} chars={}",
+            field.name(),
+            new_text.chars().count()
+        );
+        cx.notify();
+    }
+
+    fn bounds_for_range(
+        &mut self,
+        range_utf16: Range<usize>,
+        element_bounds: Bounds<Pixels>,
+        window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<Bounds<Pixels>> {
+        let form = self.ssh_panel.form.as_ref()?;
+        let row = match form.focus {
+            SshField::Name => 0.0,
+            SshField::Host | SshField::Port => 1.0,
+            SshField::Username => 2.0,
+            SshField::Password | SshField::KeyPath => 4.0,
+            SshField::Passphrase => 5.0,
+        };
+        let viewport_width = f32::from(window.viewport_size().width);
+        let panel_left = viewport_width - TOGGLE_RIGHT - PANEL_WIDTH;
+        let prefix = form
+            .value(form.focus)
+            .encode_utf16()
+            .take(range_utf16.start)
+            .count()
+            .min(44) as f32;
+        let x = element_bounds.left() + px(panel_left + 24.0 + prefix * 6.8);
+        let y = element_bounds.top()
+            + px(self.chrome_height() + SSH_TOP + 62.0 + 12.0 + row * 61.0 + 18.0);
+        Some(Bounds::from_corners(
+            point(x, y),
+            point(x + px(1.0), y + px(16.0)),
+        ))
+    }
+
+    fn character_index_for_point(
+        &mut self,
+        _point: gpui::Point<Pixels>,
+        _window: &mut Window,
+        _cx: &mut Context<Self>,
+    ) -> Option<usize> {
+        None
     }
 }

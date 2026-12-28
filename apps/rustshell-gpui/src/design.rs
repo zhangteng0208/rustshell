@@ -92,6 +92,107 @@ pub(crate) fn chrome_terminal_glyph() -> gpui::Div {
         .child(">_")
 }
 
+/// Monochrome remote-terminal icon for the SSH trigger: an outlined display
+/// with a compact prompt and stand. Drawn as vectors so the button needs no
+/// font glyph or external icon asset.
+pub(crate) fn chrome_ssh_glyph() -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    let stroke = || rgb(ON_PRIMARY);
+    div()
+        .relative()
+        .w(px(18.0))
+        .h(px(15.0))
+        // Display bezel.
+        .child(
+            div()
+                .absolute()
+                .top(px(0.0))
+                .left(px(1.0))
+                .w(px(16.0))
+                .h(px(11.0))
+                .rounded(px(2.0))
+                .border_1()
+                .border_color(stroke()),
+        )
+        // Prompt chevron, built from overlapping steps for a crisp small size.
+        .child(
+            div()
+                .absolute()
+                .top(px(2.6))
+                .left(px(3.8))
+                .w(px(1.4))
+                .h(px(1.1))
+                .bg(stroke()),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(3.6))
+                .left(px(4.8))
+                .w(px(1.4))
+                .h(px(1.1))
+                .bg(stroke()),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(4.6))
+                .left(px(5.8))
+                .w(px(1.4))
+                .h(px(1.1))
+                .bg(stroke()),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(5.6))
+                .left(px(4.8))
+                .w(px(1.4))
+                .h(px(1.1))
+                .bg(stroke()),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(6.6))
+                .left(px(3.8))
+                .w(px(1.4))
+                .h(px(1.1))
+                .bg(stroke()),
+        )
+        // Terminal cursor.
+        .child(
+            div()
+                .absolute()
+                .top(px(6.6))
+                .left(px(8.2))
+                .w(px(4.0))
+                .h(px(1.1))
+                .bg(stroke()),
+        )
+        // Stand and foot.
+        .child(
+            div()
+                .absolute()
+                .top(px(11.0))
+                .left(px(8.0))
+                .w(px(2.0))
+                .h(px(2.5))
+                .bg(stroke()),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(13.5))
+                .left(px(5.5))
+                .w(px(7.0))
+                .h(px(1.2))
+                .rounded(px(0.6))
+                .bg(stroke()),
+        )
+}
+
 /// Filled folder silhouette used by the directory-tree trigger and rows.
 /// The colour is parameterised so the same silhouette can be white in chrome
 /// and orange for the tree's current-directory anchor.
