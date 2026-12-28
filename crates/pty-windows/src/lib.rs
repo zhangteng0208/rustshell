@@ -15,6 +15,9 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 
+mod process_directory;
+pub use process_directory::process_current_directory;
+
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{ReadFile, WriteFile};
 use windows_sys::Win32::System::Console::{
@@ -831,6 +834,11 @@ impl PtySession {
 
     pub fn pid(&self) -> u32 {
         self.pid
+    }
+
+    /// Reads this shell's live working directory without writing to the PTY.
+    pub fn current_directory(&self) -> io::Result<PathBuf> {
+        process_current_directory(self.pid)
     }
 
     pub fn size(&self) -> (u16, u16) {

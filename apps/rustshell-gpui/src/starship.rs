@@ -15,6 +15,27 @@ use std::sync::mpsc::{Receiver, TryRecvError};
 
 use rustshell_settings::{Profile, StarshipPreset};
 
+const DIRECTORY_BOOTSTRAP_FILE: &str = "rustshell-directory.ps1";
+const DIRECTORY_BOOTSTRAP: &str = r#"# Managed by RustShell. Reports the PowerShell session location to its owning terminal.
+$global:__RustShellPreviousPrompt = $function:prompt
+function global:__RustShellReportDirectory {
+    try {
+        $path = $ExecutionContext.SessionState.Path.CurrentFileSystemLocation.ProviderPath
+        if ([string]::IsNullOrEmpty($path) -or -not [System.IO.Path]::IsPathRooted($path)) { return }
+        $encoded = [System.Uri]::EscapeDataString($path)
+        $escape = [char]27
+        [Console]::Out.Write("$escape]7;file:///$encoded$escape\")
+    } catch {
+    }
+}
+function global:prompt {
+    __RustShellReportDirectory
+    if ($null -ne $global:__RustShellPreviousPrompt) {
+        & $global:__RustShellPreviousPrompt
+    }
+}
+"#;
+
 pub const NIGHT_CONFIG: &str = include_str!("../../../assets/starship/rustshell-night.toml");
 pub const MONO_CONFIG: &str = include_str!("../../../assets/starship/rustshell-mono.toml");
 pub const SPACEX_CONFIG: &str = include_str!("../../../assets/starship/rustshell-spacex.toml");
@@ -70,6 +91,7 @@ pub struct LaunchPlan {
 
 pub struct StarshipManager {
     managed_dir: PathBuf,
+    directory_bootstrap: Option<PathBuf>,
     installation: Option<Installation>,
     runtime: Option<Runtime>,
     pub state: StarshipState,
@@ -78,8 +100,14 @@ pub struct StarshipManager {
 
 impl StarshipManager {
     pub fn new(managed_dir: PathBuf) -> Self {
+        let directory_path = managed_dir.join(DIRECTORY_BOOTSTRAP_FILE);
+        let directory_bootstrap = fs::create_dir_all(&managed_dir)
+            .and_then(|()| write_managed(&directory_path, DIRECTORY_BOOTSTRAP))
+            .ok()
+            .map(|()| directory_path);
         Self {
             managed_dir,
+            directory_bootstrap,
             installation: None,
             runtime: None,
             state: StarshipState::Unchecked,
@@ -225,7 +253,11 @@ impl StarshipManager {
         }
         write_managed(&init_path, &init)
             .map_err(|error| format!("写入 Starship 初始化脚本失败：{error}"))?;
-        let bootstrap = render_bootstrap(&config_path, &init_path);
+        let bootstrap = render_bootstrap(
+            &config_path,
+            &init_path,
+            self.directory_bootstrap.as_deref(),
+        );
         write_managed(&bootstrap_path, &bootstrap)
             .map_err(|error| format!("写入 Starship 启动脚本失败：{error}"))?;
         self.runtime = Some(Runtime {
@@ -243,7 +275,20 @@ impl StarshipManager {
             .runtime
             .as_ref()
             .filter(|runtime| runtime.preset == preset);
-        launch_plan(profile, preset, runtime)
+        let plan = launch_plan(profile, preset, runtime);
+        if plan.prompt_enabled {
+            return plan;
+        }
+        let Some(directory_bootstrap) = self.directory_bootstrap.as_deref() else {
+            return plan;
+        };
+        if !is_supported_powershell(&profile.program) {
+            return plan;
+        }
+        let Some(args) = bootstrap_args(&profile.args, directory_bootstrap) else {
+            return plan;
+        };
+        LaunchPlan { args, ..plan }
     }
 }
 
@@ -265,12 +310,19 @@ fn write_managed(path: &Path, content: &str) -> std::io::Result<()> {
     result
 }
 
-fn render_bootstrap(config: &Path, init: &Path) -> String {
-    format!(
+fn render_bootstrap(config: &Path, init: &Path, directory_bootstrap: Option<&Path>) -> String {
+    let mut bootstrap = format!(
         "# Managed by RustShell. Reselect the preset to regenerate.\n$env:STARSHIP_CONFIG = '{}'\n. '{}'\n",
         quote_powershell(&config.to_string_lossy()),
         quote_powershell(&init.to_string_lossy()),
-    )
+    );
+    if let Some(directory_bootstrap) = directory_bootstrap {
+        bootstrap.push_str(&format!(
+            ". '{}'\n",
+            quote_powershell(&directory_bootstrap.to_string_lossy())
+        ));
+    }
+    bootstrap
 }
 
 fn quote_powershell(value: &str) -> String {
@@ -542,6 +594,39 @@ mod tests {
     }
 
     #[test]
+    fn managed_directory_hook_keeps_prompt_off_and_original_args_when_unsafe() {
+        let temp = tempfile::tempdir().unwrap();
+        let managed = temp.path().join("starship");
+        let manager = StarshipManager::new(managed.clone());
+        let script = managed.join(DIRECTORY_BOOTSTRAP_FILE);
+        let contents = fs::read_to_string(&script).unwrap();
+        assert!(contents.contains("]7;file:///$encoded"));
+        assert!(contents.contains("SessionState.Path.CurrentFileSystemLocation"));
+        assert!(contents.contains("__RustShellPreviousPrompt"));
+
+        let profile = profile();
+        let planned = manager.launch_plan(&profile, StarshipPreset::Off);
+        assert!(!planned.prompt_enabled);
+        assert_eq!(planned.environment, profile.env);
+        assert_eq!(&planned.args[..3], ["-NoLogo", "-NoExit", "-Command"]);
+        assert_eq!(planned.args[3], format!(". '{}'", script.display()));
+        assert_eq!(planned.args.len(), 4);
+
+        let mut cmd = profile.clone();
+        cmd.program = "cmd.exe".into();
+        assert_eq!(
+            manager.launch_plan(&cmd, StarshipPreset::Off).args,
+            cmd.args
+        );
+        let mut custom = profile;
+        custom.args = vec!["-File".into(), "kept.ps1".into()];
+        assert_eq!(
+            manager.launch_plan(&custom, StarshipPreset::Off).args,
+            custom.args
+        );
+    }
+
+    #[test]
     fn embedded_presets_keep_distinct_palettes_slanted_spacex_parallelograms_and_quotes() {
         for (preset, runtime, palette) in [
             (
@@ -657,7 +742,7 @@ mod tests {
                     assert!(config.contains(token), "{token}");
                 }
             }
-            let bootstrap = render_bootstrap(&runtime.config_path, &runtime.init_path);
+            let bootstrap = render_bootstrap(&runtime.config_path, &runtime.init_path, None);
             assert!(
                 bootstrap
                     .contains("$env:STARSHIP_CONFIG = 'C:\\managed dir\\rustshell-night.toml'")

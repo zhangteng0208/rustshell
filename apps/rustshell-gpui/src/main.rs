@@ -3,6 +3,7 @@
 mod commands;
 mod cursor;
 mod design;
+mod directory;
 mod panes;
 mod starship;
 mod terminal_view;
@@ -36,6 +37,7 @@ use crate::design::{
     CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CHROME_GLYPH_SIZE, CONTROL_OUTLINE, FONT_DISPLAY,
     HAIRLINE_ON_DARK, ON_PRIMARY, ON_PRIMARY_MUTE, chrome_close_glyph, chrome_control,
 };
+use crate::directory::DirectoryMenu;
 use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
 };
@@ -262,6 +264,18 @@ impl TitlebarHint {
         Self {
             title: "命令库".to_owned(),
             detail: "展开或收起右侧命令面板；点一下保存的命令即可填入当前终端".to_owned(),
+            shortcut: None,
+        }
+    }
+
+    fn directory_menu(open: bool) -> Self {
+        Self {
+            title: "文件目录".to_owned(),
+            detail: if open {
+                "收起文件目录树；点击其他位置或按 Esc 也可以关闭".to_owned()
+            } else {
+                "读取当前终端的工作目录，并展开目录树；点击文件夹可逐级浏览".to_owned()
+            },
             shortcut: None,
         }
     }
@@ -746,6 +760,7 @@ struct Root {
     window_hwnd: Option<isize>,
     starship: StarshipManager,
     command_panel: CommandPanel,
+    directory_menu: DirectoryMenu,
 }
 
 impl Root {
@@ -812,6 +827,7 @@ impl Root {
             window_hwnd: native_window_handle(window),
             starship,
             command_panel,
+            directory_menu: DirectoryMenu::new(),
         };
         if has_live_event_stream {
             let task = cx.spawn(async move |this, cx| {
@@ -872,6 +888,9 @@ impl Root {
                         cx.notify();
                     }
                     if root.poll_config() {
+                        cx.notify();
+                    }
+                    if root.poll_directory_menu() {
                         cx.notify();
                     }
                 });
@@ -1027,6 +1046,7 @@ impl Root {
             view.cursor_blink.wake();
         }
         if changed {
+            self.close_directory_menu();
             eprintln!(
                 "[rustshell:gpui:event] pane_focus pane={pane} total={}",
                 self.panes.len()
@@ -1077,6 +1097,7 @@ impl Root {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.close_directory_menu();
         match command {
             PaneShortcut::New(axis) => {
                 if self.split_active(axis) {
@@ -1402,6 +1423,7 @@ impl Root {
     }
 
     fn open_config_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_directory_menu();
         self.command_panel.leave_editor();
         #[cfg(target_os = "windows")]
         let launched = std::process::Command::new("notepad.exe")
@@ -1518,6 +1540,20 @@ impl Root {
             self.open_config_file(window, cx);
             return;
         }
+        if self.directory_menu.is_open()
+            && key == "escape"
+            && !ctrl
+            && !alt
+            && !keystroke.modifiers.platform
+        {
+            if self.directory_menu.has_context_menu() {
+                self.dismiss_directory_context_menu(cx);
+            } else {
+                self.close_directory_menu();
+                cx.notify();
+            }
+            return;
+        }
         if self.command_panel.is_editing() {
             // The command composer owns all text keys until Esc, a click in
             // the terminal, or selecting a saved command. Draft keystrokes
@@ -1583,6 +1619,10 @@ impl Root {
     ) {
         // Clicks that bubble to the terminal/titlebar leave the library
         // composer. The drawer's own controls stop propagation first.
+        if self.directory_menu.has_context_menu() {
+            self.dismiss_directory_context_menu(cx);
+        }
+        self.close_directory_menu();
         self.command_panel.leave_editor();
         if event.button == MouseButton::Right && self.settings.terminal.right_click_paste {
             self.focus_handle.focus(window);
@@ -1697,6 +1737,12 @@ impl Root {
         let content_height = (f32::from(viewport.height) - self.chrome_height()).max(1.0);
         let x = f32::from(event.position.x);
         let y = f32::from(event.position.y) - self.chrome_height();
+        if self
+            .directory_menu
+            .contains_point(x, y, f32::from(viewport.width), content_height)
+        {
+            return;
+        }
         // The drawer scrolls itself. Never turn its wheel events into hidden
         // terminal scrollback movement underneath the right-hand column.
         if x >= width || y < 0.0 || y > content_height {
@@ -2235,6 +2281,16 @@ impl Render for Root {
         }
         let command_trigger = self.command_panel.render_trigger(cx);
         workspace = workspace.child(command_trigger);
+        let directory_trigger = self.directory_menu.render_trigger(cx);
+        let directory_menu = self.directory_menu.render_menu(width, content_height, cx);
+        let directory_context = self.directory_menu.render_context(width, cx);
+        workspace = workspace.child(directory_trigger);
+        if let Some(directory_menu) = directory_menu {
+            workspace = workspace.child(directory_menu);
+        }
+        if let Some(directory_context) = directory_context {
+            workspace = workspace.child(directory_context);
+        }
         div()
             .id("rustshell-root")
             .relative()

@@ -5,7 +5,7 @@
 //! the active pane as terminal input exactly like a paste; it is never
 //! submitted on the user's behalf and is never executed by this module.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use gpui::{
     AnyElement, Context, FontWeight, Keystroke, MouseButton, ScrollHandle, Window, div, prelude::*,
@@ -17,7 +17,7 @@ use rustshell_settings::commands::{
 };
 
 use crate::{
-    Root, TitlebarHint, TitlebarHintView,
+    PaneId, Root, TitlebarHint, TitlebarHintView,
     design::{
         BRAND_ORANGE, CANVAS_COOL, CANVAS_NIGHT_SOFT, COMMAND_INPUT, COMMAND_SURFACE,
         COMMAND_SURFACE_HOVER, CONTROL_OUTLINE, FONT_DISPLAY, FONT_MONO, HAIRLINE_ON_DARK,
@@ -31,9 +31,9 @@ use crate::{
 pub(crate) const COMMAND_SIDEBAR_WIDTH: f32 = 332.0;
 /// Keep a usable terminal beside the drawer on narrower windows.
 const MIN_WORKSPACE_WIDTH: f32 = 240.0;
-const TOGGLE_TOP: f32 = 18.0;
+pub(crate) const TOGGLE_TOP: f32 = 18.0;
 /// Right edge lines up with the title-bar action row's 24 px inset.
-const TOGGLE_RIGHT: f32 = 24.0;
+pub(crate) const TOGGLE_RIGHT: f32 = 24.0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Feedback {
@@ -155,6 +155,18 @@ impl CommandPanel {
             self.description_draft.clear();
         }
         self.open
+    }
+
+    /// Close an open drawer using the same cancellation semantics as the
+    /// trigger, without reopening it when another panel claims the space.
+    pub(crate) fn close(&mut self) -> bool {
+        if self.open {
+            self.toggle();
+            true
+        } else {
+            self.editing = false;
+            false
+        }
     }
 
     pub(crate) fn sidebar_width(&self, viewport_width: f32) -> f32 {
@@ -1027,8 +1039,166 @@ impl Root {
         (viewport_width - self.command_panel.sidebar_width(viewport_width)).max(1.0)
     }
 
+    pub(crate) fn poll_directory_menu(&mut self) -> bool {
+        let mut changed = self.directory_menu.poll();
+        if self.directory_menu.is_open() && self.follow_shell_directory() {
+            changed = true;
+        }
+        changed
+    }
+
+    pub(crate) fn close_directory_menu(&mut self) {
+        if self.directory_menu.close() {
+            eprintln!("[rustshell:gpui:event] directory_menu toggled open=false");
+        }
+    }
+
+    /// Resolve the active terminal's directory without injecting input. The
+    /// shell's own announcement takes precedence; processes without a prompt
+    /// hook are queried through their native process parameters.
+    fn active_shell_directory(&self) -> Option<(PaneId, u32, std::io::Result<PathBuf>)> {
+        let pane = self.active_pane();
+        let pty = pane.pty.as_ref().filter(|_| pane.exit_status.is_none())?;
+        let directory = pane
+            .terminal
+            .working_directory()
+            .map(PathBuf::from)
+            .map(Ok)
+            .unwrap_or_else(|| pty.current_directory());
+        Some((pane.id, pty.pid(), directory))
+    }
+
+    /// Keep an open tree anchored to the shell's current directory. A failed
+    /// background probe leaves the last valid tree in place; an explicit click
+    /// still reports a directory lookup failure through `toggle_directory_menu`.
+    fn follow_shell_directory(&mut self) -> bool {
+        let Some((pane_id, pid, Ok(root))) = self.active_shell_directory() else {
+            return false;
+        };
+        let Some(generation) = self.directory_menu.refresh_tree(pane_id, root.clone()) else {
+            return false;
+        };
+        eprintln!(
+            "[rustshell:gpui:event] directory_menu followed pane={pane_id} pid={pid} generation={generation} cwd={}",
+            root.display()
+        );
+        true
+    }
+
+    /// Open the directory tree for the active pane's live shell, or dismiss it
+    /// on a second click. Prefer the directory announced by that shell's own
+    /// prompt so `cd`/`Set-Location` are visible; processes without a reporting
+    /// hook fall back to their native current directory. Enumeration runs on a
+    /// worker thread.
+    pub(crate) fn toggle_directory_menu(&mut self, cx: &mut Context<Self>) {
+        if self.directory_menu.is_open() {
+            if self.follow_shell_directory() {
+                cx.notify();
+                return;
+            }
+            self.close_directory_menu();
+            cx.notify();
+            return;
+        }
+        let lookup = self.active_shell_directory();
+        if self.command_panel.close() {
+            eprintln!(
+                "[rustshell:gpui:event] command_panel toggled open=false count={} editing={} reason=directory_menu",
+                self.command_panel.library.commands().len(),
+                self.command_panel.editing
+            );
+        }
+        match lookup {
+            Some((pane_id, pid, Ok(root))) => {
+                let generation = self.directory_menu.open_tree(pane_id, root.clone());
+                eprintln!(
+                    "[rustshell:gpui:event] directory_menu toggled open=true pane={pane_id} pid={pid} generation={generation} cwd={}",
+                    root.display()
+                );
+            }
+            Some((pane_id, pid, Err(error))) => {
+                let error = error.to_string().replace(['\r', '\n'], " ");
+                eprintln!(
+                    "[rustshell:gpui:event] directory_menu open_failed pane={pane_id} pid={pid} error={error}"
+                );
+                self.directory_menu
+                    .open_error(format!("读取终端目录失败 · {error}"));
+            }
+            None => {
+                let pane_id = self.active_pane().id;
+                eprintln!(
+                    "[rustshell:gpui:event] directory_menu open_failed pane={pane_id} pid=none error=terminal_not_running"
+                );
+                self.directory_menu
+                    .open_error("当前终端已退出，没有可读取的工作目录".to_owned());
+            }
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn toggle_directory_node(&mut self, index: usize, cx: &mut Context<Self>) {
+        if self.directory_menu.has_context_menu() {
+            self.dismiss_directory_context_menu(cx);
+            return;
+        }
+        if self.directory_menu.toggle_node(index) {
+            cx.notify();
+        }
+    }
+
+    /// Right-clicking a file or folder only selects it and anchors its action
+    /// popup. The tree, its expansion state and the shell keep running.
+    pub(crate) fn show_directory_context_menu(
+        &mut self,
+        index: usize,
+        cursor_x: f32,
+        cursor_y: f32,
+        viewport_width: f32,
+        content_height: f32,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(target) = self.directory_menu.open_context(
+            index,
+            cursor_x,
+            cursor_y,
+            viewport_width,
+            content_height,
+        ) else {
+            return;
+        };
+        eprintln!(
+            "[rustshell:gpui:event] directory_context_menu opened node={} kind={} path={}",
+            target.node,
+            target.kind_label(),
+            target.path.display()
+        );
+        cx.notify();
+    }
+
+    pub(crate) fn dismiss_directory_context_menu(&mut self, cx: &mut Context<Self>) {
+        if self.directory_menu.close_context() {
+            eprintln!("[rustshell:gpui:event] directory_context_menu opened=false");
+            cx.notify();
+        }
+    }
+
+    /// Consume the chosen path from the popup and ask the operating system to
+    /// open it with its registered default program. The parent directory tree
+    /// stays open; a launch failure is reported inside that panel.
+    pub(crate) fn open_directory_context(&mut self, cx: &mut Context<Self>) {
+        if !self.directory_menu.has_context_menu() {
+            return;
+        }
+        eprintln!("[rustshell:gpui:event] directory_context_menu opened=false reason=open");
+        self.directory_menu.launch_context_target();
+        cx.notify();
+    }
+
     pub(crate) fn toggle_command_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let open = self.command_panel.toggle();
+        if open {
+            self.close_directory_menu();
+        }
         self.focus_handle.focus(window);
         eprintln!(
             "[rustshell:gpui:event] command_panel toggled open={open} count={} editing={}",

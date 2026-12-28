@@ -354,10 +354,199 @@ pub struct MouseModifiers {
     pub ctrl: bool,
 }
 
+const MAX_OSC_BYTES: usize = 131_072;
+
+#[derive(Clone, Copy, Default)]
+enum DirectoryScanState {
+    #[default]
+    Ground,
+    Escape,
+    Osc,
+    OscEscape,
+}
+
+/// Extract working-directory announcements while the same bytes continue to
+/// the VT engine. The state survives arbitrary PTY reading chunk boundaries.
+#[derive(Default)]
+struct DirectoryScanner {
+    state: DirectoryScanState,
+    payload: Vec<u8>,
+    overflow: bool,
+}
+
+impl DirectoryScanner {
+    fn feed(&mut self, bytes: &[u8], directory: &mut Option<String>) {
+        for &byte in bytes {
+            self.state = match self.state {
+                DirectoryScanState::Ground => {
+                    if byte == 0x1b {
+                        DirectoryScanState::Escape
+                    } else {
+                        DirectoryScanState::Ground
+                    }
+                }
+                DirectoryScanState::Escape => {
+                    if byte == b']' {
+                        self.payload.clear();
+                        self.overflow = false;
+                        DirectoryScanState::Osc
+                    } else if byte == 0x1b {
+                        DirectoryScanState::Escape
+                    } else {
+                        DirectoryScanState::Ground
+                    }
+                }
+                DirectoryScanState::Osc => {
+                    if byte == 0x07 {
+                        self.finish(directory);
+                        DirectoryScanState::Ground
+                    } else if byte == 0x1b {
+                        DirectoryScanState::OscEscape
+                    } else {
+                        if !self.overflow {
+                            if self.payload.len() >= MAX_OSC_BYTES {
+                                self.overflow = true;
+                            } else {
+                                self.payload.push(byte);
+                            }
+                        }
+                        DirectoryScanState::Osc
+                    }
+                }
+                DirectoryScanState::OscEscape => {
+                    if byte == b'\\' {
+                        self.finish(directory);
+                        DirectoryScanState::Ground
+                    } else {
+                        // ESC inside an OSC abandons it. Preserve a new ESC as
+                        // the start of the next control sequence.
+                        self.payload.clear();
+                        self.overflow = false;
+                        if byte == 0x1b {
+                            DirectoryScanState::Escape
+                        } else {
+                            DirectoryScanState::Ground
+                        }
+                    }
+                }
+            };
+        }
+    }
+
+    fn finish(&mut self, directory: &mut Option<String>) {
+        if !self.overflow {
+            if let Some(path) = parse_working_directory_osc(&self.payload) {
+                *directory = Some(path);
+            }
+        }
+        self.payload.clear();
+        self.overflow = false;
+    }
+}
+
+fn parse_working_directory_osc(payload: &[u8]) -> Option<String> {
+    if let Some(uri) = payload.strip_prefix(b"7;") {
+        parse_file_uri(uri)
+    } else if let Some(path) = payload.strip_prefix(b"9;9;") {
+        percent_decode(path).and_then(|path| normalize_directory_path(&path))
+    } else {
+        None
+    }
+}
+
+fn parse_file_uri(uri: &[u8]) -> Option<String> {
+    let uri = percent_decode(uri)?;
+    if uri.len() <= 7 || !uri[..7].eq_ignore_ascii_case("file://") {
+        return None;
+    }
+    let remainder = &uri[7..];
+    let path_start = remainder.find('/')?;
+    let authority = &remainder[..path_start];
+    if !authority.is_empty()
+        && !authority.eq_ignore_ascii_case("localhost")
+        && std::env::var("COMPUTERNAME")
+            .ok()
+            .filter(|host| authority.trim_end_matches('.').eq_ignore_ascii_case(host))
+            .is_none()
+        && std::env::var("HOSTNAME")
+            .ok()
+            .filter(|host| authority.trim_end_matches('.').eq_ignore_ascii_case(host))
+            .is_none()
+    {
+        return None;
+    }
+    normalize_directory_path(&remainder[path_start..])
+}
+
+fn percent_decode(bytes: &[u8]) -> Option<String> {
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%' && index + 2 < bytes.len() {
+            let high = (bytes[index + 1] as char).to_digit(16);
+            let low = (bytes[index + 2] as char).to_digit(16);
+            if let (Some(high), Some(low)) = (high, low) {
+                decoded.push((high * 16 + low) as u8);
+                index += 3;
+                continue;
+            }
+        }
+        decoded.push(bytes[index]);
+        index += 1;
+    }
+    String::from_utf8(decoded).ok()
+}
+
+fn normalize_directory_path(path: &str) -> Option<String> {
+    if path.is_empty() || path.contains('\0') {
+        return None;
+    }
+    if !cfg!(windows) {
+        if !path.starts_with('/') {
+            return None;
+        }
+        let trimmed = path.trim_start_matches('/');
+        return Some(format!("/{trimmed}"));
+    }
+    let bytes = path.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        let windows = path.replace('/', "\\");
+        return Some(if windows.len() == 2 {
+            format!("{windows}\\")
+        } else {
+            windows
+        });
+    }
+    if !path.starts_with('/') && !path.starts_with('\\') {
+        return None;
+    }
+    let slashes = path.replace('/', "\\");
+    if let Some(unc) = slashes.strip_prefix("\\\\") {
+        let unc = unc.trim_start_matches('\\');
+        if unc.is_empty() {
+            return None;
+        }
+        return Some(format!("\\\\{}", unc.replace('/', "\\")));
+    }
+    // An extra slash can come from a percent-encoded absolute POSIX path or
+    // from the URI delimiter before an encoded Windows drive letter.
+    let windows = slashes.trim_start_matches('\\');
+    let bytes = windows.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        if windows.len() == 2 {
+            return Some(format!("{windows}\\"));
+        }
+        return Some(windows.to_owned());
+    }
+    None
+}
+
 /// The engine adapter. Bytes enter in PTY order; snapshots leave as plain data.
 pub struct Terminal {
     term: Term<EventSink>,
     parser: Processor,
+    working_directory: Option<String>,
+    directory_scanner: DirectoryScanner,
     events: Receiver<TerminalEvent>,
     config: Config,
     columns: usize,
@@ -385,6 +574,8 @@ impl Terminal {
         Self {
             term,
             parser: Processor::new(),
+            working_directory: None,
+            directory_scanner: DirectoryScanner::default(),
             events,
             config,
             columns,
@@ -433,6 +624,8 @@ impl Terminal {
 
     pub fn feed(&mut self, bytes: &[u8]) {
         self.parser.advance(&mut self.term, bytes);
+        self.directory_scanner
+            .feed(bytes, &mut self.working_directory);
     }
 
     /// Parse bytes in chunks. Splitting at any byte boundary must produce the
@@ -441,6 +634,14 @@ impl Terminal {
         for chunk in chunks {
             self.feed(chunk);
         }
+    }
+
+    /// The directory last announced by the shell inside this pane using the
+    /// `OSC 7;file://…` (BEL or ST terminated) or Windows Terminal
+    /// `OSC 9;9;<path>` convention. This is stream metadata, never read from
+    /// another process's memory.
+    pub fn working_directory(&self) -> Option<&str> {
+        self.working_directory.as_deref()
     }
 
     pub fn resize(&mut self, columns: usize, rows: usize) {
@@ -1247,6 +1448,41 @@ mod tests {
         );
         assert!(terminal.alternate_screen());
         assert_eq!(text_of(&terminal.snapshot())[0], "alt");
+    }
+
+    #[test]
+    fn working_directory_announcements_survive_chunk_boundaries_and_keep_grid() {
+        let mut terminal = Terminal::new(40, 3, 100, TerminalTheme::default());
+        let stream = b"before\x1b]7;file://localhost/E%3A/My%20Code/%E6%B5%8B%E8%AF%95\x07after\x1b]7;file:///E%3A/Next%20Folder\x1b\\tail";
+        for chunk in stream.chunks(3) {
+            terminal.feed(chunk);
+        }
+        let expected = if cfg!(windows) {
+            r"E:\Next Folder"
+        } else {
+            "/E:/Next Folder"
+        };
+        assert_eq!(terminal.working_directory(), Some(expected));
+        let screen = text_of(&terminal.snapshot()).join("");
+        assert!(screen.contains("beforeaftertail"));
+        assert!(!screen.contains("file://"));
+    }
+
+    #[test]
+    fn working_directory_accepts_windows_terminal_and_ignores_foreign_hosts() {
+        let mut terminal = Terminal::new(30, 3, 100, TerminalTheme::default());
+        terminal.feed(b"\x1b]7;file://remote.invalid/tmp\x07");
+        assert_eq!(terminal.working_directory(), None);
+        let path = if cfg!(windows) {
+            r"C:\Program Files\Rust Shell"
+        } else {
+            "/tmp/Rust Shell"
+        };
+        let sequence = format!("\x1b]9;9;{path}\x1b\\");
+        terminal.feed(sequence.as_bytes());
+        assert_eq!(terminal.working_directory(), Some(path));
+        terminal.feed(b"\x1b]0;Title only\x07");
+        assert_eq!(terminal.working_directory(), Some(path));
     }
 
     #[test]

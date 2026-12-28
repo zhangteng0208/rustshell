@@ -92,6 +92,38 @@ pub(crate) fn chrome_terminal_glyph() -> gpui::Div {
         .child(">_")
 }
 
+/// Filled folder silhouette used by the directory-tree trigger and rows.
+/// The colour is parameterised so the same silhouette can be white in chrome
+/// and orange for the tree's current-directory anchor.
+pub(crate) fn chrome_folder_glyph(color: u32) -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .relative()
+        .w(px(16.0))
+        .h(px(13.0))
+        .child(
+            div()
+                .absolute()
+                .top(px(0.0))
+                .left(px(1.0))
+                .w(px(7.0))
+                .h(px(4.0))
+                .rounded_t(px(1.5))
+                .bg(rgb(color)),
+        )
+        .child(
+            div()
+                .absolute()
+                .top(px(2.5))
+                .left(px(0.0))
+                .w(px(16.0))
+                .h(px(10.5))
+                .rounded(px(1.5))
+                .bg(rgb(color)),
+        )
+}
+
 /// White plus drawn with the same thin, hard-edged strokes as the native
 /// window glyphs. Used by the command-library add action.
 pub(crate) fn chrome_plus_glyph() -> gpui::Div {
