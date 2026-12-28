@@ -27,9 +27,10 @@ use crate::{
         chrome_control, chrome_folder_glyph,
     },
     panes::PaneId,
+    remote::{self, RemoteContext},
 };
 
-const MENU_TOP: f32 = TOGGLE_TOP + CHROME_CONTROL_SIZE + 8.0 + CHROME_CONTROL_SIZE + 8.0;
+const MENU_TOP: f32 = TOGGLE_TOP + (CHROME_CONTROL_SIZE + 8.0) * 3.0;
 const MENU_WIDTH: f32 = 372.0;
 const MENU_MAX_HEIGHT: f32 = 452.0;
 const MENU_ERROR_HEIGHT: f32 = 204.0;
@@ -41,17 +42,17 @@ const CONTEXT_MARGIN: f32 = 8.0;
 const CONTEXT_CURSOR_OFFSET: f32 = 2.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum EntryKind {
+pub(crate) enum EntryKind {
     Directory,
     File,
     Other,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct RawEntry {
-    name: String,
-    path: PathBuf,
-    kind: EntryKind,
+pub(crate) struct RawEntry {
+    pub(crate) name: String,
+    pub(crate) path: PathBuf,
+    pub(crate) kind: EntryKind,
 }
 
 #[derive(Debug)]
@@ -59,7 +60,14 @@ struct LoadResult {
     generation: u64,
     node: usize,
     path: PathBuf,
+    resolved_root: Option<PathBuf>,
     result: io::Result<Vec<RawEntry>>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) enum DirectorySource {
+    Local,
+    Remote(RemoteContext),
 }
 
 #[derive(Debug)]
@@ -109,15 +117,17 @@ struct TreeState {
     pane_id: PaneId,
     generation: u64,
     root: PathBuf,
+    source: DirectorySource,
     nodes: Vec<TreeNode>,
 }
 
 impl TreeState {
-    fn new(pane_id: PaneId, generation: u64, root: PathBuf) -> Self {
+    fn new(pane_id: PaneId, generation: u64, root: PathBuf, source: DirectorySource) -> Self {
         Self {
             pane_id,
             generation,
             root: root.clone(),
+            source,
             nodes: vec![TreeNode::root(root)],
         }
     }
@@ -229,7 +239,7 @@ impl TreeState {
 }
 
 enum DirectoryState {
-    Tree(TreeState),
+    Tree(Box<TreeState>),
     Error(String),
 }
 
@@ -313,16 +323,34 @@ impl DirectoryMenu {
 
     /// Show the tree for a freshly queried root and start reading its entries.
     pub(crate) fn open_tree(&mut self, pane_id: PaneId, root: PathBuf) -> u64 {
+        self.open_tree_with_source(pane_id, root, DirectorySource::Local)
+    }
+
+    pub(crate) fn open_remote_tree(&mut self, pane_id: PaneId, context: RemoteContext) -> u64 {
+        self.open_tree_with_source(
+            pane_id,
+            PathBuf::from("~"),
+            DirectorySource::Remote(context),
+        )
+    }
+
+    fn open_tree_with_source(
+        &mut self,
+        pane_id: PaneId,
+        root: PathBuf,
+        source: DirectorySource,
+    ) -> u64 {
         self.context = None;
         self.action_error = None;
         self.next_generation = self.next_generation.wrapping_add(1).max(1);
         let generation = self.next_generation;
         self.scroll = ScrollHandle::new();
-        self.state = Some(DirectoryState::Tree(TreeState::new(
+        self.state = Some(DirectoryState::Tree(Box::new(TreeState::new(
             pane_id,
             generation,
             root.clone(),
-        )));
+            source,
+        ))));
         self.request_load(generation, 0, root);
         generation
     }
@@ -340,6 +368,7 @@ impl DirectoryMenu {
     pub(crate) fn refresh_tree(&mut self, pane_id: PaneId, root: PathBuf) -> Option<u64> {
         if let Some(DirectoryState::Tree(tree)) = &self.state
             && tree.pane_id == pane_id
+            && matches!(&tree.source, DirectorySource::Local)
             && same_directory(&tree.root, &root)
         {
             return None;
@@ -352,14 +381,29 @@ impl DirectoryMenu {
         let sender = self.sender.clone();
         let worker_sender = sender.clone();
         let worker_path = path.clone();
+        let Some(DirectoryState::Tree(tree)) = self.state.as_ref() else {
+            return;
+        };
+        let source = tree.source.clone();
         let spawned = thread::Builder::new()
             .name("rustshell-directory-tree".to_owned())
             .spawn(move || {
-                let result = read_directory(&worker_path);
+                let (result, resolved_root) = match &source {
+                    DirectorySource::Local => (read_directory(&worker_path), None),
+                    DirectorySource::Remote(context) => {
+                        let directory = (worker_path != Path::new("~"))
+                            .then(|| remote::remote_path(&worker_path));
+                        match remote::list_directory(context, directory.as_deref()) {
+                            Ok(listing) => (Ok(listing.entries), Some(PathBuf::from(listing.root))),
+                            Err(error) => (Err(error), None),
+                        }
+                    }
+                };
                 let _ = worker_sender.send(LoadResult {
                     generation,
                     node,
                     path: worker_path,
+                    resolved_root,
                     result,
                 });
             });
@@ -368,6 +412,7 @@ impl DirectoryMenu {
                 generation,
                 node,
                 path,
+                resolved_root: None,
                 result: Err(error),
             });
         }
@@ -405,6 +450,9 @@ impl DirectoryMenu {
         let Some(DirectoryState::Tree(tree)) = self.state.as_ref() else {
             return None;
         };
+        if !matches!(&tree.source, DirectorySource::Local) {
+            return None;
+        }
         let node = tree.nodes.get(index)?;
         if !matches!(node.kind, EntryKind::Directory | EntryKind::File) {
             return None;
@@ -440,6 +488,9 @@ impl DirectoryMenu {
         let Some(DirectoryState::Tree(tree)) = self.state.as_ref() else {
             return false;
         };
+        if !matches!(&tree.source, DirectorySource::Local) {
+            return false;
+        }
         let generation = tree.generation;
         let sender = self.open_sender.clone();
         thread::spawn(move || {
@@ -521,9 +572,17 @@ impl DirectoryMenu {
         };
         let pane_id = tree.pane_id;
         let node = result.node;
-        let path = result.path;
+        let mut path = result.path;
+        let resolved_root = result.resolved_root;
         if !tree.apply(result.generation, node, result.result) {
             return false;
+        }
+        if let Some(root) = resolved_root
+            && node == 0
+        {
+            tree.root = root.clone();
+            tree.nodes[0].path = root.clone();
+            path = root;
         }
         match summary {
             Ok((count, directories, files)) => eprintln!(
@@ -1615,7 +1674,7 @@ mod tests {
 
     #[test]
     fn tree_expands_lazily_and_preserves_visible_dfs_order() {
-        let mut tree = TreeState::new(7, 11, PathBuf::from(r"C:\work"));
+        let mut tree = TreeState::new(7, 11, PathBuf::from(r"C:\work"), DirectorySource::Local);
         assert_eq!(node_names(&tree), ["work"]);
         assert!(matches!(
             tree.visible_rows().last(),
@@ -1660,7 +1719,7 @@ mod tests {
 
     #[test]
     fn failed_directory_can_be_retried_after_collapse() {
-        let mut tree = TreeState::new(7, 2, PathBuf::from(r"C:\denied"));
+        let mut tree = TreeState::new(7, 2, PathBuf::from(r"C:\denied"), DirectorySource::Local);
         assert!(tree.apply(
             2,
             0,
@@ -1787,7 +1846,7 @@ mod tests {
     }
 
     fn menu_with_entries() -> DirectoryMenu {
-        let mut tree = TreeState::new(7, 1, PathBuf::from(r"C:\work"));
+        let mut tree = TreeState::new(7, 1, PathBuf::from(r"C:\work"), DirectorySource::Local);
         assert!(tree.apply(
             1,
             0,
@@ -1798,7 +1857,7 @@ mod tests {
             ])
         ));
         let mut menu = DirectoryMenu::new();
-        menu.state = Some(DirectoryState::Tree(tree));
+        menu.state = Some(DirectoryState::Tree(Box::new(tree)));
         menu
     }
 

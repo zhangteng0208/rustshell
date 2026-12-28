@@ -5,6 +5,8 @@ mod cursor;
 mod design;
 mod directory;
 mod panes;
+mod remote;
+mod ssh;
 mod starship;
 mod terminal_view;
 mod updater;
@@ -41,6 +43,8 @@ use crate::directory::DirectoryMenu;
 use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
 };
+use crate::remote::RemoteContext;
+use crate::ssh::SshPanel;
 use crate::starship::{ProbeOutcome, StarshipManager};
 use crate::terminal_view::{
     GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_pane_grid,
@@ -280,6 +284,18 @@ impl TitlebarHint {
         }
     }
 
+    fn ssh_menu(open: bool) -> Self {
+        Self {
+            title: "SSH 连接".to_owned(),
+            detail: if open {
+                "管理已保存的服务器，或点击一条连接在右侧窗格登录".to_owned()
+            } else {
+                "添加密码或密钥连接；登录后文件目录会显示远程文件".to_owned()
+            },
+            shortcut: None,
+        }
+    }
+
     fn command_add() -> Self {
         Self {
             title: "添加命令".to_owned(),
@@ -393,6 +409,9 @@ fn parse_launch(args: impl Iterator<Item = String>) -> Result<Option<Launch>> {
 }
 
 fn main() -> Result<()> {
+    if std::env::var_os(remote::ASKPASS_ENV).is_some() {
+        std::process::exit(if remote::write_askpass_secret() { 0 } else { 1 });
+    }
     let raw_args: Vec<String> = std::env::args().collect();
     if raw_args.get(1).map(String::as_str) == Some("--apply-update") {
         std::process::exit(updater::run_apply_helper(&raw_args[1..]));
@@ -644,6 +663,7 @@ struct PaneView {
     pty: Option<PtySession>,
     events: Option<Receiver<PtyEvent>>,
     exit_status: Option<Option<u32>>,
+    remote: Option<RemoteContext>,
     geometry_columns: usize,
     geometry_rows: usize,
     wheel: WheelAccumulator,
@@ -723,11 +743,56 @@ impl PaneView {
             pty,
             events,
             exit_status,
+            remote: None,
             geometry_columns: STARTUP_COLUMNS,
             geometry_rows: STARTUP_ROWS,
             wheel: WheelAccumulator::default(),
             cursor_blink: CursorBlinkState::default(),
         }
+    }
+
+    fn spawn_ssh(
+        id: PaneId,
+        context: RemoteContext,
+        settings: &Settings,
+    ) -> std::result::Result<Self, String> {
+        let theme = settings
+            .appearance
+            .theme
+            .to_terminal_theme()
+            .expect("validated settings theme");
+        let terminal = Terminal::new(
+            STARTUP_COLUMNS,
+            STARTUP_ROWS,
+            settings.terminal.scrollback,
+            theme,
+        );
+        let mut config = PtyConfig::new(
+            remote::ssh_program_path(),
+            STARTUP_COLUMNS as u16,
+            STARTUP_ROWS as u16,
+        );
+        config.args = remote::terminal_args(&context).map_err(|error| error.to_string())?;
+        config.env = remote::askpass_environment(&context).map_err(|error| error.to_string())?;
+        let (session, receiver) =
+            PtySession::spawn(&config, None).map_err(|error| format!("启动 SSH 失败：{error}"))?;
+        let pid = session.pid();
+        eprintln!(
+            "[rustshell:gpui:event] pane_spawned pane={id} kind=ssh endpoint={} pid={pid} size={STARTUP_COLUMNS}x{STARTUP_ROWS}",
+            context.credential.endpoint()
+        );
+        Ok(Self {
+            id,
+            terminal,
+            pty: Some(session),
+            events: Some(receiver),
+            exit_status: None,
+            remote: Some(context),
+            geometry_columns: STARTUP_COLUMNS,
+            geometry_rows: STARTUP_ROWS,
+            wheel: WheelAccumulator::default(),
+            cursor_blink: CursorBlinkState::default(),
+        })
     }
 }
 
@@ -761,6 +826,7 @@ struct Root {
     starship: StarshipManager,
     command_panel: CommandPanel,
     directory_menu: DirectoryMenu,
+    ssh_panel: SshPanel,
 }
 
 impl Root {
@@ -805,6 +871,7 @@ impl Root {
         focus_handle.focus(window);
         let config_watcher = ConfigWatcher::new(startup.config_path.clone(), startup.config_bytes);
         let command_panel = CommandPanel::new(&startup.config_path);
+        let ssh_panel = SshPanel::new(&startup.config_path);
         let root = Self {
             settings: startup.settings,
             settings_path: startup.config_path,
@@ -828,6 +895,7 @@ impl Root {
             starship,
             command_panel,
             directory_menu: DirectoryMenu::new(),
+            ssh_panel,
         };
         if has_live_event_stream {
             let task = cx.spawn(async move |this, cx| {
@@ -1074,6 +1142,33 @@ impl Root {
         true
     }
 
+    fn spawn_ssh_pane(
+        &mut self,
+        credential: remote::SshCredential,
+    ) -> std::result::Result<PaneId, String> {
+        let context = RemoteContext::new(
+            credential,
+            remote::credential_store_path(&self.settings_path),
+        );
+        let Some(new_id) = self.workspace.split_active(Axis::Horizontal) else {
+            return Err("窗格已达上限（8）".to_owned());
+        };
+        match PaneView::spawn_ssh(new_id, context, &self.settings) {
+            Ok(pane) => {
+                self.panes.push(pane);
+                eprintln!(
+                    "[rustshell:gpui:event] pane_split kind=ssh pane={new_id} total={}",
+                    self.panes.len()
+                );
+                Ok(new_id)
+            }
+            Err(error) => {
+                let _ = self.workspace.close_active();
+                Err(error)
+            }
+        }
+    }
+
     fn close_active_pane(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(closed) = self.workspace.close_active() else {
             eprintln!("[rustshell:gpui:event] pane_close_refused last=true");
@@ -1098,6 +1193,7 @@ impl Root {
         cx: &mut Context<Self>,
     ) {
         self.close_directory_menu();
+        self.close_ssh_panel();
         match command {
             PaneShortcut::New(axis) => {
                 if self.split_active(axis) {
@@ -1424,6 +1520,7 @@ impl Root {
 
     fn open_config_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.close_directory_menu();
+        self.close_ssh_panel();
         self.command_panel.leave_editor();
         #[cfg(target_os = "windows")]
         let launched = std::process::Command::new("notepad.exe")
@@ -1530,6 +1627,9 @@ impl Root {
         let ctrl = keystroke.modifiers.control;
         let alt = keystroke.modifiers.alt;
         let shift = keystroke.modifiers.shift;
+        if self.on_ssh_panel_key(keystroke, cx) {
+            return;
+        }
         if is_settings_chord(
             &keystroke.key,
             keystroke.key_char.as_deref(),
@@ -1623,6 +1723,7 @@ impl Root {
             self.dismiss_directory_context_menu(cx);
         }
         self.close_directory_menu();
+        self.close_ssh_panel();
         self.command_panel.leave_editor();
         if event.button == MouseButton::Right && self.settings.terminal.right_click_paste {
             self.focus_handle.focus(window);
@@ -1740,6 +1841,9 @@ impl Root {
         if self
             .directory_menu
             .contains_point(x, y, f32::from(viewport.width), content_height)
+            || self
+                .ssh_panel
+                .contains_point(x, y, f32::from(viewport.width), content_height)
         {
             return;
         }
@@ -2284,7 +2388,13 @@ impl Render for Root {
         let directory_trigger = self.directory_menu.render_trigger(cx);
         let directory_menu = self.directory_menu.render_menu(width, content_height, cx);
         let directory_context = self.directory_menu.render_context(width, cx);
+        let ssh_trigger = self.ssh_panel.render_trigger(cx);
+        let ssh_menu = self.ssh_panel.render_panel(width, content_height, cx);
         workspace = workspace.child(directory_trigger);
+        workspace = workspace.child(ssh_trigger);
+        if let Some(ssh_menu) = ssh_menu {
+            workspace = workspace.child(ssh_menu);
+        }
         if let Some(directory_menu) = directory_menu {
             workspace = workspace.child(directory_menu);
         }

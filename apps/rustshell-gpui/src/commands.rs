@@ -1010,7 +1010,7 @@ impl CommandPanel {
 
 /// Text produced by a plain key or an AltGr character. Named editing keys and
 /// Ctrl/Alt shortcuts are handled before this helper is called.
-fn printable_command_text(key: &str, character: Option<&str>) -> Option<String> {
+pub(crate) fn printable_command_text(key: &str, character: Option<&str>) -> Option<String> {
     let text = character
         .filter(|text| !text.is_empty())
         .map(str::to_owned)
@@ -1059,6 +1059,9 @@ impl Root {
     fn active_shell_directory(&self) -> Option<(PaneId, u32, std::io::Result<PathBuf>)> {
         let pane = self.active_pane();
         let pty = pane.pty.as_ref().filter(|_| pane.exit_status.is_none())?;
+        if pane.remote.is_some() {
+            return None;
+        }
         let directory = pane
             .terminal
             .working_directory()
@@ -1101,12 +1104,31 @@ impl Root {
             return;
         }
         let lookup = self.active_shell_directory();
+        let remote = {
+            let pane = self.active_pane();
+            pane.remote
+                .as_ref()
+                .filter(|_| pane.pty.is_some() && pane.exit_status.is_none())
+                .cloned()
+        };
         if self.command_panel.close() {
             eprintln!(
                 "[rustshell:gpui:event] command_panel toggled open=false count={} editing={} reason=directory_menu",
                 self.command_panel.library.commands().len(),
                 self.command_panel.editing
             );
+        }
+        if let Some(context) = remote {
+            let pane_id = self.active_pane().id;
+            let generation = self
+                .directory_menu
+                .open_remote_tree(pane_id, context.clone());
+            eprintln!(
+                "[rustshell:gpui:event] directory_menu toggled open=true pane={pane_id} remote={} generation={generation}",
+                context.credential.endpoint()
+            );
+            cx.notify();
+            return;
         }
         match lookup {
             Some((pane_id, pid, Ok(root))) => {
@@ -1198,6 +1220,7 @@ impl Root {
         let open = self.command_panel.toggle();
         if open {
             self.close_directory_menu();
+            self.close_ssh_panel();
         }
         self.focus_handle.focus(window);
         eprintln!(
