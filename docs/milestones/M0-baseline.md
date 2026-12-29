@@ -1,9 +1,9 @@
 # M0 基线与未完成项
 
-- 版本：`0.1.0-alpha.16`（公开预发布，Windows x64）
-- 状态：**进行中**（M0 退出标准尚未达到；可用性增量继续以单测、真实 GUI 证据与边界记录交付。`0.1.0-alpha.16` 新增跟随活动本地/SSH 主机的只读 Docker 镜像面板，修复终端原生中文输入，并将文件夹入口及目录图标统一为圆头细线轮廓；保留 alpha.15 的 SSH 表单粘贴与原生中文输入、alpha.14 的 DPAPI 凭据与服务端目录树，以及更早的本地文件目录、自动跟随、命令库与配置增量。以下旧版数字保留为历史核验。）
+- 版本：`0.1.0-alpha.17`（公开预发布，Windows x64）
+- 状态：**进行中**（M0 退出标准尚未达到；可用性增量继续以单测、真实 GUI 证据与边界记录交付。`0.1.0-alpha.17` 将 Docker 入口改为全状态容器列表，支持点击容器行或「查看日志」在对应本地/SSH shell 执行固定日志命令，并修复命令库展开时卡片垃圾桶被工具入口遮挡的问题；保留 alpha.16 的终端原生中文输入、线性文件夹与活动主机 Docker 基础，以及更早的 SSH、凭据、服务端目录树、文件目录、命令库和配置增量。以下旧版数字保留为历史核验。）
 - 最近核对：2026-12-29
-- 本节记录 `0.1.0-alpha.16` 的 Docker 镜像入口、终端原生输入、线性文件夹与最终构建身份；`0.1.0-alpha.15` 的 SSH 表单粘贴、中文输入与入口矢量图标，以及更早的目录、凭据与命令库改动作为历史保留。
+- 本节记录 `0.1.0-alpha.17` 的 Docker 容器与日志快捷查看、命令库删除布局修复及最终构建身份；`0.1.0-alpha.16` 的 Docker 镜像入口、终端原生输入、线性文件夹与更早的 SSH、目录、凭据和命令库改动作为历史保留。
 
 ## 目标
 
@@ -41,7 +41,13 @@
 | 本地清空回溯（FR-08 早期增量） | `Ctrl+Shift+K` 在普通屏幕由应用本地清空已保留的回溯历史，清除选择并返回实时底部；不向 PTY 发送按键、不改变当前可见网格、配置的缓冲上限或运行中的子进程。无历史、无偏移且无选择时返回无变化；备用屏幕下无操作并保留普通屏历史/选择。物理键与 Ctrl/Shift/不带 Alt 条件独立判定，仍受设置/查找/picker/IME 预编辑等模态优先级约束 | `term-core` 现 23 项含新增 2 项：普通屏 40 行历史与实时尾屏清空后完整可见快照不变、历史/偏移归零、无选择、再次 false、只清除选择也 true、之后新输出遵守原上限；备用屏输出及选择不被清空修改，退出备用屏恢复原普通历史。桌面在既有快捷键测试加入组合的正例与缺 Ctrl/Shift、Alt 或其他键反例，未另增测试计数；最终 release 两轮各 13/13，真实 Ctrl+Shift+K 后保留实时画面与运行探针，真实 q/Enter 最终只交付原始字节 0x71，短时单标签无鼠标上报，详见 2.23 | 
 | 新标签终端配置选择器与继承（FR-02 / FR-10 早期增量） | `Ctrl+Shift+N` 打开底部原生 wgpu 模态列表，按配置列表顺序显示已有名称；`↑/↓` 循环、`Home/End` 首尾、`Enter` 以选中配置启动独立新标签、`Esc` 取消且保留原会话；打开时预选当前标签实际 `profile_id`，缺省时回退 `profile_override`/默认配置；`Ctrl+Shift+T` 沿用当前标签实际配置。选择器不改写配置或列表，不提供搜索、鼠标选择或增删改；设置面板可替换已打开的列表并保持输入法状态一致 | 2.19 交付时桌面 32 项测试（当前 62 项）中包含 3 项选择器状态测试（预选/缺失回退、循环/首尾/空列表、取消/重开）与 2 项覆盖层渲染测试（选项、预留八行滚动及窄网格）；最终 release 两轮真实 GUI 各 `26/26`，窗口 DPI 实测 `96`。隔离配置按名称顺序为 Alpha probe（`rustshell-pty-probe keys` 原始按键探针）、Beta probe（同程序 `focus-tabs` 专用焦点探针）与 Gamma cmd（仅列出，未确认启动）。从唯一运行的 Alpha 打开预选当前 Alpha，真实方向/`Home`/`End`/`Enter`/`Esc` 与模态 `X` 隔离；取消后对 Alpha 发 `Ctrl+F12`，原始报告仅 7 字节结束标记、不含 `x`，Alpha 正常退出而标签与报告保留。重开仍预选原 Alpha，选择 Beta 启动独立真实探针；Beta 上重开预选 Beta，取消后原 Beta 同 PID 存活；`Ctrl+Shift+T` 再建一个独立 Beta，两个 Beta 各有唯一 PID 就绪文件；`Alt+1` 回保留的原 Alpha 标签，退出提示与原始报告可见。每轮 13 条选择器事件、应用退出码 0、全部子进程回收、未强制关闭、无预期外 stderr 与 8 张截图。仅三项短名称、从单标签到三标签、同程序不同参数、100% 缩放；Gamma 未启动、空列表/启动失败/长列表滚动/多行/宽字符/高 DPI/鼠标及完整配置管理未验，不是完整 FR-10 |
 
-### `v0.1.0-alpha.16`：Docker 镜像、终端原生中文输入与线性文件夹（公开预发布）
+### `v0.1.0-alpha.17`：Docker 容器、shell 查看日志与命令库删除修复（公开预发布）
+
+- 功能与边界：`apps/rustshell-gpui/src/docker.rs` 将后台查询改为单次 `docker ps -a --no-trunc --format "{{json .}}"`，保留活动本地/SSH 终端的主机隔离、请求代次与过期结果过滤；解析 12–64 位十六进制完整容器 ID，显示名称、镜像及运行中/已停止/暂停/重启中等状态，并在面板顶部显示容器总数与运行中数量。点击整行或「查看日志」时，`view_docker_container_logs` 再次核对面板仍打开且属于当前活动目标，只把经校验的 ID 填入 `docker logs --tail 200 <ID>` 并回车写入同一活动窗格的 PTY，随后关闭面板。日志显示在普通 shell 中，不带 `--follow`，不增加内嵌日志窗格、自动刷新、容器启停或删除。`apps/rustshell-gpui/src/main.rs` 将文件目录、SSH 与存在时的 Docker 入口挂在 `terminal_area` 右缘：命令库展开时停在侧栏左侧，卡片垃圾桶完整可点；关闭后回主窗口最右列，二次确认删除与 `commands.json` 不变。不新增 Cargo 依赖或 TOML 字段。
+- 证据边界：制作本版的 Windows 环境没有可用的真实 Docker Engine，用户的实际服务器和 1Panel 也未连接。受控本机 CLI 与真实系统 OpenSSH、DPAPI 密码凭据、回环夹具验证产品集成，证据为 CLI 调用记录、应用事件与终端截图；未声称真实容器守护进程、所有 CLI 版本、高列表滚动、高 DPI 或全部日志格式均已实测。
+- 构建身份与质量门：Rust/Cargo 1.100.0，最终 exe 取自隔离 release `target/alpha17-release-final/release/rustshell-gpui.exe`，**11,562,496 字节**，SHA-256 `6EA23855800D5F4AF28AA27B2AEB4A57720247F94E3AB5D096A19D033BCFDCDE`，`--version` 退出 0、stderr 空并输出 `RustShell GPUI 0.1.0-alpha.17`；fmt、全目标严格 Clippy、离线锁定测试和 release 构建全部退出 0（Clippy 仅既有第三方 future-incompatibility）。**223 项默认测试通过、0 失败、1 ignored**（desktop 62、desktop config_cli 4、GPUI 87、pty 9、独立 pty-tests 2 通过／1 既有资源压力忽略、settings 34、term-core 25）。同一最终 exe 的真实桌面定向回归覆盖命令库删除恢复、受控本机 Docker 容器与受控远端 Docker 容器日志，详见[测试记录 §2.63](../testing.md)、[alpha.17 发布说明](../releases/v0.1.0-alpha.17.md)及[本机容器列表](../evidence/docker/containers-local.png)。
+
+### `v0.1.0-alpha.16`：Docker 镜像、终端原生中文输入与线性文件夹（历史公开预发布）
 
 - 功能与边界：`apps/rustshell-gpui/src/docker.rs` 在 SSH 下方新增第四个圆控，仅对活动且存活的终端分屏检测 Docker CLI；本机 shell 查询本机，SSH 分屏通过该凭据与系统 OpenSSH 查询服务器，后台只读运行 `docker --version`、`docker images`、`docker ps`，显示镜像与运行中标记，未安装或不可用时隐藏，切换活动终端重探并丢弃旧主机迟到结果。`apps/rustshell-gpui/src/terminal_input.rs` 与根输入处理器分流原生文本和 IME：预编辑仅在终端光标处带下划线预览，不写 PTY；上屏才以 UTF-8 写入活动 PTY 一次，取消或切换不残留拼音。`assets/icons/folder.svg` 嵌入程序，共享文件夹图标改为圆头细线轮廓，目录标题/根/子目录/动作保留语义颜色。不新增 Cargo 依赖或 TOML 字段。
 - 边界与未覆盖：本机没有真实 Docker Engine，本机正向流程以受控 CLI 验证；SSH 流程经真实 OpenSSH、凭据与回环 Paramiko 受控输出，并非公网服务器或真实 daemon。终端真实桌面证据覆盖本机 Windows 微软拼音、PowerShell 7、英文/中文布局切换、预编辑、上屏、取消与 ASCII 恢复，不穷举第三方输入法、全部字段/远端终端真实 IME、高 DPI、多显示器或 shell/TUI 矩阵。Docker 面板只读、不自动刷新，不提供容器启停或镜像管理。

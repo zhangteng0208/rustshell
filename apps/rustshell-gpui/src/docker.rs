@@ -1,9 +1,11 @@
-//! Docker image popover for the active terminal.
+//! Docker container popover for the active terminal.
 //!
-//! Availability and image queries run off the UI thread. A local pane uses the
-//! local Docker CLI; an SSH pane uses the same saved credential and askpass
+//! Availability and container queries run off the UI thread. A local pane uses
+//! the local Docker CLI; an SSH pane uses the same saved credential and askpass
 //! transport as its terminal and file tree. The trigger is only exposed while
-//! Docker is detected on the active shell's host.
+//! Docker is detected on the active shell's host. Viewing logs writes an
+//! ordinary `docker logs` command into that host's active shell, so output and
+//! errors stay visible and the user keeps normal terminal control.
 
 use std::{
     env,
@@ -46,8 +48,8 @@ const LIST_TIMEOUT: Duration = Duration::from_secs(25);
 const MAX_OUTPUT: usize = 4 * 1024 * 1024;
 
 const REMOTE_VERSION: &str = "docker --version";
-const REMOTE_IMAGES: &str = "docker images --no-trunc --format \"{{json .}}\"";
-const REMOTE_RUNNING: &str = "docker ps --no-trunc --format \"{{json .}}\"";
+const REMOTE_CONTAINERS: &str = "docker ps -a --no-trunc --format \"{{json .}}\"";
+const LOG_TAIL_LINES: usize = 200;
 
 /// The host whose Docker daemon the button represents. A native local pane
 /// shares `Local`; each managed SSH pane has its own saved connection context.
@@ -82,40 +84,43 @@ impl DockerTarget {
 
     fn header_subtitle(&self) -> &'static str {
         match self {
-            Self::Local => "LOCAL ENGINE  /  IMAGES",
-            Self::Remote { .. } => "SSH SERVER  /  IMAGES",
+            Self::Local => "LOCAL ENGINE  /  CONTAINERS",
+            Self::Remote { .. } => "SSH SERVER  /  CONTAINERS",
         }
     }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct DockerImage {
-    repository: String,
-    tag: String,
-    digest: String,
+struct DockerContainer {
+    /// Full container ID as reported by `docker ps --no-trunc`.
     id: String,
-    size: String,
-    created: String,
-    running: bool,
+    name: String,
+    image: String,
+    state: String,
 }
 
-impl DockerImage {
-    fn display_name(&self) -> String {
-        match (self.repository.as_str(), self.tag.as_str()) {
-            ("<none>", "<none>") => "<none>".to_owned(),
-            (repository, "<none>") => repository.to_owned(),
-            (repository, tag) => format!("{repository}:{tag}"),
-        }
+impl DockerContainer {
+    fn is_running(&self) -> bool {
+        self.state.eq_ignore_ascii_case("running")
     }
 
-    fn short_id(&self) -> String {
-        self.id.chars().take(12).collect()
+    fn status_label(&self) -> String {
+        match self.state.to_ascii_lowercase().as_str() {
+            "running" => "运行中".to_owned(),
+            "exited" | "dead" => "已停止".to_owned(),
+            "paused" => "已暂停".to_owned(),
+            "restarting" => "重启中".to_owned(),
+            "created" => "已创建".to_owned(),
+            "removing" => "移除中".to_owned(),
+            "" => "未知".to_owned(),
+            _ => self.state.clone(),
+        }
     }
 }
 
 enum DockerContent {
     Loading,
-    Ready(Vec<DockerImage>),
+    Ready(Vec<DockerContainer>),
     Error(String),
 }
 
@@ -125,10 +130,10 @@ enum DockerEvent {
         target: DockerTarget,
         result: Result<String, String>,
     },
-    Images {
+    Containers {
         request: u64,
         target: DockerTarget,
-        result: Result<Vec<DockerImage>, String>,
+        result: Result<Vec<DockerContainer>, String>,
     },
 }
 
@@ -232,26 +237,26 @@ impl DockerPanel {
         let sender = self.sender.clone();
         let job_target = target.clone();
         let spawned = thread::Builder::new()
-            .name("rustshell-docker-images".to_owned())
+            .name("rustshell-docker-containers".to_owned())
             .spawn(move || {
-                let result = fetch_images(&job_target);
-                let _ = sender.send(DockerEvent::Images {
+                let result = fetch_containers(&job_target);
+                let _ = sender.send(DockerEvent::Containers {
                     request,
                     target: job_target,
                     result,
                 });
             });
         if let Err(error) = spawned {
-            let message = format!("无法启动镜像查询：{error}");
+            let message = format!("启动容器查询失败：{error}");
             eprintln!(
-                "[rustshell:gpui:event] docker_images failed {} error={message}",
+                "[rustshell:gpui:event] docker_containers failed {} error={message}",
                 target.log_fields()
             );
             self.content = DockerContent::Error(message);
         }
     }
 
-    /// Open or dismiss the image panel. The caller has already enforced
+    /// Open or dismiss the container panel. The caller has already enforced
     /// mutual exclusion with the other command-area popovers.
     pub(crate) fn toggle(&mut self) -> bool {
         if !self.is_available() {
@@ -304,7 +309,7 @@ impl DockerPanel {
                     }
                     changed = true;
                 }
-                DockerEvent::Images {
+                DockerEvent::Containers {
                     request,
                     target,
                     result,
@@ -317,18 +322,21 @@ impl DockerPanel {
                     }
                     self.scroll = ScrollHandle::new();
                     match result {
-                        Ok(images) => {
-                            let running = images.iter().filter(|image| image.running).count();
+                        Ok(containers) => {
+                            let running = containers
+                                .iter()
+                                .filter(|container| container.is_running())
+                                .count();
                             eprintln!(
-                                "[rustshell:gpui:event] docker_images loaded {} count={} running={running}",
+                                "[rustshell:gpui:event] docker_containers loaded {} count={} running={running}",
                                 target.log_fields(),
-                                images.len()
+                                containers.len()
                             );
-                            self.content = DockerContent::Ready(images);
+                            self.content = DockerContent::Ready(containers);
                         }
                         Err(error) => {
                             eprintln!(
-                                "[rustshell:gpui:event] docker_images failed {} error={}",
+                                "[rustshell:gpui:event] docker_containers failed {} error={}",
                                 target.log_fields(),
                                 compact_message(&error, 220)
                             );
@@ -346,9 +354,9 @@ impl DockerPanel {
         match &self.content {
             DockerContent::Loading => PANEL_MIN_HEIGHT,
             DockerContent::Error(_) => 264.0,
-            DockerContent::Ready(images) => {
-                let rows = images.len() as f32;
-                (HEADER_HEIGHT + SOURCE_HEIGHT + 20.0 + rows * 66.0)
+            DockerContent::Ready(containers) => {
+                let rows = containers.len() as f32;
+                (HEADER_HEIGHT + SOURCE_HEIGHT + 20.0 + rows * 64.0)
                     .clamp(PANEL_MIN_HEIGHT, PANEL_MAX_HEIGHT)
             }
         }
@@ -436,16 +444,19 @@ impl DockerPanel {
                 )
                 .child(render_header(target.header_subtitle()))
                 .child(self.render_source(target))
-                .child(self.render_content())
+                .child(self.render_content(cx))
                 .into_any_element(),
         )
     }
 
     fn render_source(&self, target: &DockerTarget) -> AnyElement {
         let count = match &self.content {
-            DockerContent::Ready(images) => {
-                let running = images.iter().filter(|image| image.running).count();
-                Some(format!("{} 镜像 · {} 运行中", images.len(), running))
+            DockerContent::Ready(containers) => {
+                let running = containers
+                    .iter()
+                    .filter(|container| container.is_running())
+                    .count();
+                Some(format!("{} 容器 · {} 运行中", containers.len(), running))
             }
             _ => None,
         };
@@ -499,7 +510,7 @@ impl DockerPanel {
         bar.into_any_element()
     }
 
-    fn render_content(&self) -> AnyElement {
+    fn render_content(&self, cx: &mut Context<Root>) -> AnyElement {
         match &self.content {
             DockerContent::Loading => div()
                 .id("docker-status")
@@ -518,14 +529,14 @@ impl DockerPanel {
                         .text_size(px(13.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(ON_PRIMARY))
-                        .child("正在读取 Docker 镜像…"),
+                        .child("正在读取 Docker 容器…"),
                 )
                 .child(
                     div()
                         .font_family(FONT_MONO)
                         .text_size(px(10.0))
                         .text_color(rgb(TEXT_MUTED_ON_DARK))
-                        .child("docker images"),
+                        .child("docker ps -a"),
                 )
                 .into_any_element(),
             DockerContent::Error(error) => div()
@@ -544,7 +555,7 @@ impl DockerPanel {
                         .text_size(px(13.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(BRAND_ORANGE))
-                        .child("读取镜像失败"),
+                        .child("读取容器失败"),
                 )
                 .child(
                     div()
@@ -565,7 +576,7 @@ impl DockerPanel {
                         .child("请检查 Docker 服务或当前用户的访问权限；关闭后重新打开可重试。"),
                 )
                 .into_any_element(),
-            DockerContent::Ready(images) if images.is_empty() => div()
+            DockerContent::Ready(containers) if containers.is_empty() => div()
                 .id("docker-empty")
                 .debug_selector(|| "docker-empty".into())
                 .flex()
@@ -583,20 +594,20 @@ impl DockerPanel {
                         .text_size(px(13.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(ON_PRIMARY))
-                        .child("没有可显示的镜像"),
+                        .child("没有可显示的容器"),
                 )
                 .child(
                     div()
                         .font_family(FONT_DISPLAY)
                         .text_size(px(11.0))
                         .text_color(rgb(TEXT_MUTED_ON_DARK))
-                        .child("Docker 已就绪，镜像列表为空"),
+                        .child("Docker 已就绪，容器列表为空"),
                 )
                 .into_any_element(),
-            DockerContent::Ready(images) => {
+            DockerContent::Ready(containers) => {
                 let mut list = div()
-                    .id("docker-images-list")
-                    .debug_selector(|| "docker-images-list".into())
+                    .id("docker-containers-list")
+                    .debug_selector(|| "docker-containers-list".into())
                     .flex()
                     .flex_col()
                     .flex_1()
@@ -605,8 +616,8 @@ impl DockerPanel {
                     .overflow_y_scroll()
                     .track_scroll(&self.scroll)
                     .p(px(10.0));
-                for (index, image) in images.iter().enumerate() {
-                    list = list.child(render_image_row(index, image));
+                for (index, container) in containers.iter().enumerate() {
+                    list = list.child(render_container_row(index, container, cx));
                 }
                 list.into_any_element()
             }
@@ -660,6 +671,54 @@ impl Root {
             eprintln!("[rustshell:gpui:event] docker_menu toggled open=false");
         }
     }
+
+    /// Send the log viewer to the same local or SSH shell that supplied the
+    /// list. The row only carries a validated Docker ID; nothing from the
+    /// remote output is interpreted as shell syntax.
+    pub(crate) fn view_docker_container_logs(
+        &mut self,
+        container_id: &str,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(target) = self.docker_panel.tracked.clone() else {
+            return;
+        };
+        if !self.docker_panel.is_open() || self.active_docker_target().as_ref() != Some(&target) {
+            eprintln!(
+                "[rustshell:gpui:event] docker_logs ignored reason=context_changed {}",
+                target.log_fields()
+            );
+            self.close_docker_panel();
+            cx.notify();
+            return;
+        }
+        let Some(command) = container_logs_command(container_id) else {
+            eprintln!(
+                "[rustshell:gpui:event] docker_logs ignored reason=invalid_container_id {}",
+                target.log_fields()
+            );
+            return;
+        };
+        let pane = self.active_pane().id;
+        self.cancel_terminal_composition("docker_logs");
+        let written = self.write_pty(command.as_bytes());
+        self.close_docker_panel();
+        eprintln!(
+            "[rustshell:gpui:event] docker_logs requested {} pane={pane} container={container_id} command=docker logs --tail {LOG_TAIL_LINES} written={written}",
+            target.log_fields()
+        );
+        cx.notify();
+    }
+}
+
+fn valid_container_id(id: &str) -> bool {
+    (12..=64).contains(&id.len()) && id.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+/// A portable command for the active shell, including its terminating CR.
+fn container_logs_command(container_id: &str) -> Option<String> {
+    valid_container_id(container_id)
+        .then(|| format!("docker logs --tail {LOG_TAIL_LINES} {container_id}\r"))
 }
 
 fn render_header(subtitle: &'static str) -> gpui::Div {
@@ -702,7 +761,7 @@ fn render_header(subtitle: &'static str) -> gpui::Div {
                         .line_height(px(21.0))
                         .font_weight(FontWeight::BOLD)
                         .text_color(rgb(ON_PRIMARY))
-                        .child("Docker 镜像"),
+                        .child("Docker 容器"),
                 )
                 .child(
                     div()
@@ -717,20 +776,26 @@ fn render_header(subtitle: &'static str) -> gpui::Div {
         )
 }
 
-fn render_image_row(index: usize, image: &DockerImage) -> AnyElement {
-    let name = fit_middle(&image.display_name(), if image.running { 31 } else { 43 });
-    let mut metadata = Vec::with_capacity(3);
-    let id = image.short_id();
-    if !id.is_empty() {
-        metadata.push(id);
-    }
-    if !image.size.is_empty() && image.size != "<none>" {
-        metadata.push(image.size.clone());
-    }
-    if !image.created.is_empty() {
-        metadata.push(image.created.clone());
-    }
-    let metadata = fit_middle(&metadata.join("  ·  "), 52);
+fn render_container_row(
+    index: usize,
+    container: &DockerContainer,
+    cx: &mut Context<Root>,
+) -> AnyElement {
+    let name = fit_middle(
+        &container.name,
+        if container.is_running() { 24 } else { 26 },
+    );
+    let image = fit_middle(
+        if container.image.is_empty() {
+            "<unknown>"
+        } else {
+            &container.image
+        },
+        46,
+    );
+    let running = container.is_running();
+    let status = fit_middle(&container.status_label(), 10);
+    let clicked_id = container.id.clone();
     let mut title = div()
         .flex()
         .flex_row()
@@ -749,30 +814,39 @@ fn render_image_row(index: usize, image: &DockerImage) -> AnyElement {
                 .whitespace_nowrap()
                 .child(name),
         );
-    if image.running {
-        title = title.child(
-            div()
-                .flex()
-                .flex_none()
-                .flex_row()
-                .items_center()
-                .justify_center()
-                .h(px(20.0))
-                .px(px(7.0))
-                .rounded(px(999.0))
-                .border_1()
-                .border_color(rgb(BRAND_ORANGE))
-                .bg(rgb(COMMAND_SURFACE_HOVER))
-                .font_family(FONT_DISPLAY)
-                .text_size(px(9.5))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(rgb(BRAND_ORANGE))
-                .child("运行中"),
-        );
-    }
+    let badge = div()
+        .flex()
+        .flex_none()
+        .flex_row()
+        .items_center()
+        .justify_center()
+        .h(px(20.0))
+        .px(px(7.0))
+        .rounded(px(999.0))
+        .border_1()
+        .border_color(rgb(if running {
+            BRAND_ORANGE
+        } else {
+            CONTROL_OUTLINE
+        }))
+        .bg(rgb(if running {
+            COMMAND_SURFACE_HOVER
+        } else {
+            COMMAND_INPUT
+        }))
+        .font_family(FONT_DISPLAY)
+        .text_size(px(9.5))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(if running {
+            BRAND_ORANGE
+        } else {
+            ON_PRIMARY_MUTE
+        }))
+        .child(status);
+    title = title.child(badge);
     div()
-        .id(("docker-image", index))
-        .debug_selector(move || format!("docker-image-{index}"))
+        .id(("docker-container", index))
+        .debug_selector(move || format!("docker-container-{index}"))
         .flex()
         .flex_row()
         .items_center()
@@ -786,6 +860,15 @@ fn render_image_row(index: usize, image: &DockerImage) -> AnyElement {
         .border_color(rgb(HAIRLINE_ON_DARK))
         .bg(rgb(COMMAND_SURFACE))
         .hover(|style| style.bg(rgb(COMMAND_SURFACE_HOVER)))
+        .active(|style| style.bg(rgb(COMMAND_INPUT)))
+        .cursor_pointer()
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(move |root, _, _, cx| {
+                cx.stop_propagation();
+                root.view_docker_container_logs(&clicked_id, cx);
+            }),
+        )
         .child(
             div()
                 .flex()
@@ -799,7 +882,7 @@ fn render_image_row(index: usize, image: &DockerImage) -> AnyElement {
                 .border_1()
                 .border_color(rgb(HAIRLINE_ON_DARK))
                 .bg(rgb(COMMAND_INPUT))
-                .child(chrome_docker_glyph(if image.running {
+                .child(chrome_docker_glyph(if running {
                     BRAND_ORANGE
                 } else {
                     ON_PRIMARY_MUTE
@@ -820,8 +903,29 @@ fn render_image_row(index: usize, image: &DockerImage) -> AnyElement {
                         .line_height(px(14.0))
                         .text_color(rgb(TEXT_MUTED_ON_DARK))
                         .whitespace_nowrap()
-                        .child(metadata),
+                        .child(image),
                 ),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_none()
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .h(px(26.0))
+                .px(px(8.0))
+                .rounded(px(6.0))
+                .border_1()
+                .border_color(rgb(BRAND_ORANGE))
+                .bg(rgb(COMMAND_INPUT))
+                .font_family(FONT_DISPLAY)
+                .text_size(px(10.0))
+                .line_height(px(14.0))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(BRAND_ORANGE))
+                .whitespace_nowrap()
+                .child("查看日志"),
         )
         .into_any_element()
 }
@@ -919,26 +1023,16 @@ fn docker_version(target: &DockerTarget) -> Result<String, String> {
     }
 }
 
-fn fetch_images(target: &DockerTarget) -> Result<Vec<DockerImage>, String> {
-    let images = run_docker_command(
+fn fetch_containers(target: &DockerTarget) -> Result<Vec<DockerContainer>, String> {
+    let output = run_docker_command(
         target,
-        &["images", "--no-trunc", "--format", "{{json .}}"],
-        REMOTE_IMAGES,
-        LIST_TIMEOUT,
-    )
-    .map_err(|error| format!("执行 docker images 失败：{error}"))?;
-    let images = successful_text(images, "读取镜像列表")?;
-
-    let running = run_docker_command(
-        target,
-        &["ps", "--no-trunc", "--format", "{{json .}}"],
-        REMOTE_RUNNING,
+        &["ps", "-a", "--no-trunc", "--format", "{{json .}}"],
+        REMOTE_CONTAINERS,
         LIST_TIMEOUT,
     )
     .map_err(|error| format!("执行 docker ps 失败：{error}"))?;
-    let running = successful_text(running, "读取运行状态")?;
-    let references = parse_running_references(&running)?;
-    parse_images(&images, &references)
+    let containers = successful_text(output, "读取容器列表")?;
+    parse_containers(&containers)
 }
 
 fn json_string(object: &serde_json::Map<String, Value>, key: &str) -> String {
@@ -950,108 +1044,42 @@ fn json_string(object: &serde_json::Map<String, Value>, key: &str) -> String {
         .to_owned()
 }
 
-fn parse_images(text: &str, running_references: &[String]) -> Result<Vec<DockerImage>, String> {
-    let mut images = Vec::new();
+fn parse_containers(text: &str) -> Result<Vec<DockerContainer>, String> {
+    let mut containers = Vec::new();
     for (index, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
         let value: Value = serde_json::from_str(line)
-            .map_err(|_| format!("无法识别 Docker 镜像列表（第 {} 行）", index + 1))?;
+            .map_err(|_| format!("无法识别 Docker 容器列表（第 {} 行）", index + 1))?;
         let Some(object) = value.as_object() else {
-            return Err(format!("无法识别 Docker 镜像列表（第 {} 行）", index + 1));
+            return Err(format!("无法识别 Docker 容器列表（第 {} 行）", index + 1));
         };
-        let repository = json_string(object, "Repository");
-        let raw_id = json_string(object, "ID");
-        if repository.is_empty() && raw_id.is_empty() && !object.contains_key("Repository") {
-            return Err(format!("镜像记录缺少标识（第 {} 行）", index + 1));
+        let id = json_string(object, "ID");
+        if !valid_container_id(&id) {
+            return Err(format!("容器记录缺少有效 ID（第 {} 行）", index + 1));
         }
-        let tag = json_string(object, "Tag");
-        let raw_digest = json_string(object, "Digest");
-        let raw_id = raw_id
-            .trim()
-            .strip_prefix("sha256:")
-            .unwrap_or(raw_id.trim());
-        images.push(DockerImage {
-            repository: if repository.is_empty() {
-                "<none>".to_owned()
+        let names = json_string(object, "Names");
+        let name = names
+            .split(',')
+            .map(|name| name.trim().trim_start_matches('/'))
+            .find(|name| !name.is_empty())
+            .map(str::to_owned)
+            .unwrap_or_else(|| id.chars().take(12).collect());
+        let image = json_string(object, "Image");
+        containers.push(DockerContainer {
+            id,
+            name,
+            image: if image.is_empty() {
+                "<unknown>".to_owned()
             } else {
-                repository
+                image
             },
-            tag: if tag.is_empty() {
-                "<none>".to_owned()
-            } else {
-                tag
-            },
-            digest: if raw_digest.is_empty() || raw_digest == "<none>" {
-                String::new()
-            } else {
-                raw_digest
-            },
-            id: raw_id.to_owned(),
-            size: json_string(object, "Size"),
-            created: json_string(object, "CreatedSince"),
-            running: false,
+            state: json_string(object, "State"),
         });
     }
-    for image in &mut images {
-        image.running = running_references
-            .iter()
-            .any(|reference| reference_matches(image, reference));
-    }
-    Ok(images)
-}
-
-fn parse_running_references(text: &str) -> Result<Vec<String>, String> {
-    let mut references = Vec::new();
-    for (index, line) in text.lines().enumerate() {
-        let line = line.trim();
-        if line.is_empty() {
-            continue;
-        }
-        let value: Value = serde_json::from_str(line)
-            .map_err(|_| format!("无法识别 Docker 运行状态（第 {} 行）", index + 1))?;
-        let Some(object) = value.as_object() else {
-            return Err(format!("无法识别 Docker 运行状态（第 {} 行）", index + 1));
-        };
-        let image = json_string(object, "Image");
-        if image.is_empty() {
-            return Err(format!("容器记录缺少镜像引用（第 {} 行）", index + 1));
-        }
-        references.push(image);
-    }
-    Ok(references)
-}
-
-fn reference_matches(image: &DockerImage, reference: &str) -> bool {
-    let reference = reference.trim();
-    if reference.is_empty() {
-        return false;
-    }
-    let normalized_id = reference.strip_prefix("sha256:").unwrap_or(reference);
-    if !image.id.is_empty()
-        && (normalized_id == image.id
-            || (normalized_id.len() >= 12 && image.id.starts_with(normalized_id)))
-    {
-        return true;
-    }
-    if image.repository == "<none>" {
-        return false;
-    }
-    if !image.digest.is_empty()
-        && reference.starts_with(&format!("{}@", image.repository))
-        && reference.ends_with(&image.digest)
-    {
-        return true;
-    }
-    if image.tag == "<none>" {
-        return reference == image.repository;
-    }
-    if reference == format!("{}:{}", image.repository, image.tag) {
-        return true;
-    }
-    image.tag == "latest" && reference == image.repository
+    Ok(containers)
 }
 
 fn compact_display_message(error: &str, max_chars: usize) -> String {
@@ -1062,78 +1090,145 @@ fn compact_display_message(error: &str, max_chars: usize) -> String {
 mod tests {
     use super::*;
 
-    fn image(repository: &str, tag: &str, id: &str) -> DockerImage {
-        DockerImage {
-            repository: repository.to_owned(),
-            tag: tag.to_owned(),
-            digest: String::new(),
-            id: id.to_owned(),
-            size: String::new(),
-            created: String::new(),
-            running: false,
+    fn id(seed: &str) -> String {
+        let mut id = seed.to_owned();
+        while id.len() < 64 {
+            id.push('0');
+        }
+        id
+    }
+
+    fn container(state: &str) -> DockerContainer {
+        DockerContainer {
+            id: id("abcdef012345"),
+            name: "cache".to_owned(),
+            image: "redis:8".to_owned(),
+            state: state.to_owned(),
         }
     }
 
     #[test]
-    fn parses_docker_json_rows_and_marks_running_images() {
-        let images = concat!(
-            "{\"Containers\":\"1\",\"CreatedAt\":\"2026-01-02T00:00:00Z\",\"CreatedSince\":\"2 weeks ago\",\"Digest\":\"<none>\",\"ID\":\"sha256:abcdef0123456789\",\"Repository\":\"redis\",\"SharedSize\":\"N/A\",\"Size\":\"117MB\",\"Tag\":\"7-alpine\",\"UniqueSize\":\"N/A\"}\n",
-            "{\"Containers\":\"N/A\",\"Digest\":\"sha256:feedface1234\",\"ID\":\"abc1234567890000\",\"Repository\":\"registry:5000/team/app\",\"Size\":\"48MB\",\"Tag\":\"latest\"}\n",
-            "{\"ID\":\"deadbeefcafebabe\",\"Repository\":\"<none>\",\"Size\":\"12MB\",\"Tag\":\"<none>\"}\n",
-        );
-        let running = concat!(
-            "{\"Image\":\"redis:7-alpine\",\"Names\":\"cache\"}\n",
-            "{\"Image\":\"registry:5000/team/app\",\"Names\":\"api\"}\n",
-            "{\"Image\":\"sha256:deadbeefcafebabe\",\"Names\":\"dangling\"}\n",
-        );
-        let images = parse_images(images, &parse_running_references(running).unwrap()).unwrap();
-        assert_eq!(images.len(), 3);
-        assert_eq!(images[0].display_name(), "redis:7-alpine");
-        assert_eq!(images[0].short_id(), "abcdef012345");
-        assert_eq!(images[0].size, "117MB");
-        assert_eq!(images[0].created, "2 weeks ago");
-        assert_eq!(images[1].display_name(), "registry:5000/team/app:latest");
-        assert_eq!(images[2].display_name(), "<none>");
-        assert_eq!(images[2].short_id(), "deadbeefcafe");
-        assert!(images.iter().all(|image| image.running));
+    fn parses_running_and_stopped_containers_from_one_ps_output() {
+        let rows = [
+            serde_json::json!({
+                "ID": id("111111111111"),
+                "Names": "ai-platform",
+                "Image": "ai-platform:prod",
+                "State": "running",
+                "Status": "Up 2 hours",
+            })
+            .to_string(),
+            serde_json::json!({
+                "ID": id("222222222222"),
+                "Names": "/old-job,old-job-alias",
+                "Image": "busybox:latest",
+                "State": "exited",
+                "Status": "Exited (0) 3 hours ago",
+            })
+            .to_string(),
+            serde_json::json!({
+                "ID": id("333333333333"),
+                "Names": "paused-job",
+                "Image": "postgres:16",
+                "State": "paused",
+            })
+            .to_string(),
+        ]
+        .join("\r\n");
+        let containers = parse_containers(&rows).unwrap();
+        assert_eq!(containers.len(), 3);
+        assert_eq!(containers[0].id, id("111111111111"));
+        assert_eq!(containers[0].name, "ai-platform");
+        assert_eq!(containers[0].image, "ai-platform:prod");
+        assert!(containers[0].is_running());
+        assert_eq!(containers[0].status_label(), "运行中");
+        assert_eq!(containers[1].name, "old-job");
+        assert_eq!(containers[1].image, "busybox:latest");
+        assert!(!containers[1].is_running());
+        assert_eq!(containers[1].status_label(), "已停止");
+        assert_eq!(containers[2].status_label(), "已暂停");
+
+        let fallback = parse_containers(
+            &serde_json::json!({"ID": id("abcd1234"), "Names": "", "State": "created"}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(fallback[0].name, "abcd12340000");
+        assert_eq!(fallback[0].image, "<unknown>");
+        assert_eq!(fallback[0].status_label(), "已创建");
+        assert!(parse_containers(" \r\n").unwrap().is_empty());
     }
 
     #[test]
-    fn only_references_that_identify_an_image_mark_it_running() {
-        let full_id = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789";
-        let latest = image("nginx", "latest", full_id);
-        assert!(reference_matches(&latest, "nginx"));
-        assert!(reference_matches(&latest, "nginx:latest"));
-        assert!(reference_matches(&latest, &format!("sha256:{full_id}")));
-        assert!(reference_matches(&latest, "abcdef012345"));
-        assert!(!reference_matches(&latest, "abc"));
-        assert!(!reference_matches(&latest, "nginx:alpine"));
-        assert!(!reference_matches(&latest, "my-nginx:latest"));
-
-        let tagged = image("nginx", "1.27", "1234567890abcdef");
-        assert!(reference_matches(&tagged, "nginx:1.27"));
-        assert!(!reference_matches(&tagged, "nginx"));
-        assert!(!reference_matches(&tagged, "nginx:latest"));
-
-        let mut by_digest = image("registry:5000/team/app", "latest", "9999999999999999");
-        by_digest.digest = "sha256:feedface1234".to_owned();
-        assert!(reference_matches(
-            &by_digest,
-            "registry:5000/team/app@sha256:feedface1234"
-        ));
+    fn rejects_malformed_rows_and_ids_that_are_not_plain_hex() {
+        assert!(parse_containers("not json").is_err());
+        assert!(parse_containers("[]").is_err());
+        assert!(parse_containers("{}").is_err());
+        for bad in [
+            "hex".to_owned(),
+            "abcdef01234".to_owned(),
+            format!("{};id", id("abcdef012345")),
+            format!("{} --help", id("abcdef012345")),
+            format!("sha256:{}", id("abcdef012345")),
+            "g".repeat(64),
+            "a".repeat(65),
+        ] {
+            let row = serde_json::json!({"ID": bad, "Names": "bad", "State": "running"});
+            assert!(parse_containers(&row.to_string()).is_err());
+        }
+        let valid = serde_json::json!({
+            "ID": id("ABCDEF012345"),
+            "Names": "upper",
+            "Image": "redis:8",
+            "State": "RUNNING",
+        });
+        assert!(parse_containers(&valid.to_string()).unwrap()[0].is_running());
     }
 
     #[test]
-    fn rejects_malformed_or_identity_free_rows() {
-        assert!(parse_images("not json", &[]).is_err());
-        assert!(parse_images("[]", &[]).is_err());
-        assert!(parse_images("{}", &[]).is_err());
-        assert!(parse_images("{\"Repository\":\"\",\"ID\":\"\"}", &[]).is_ok());
-        assert!(parse_images("", &[]).unwrap().is_empty());
-        assert!(parse_running_references("[]").is_err());
-        assert!(parse_running_references("{\"Image\":\"\"}").is_err());
-        assert!(parse_running_references("{\"Names\":\"missing-image\"}").is_err());
-        assert!(parse_running_references("").unwrap().is_empty());
+    fn logs_command_only_interpolates_a_validated_id_and_ends_with_carriage_return() {
+        let full_id = id("abcdef012345");
+        let expected = format!("docker logs --tail 200 {full_id}\r");
+        assert_eq!(
+            container_logs_command(&full_id).as_deref(),
+            Some(expected.as_str())
+        );
+        assert!(container_logs_command(&full_id.to_ascii_uppercase()).is_some());
+
+        for bad in [
+            String::new(),
+            "abcdef012345".chars().take(11).collect(),
+            format!("{full_id};id"),
+            format!("{full_id}\nwhoami"),
+            format!("{full_id} | id"),
+            format!("--name {full_id}"),
+            "$(id)".to_owned(),
+            "g".repeat(64),
+            "a".repeat(65),
+        ] {
+            assert_eq!(
+                container_logs_command(&bad),
+                None,
+                "unexpected command for {bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn status_labels_distinguish_non_running_states() {
+        for (state, label) in [
+            ("running", "运行中"),
+            ("exited", "已停止"),
+            ("dead", "已停止"),
+            ("paused", "已暂停"),
+            ("restarting", "重启中"),
+            ("created", "已创建"),
+            ("removing", "移除中"),
+            ("", "未知"),
+            ("custom", "custom"),
+        ] {
+            assert_eq!(container(state).status_label(), label);
+        }
+        assert!(!container("exited").is_running());
     }
 
     #[test]
@@ -1168,11 +1263,7 @@ mod tests {
             650.0
         ));
 
-        panel.content = DockerContent::Ready(
-            (0..12)
-                .map(|_| image("redis", "7", "abcdef012345"))
-                .collect(),
-        );
+        panel.content = DockerContent::Ready((0..12).map(|_| container("running")).collect());
         let (_, tall) = panel.metrics(1120.0, 650.0);
         assert!(tall > height && tall <= PANEL_MAX_HEIGHT);
         let (_, short) = panel.metrics(1120.0, PANEL_TOP + 160.0);

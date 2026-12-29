@@ -307,11 +307,11 @@ impl TitlebarHint {
 
     fn docker_menu(open: bool) -> Self {
         Self {
-            title: "Docker 镜像".to_owned(),
+            title: "Docker 容器".to_owned(),
             detail: if open {
-                "收起当前终端的镜像列表；点击其他位置或按 Esc 也可以关闭".to_owned()
+                "点击容器即可在 shell 查看日志；Esc 或点击其他位置关闭".to_owned()
             } else {
-                "查看当前终端主机的镜像：本地窗格读取本机，SSH 窗格读取服务器".to_owned()
+                "查看当前终端主机的 Docker 容器；点击容器可在 shell 查看日志".to_owned()
             },
             shortcut: None,
         }
@@ -2467,7 +2467,14 @@ impl Render for Root {
                 }
             })
             .collect();
-        let terminal_area = div()
+        let command_trigger = self.command_panel.render_trigger(cx);
+        let directory_trigger = self.directory_menu.render_trigger(cx);
+        let ssh_trigger = self.ssh_panel.render_trigger(cx);
+        let docker_trigger = self.docker_panel.render_trigger(cx);
+        // Keep the tool buttons over the terminal even while the command
+        // drawer is open. The drawer's own trigger closes it; the other
+        // buttons stay usable beside it instead of covering its cards.
+        let mut terminal_area = div()
             .relative()
             .flex()
             .flex_col()
@@ -2479,7 +2486,12 @@ impl Render for Root {
                 | (u32::from(background.g) << 8)
                 | u32::from(background.b)))
             .children(pane_elements)
-            .children(divider_elements);
+            .children(divider_elements)
+            .child(directory_trigger)
+            .child(ssh_trigger);
+        if let Some(docker_trigger) = docker_trigger {
+            terminal_area = terminal_area.child(docker_trigger);
+        }
         let mut workspace = div()
             .relative()
             .flex()
@@ -2492,20 +2504,11 @@ impl Render for Root {
         if command_sidebar_open {
             workspace = workspace.child(self.command_panel.render_sidebar(width, cx));
         }
-        let command_trigger = self.command_panel.render_trigger(cx);
         workspace = workspace.child(command_trigger);
-        let directory_trigger = self.directory_menu.render_trigger(cx);
         let directory_menu = self.directory_menu.render_menu(width, content_height, cx);
         let directory_context = self.directory_menu.render_context(width, cx);
-        let ssh_trigger = self.ssh_panel.render_trigger(cx);
         let ssh_menu = self.ssh_panel.render_panel(width, content_height, cx);
-        let docker_trigger = self.docker_panel.render_trigger(cx);
         let docker_menu = self.docker_panel.render_panel(width, content_height, cx);
-        workspace = workspace.child(directory_trigger);
-        workspace = workspace.child(ssh_trigger);
-        if let Some(docker_trigger) = docker_trigger {
-            workspace = workspace.child(docker_trigger);
-        }
         if let Some(ssh_menu) = ssh_menu {
             workspace = workspace.child(ssh_menu);
         }
