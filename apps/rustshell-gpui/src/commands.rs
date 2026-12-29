@@ -1094,6 +1094,7 @@ impl Root {
     /// hook fall back to their native current directory. Enumeration runs on a
     /// worker thread.
     pub(crate) fn toggle_directory_menu(&mut self, cx: &mut Context<Self>) {
+        self.cancel_terminal_composition("directory_menu");
         if self.directory_menu.is_open() {
             if self.follow_shell_directory() {
                 cx.notify();
@@ -1118,6 +1119,7 @@ impl Root {
                 self.command_panel.editing
             );
         }
+        self.close_docker_panel();
         if let Some(context) = remote {
             let pane_id = self.active_pane().id;
             let generation = self
@@ -1217,10 +1219,12 @@ impl Root {
     }
 
     pub(crate) fn toggle_command_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.cancel_terminal_composition("command_panel");
         let open = self.command_panel.toggle();
         if open {
             self.close_directory_menu();
             self.close_ssh_panel();
+            self.close_docker_panel();
         }
         self.focus_handle.focus(window);
         eprintln!(
@@ -1240,6 +1244,7 @@ impl Root {
         if self.command_panel.storage_error.is_some() {
             return;
         }
+        self.cancel_terminal_composition("command_editor");
         self.command_panel.activate_field(field);
         self.focus_handle.focus(window);
         eprintln!(

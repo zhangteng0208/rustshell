@@ -15,7 +15,7 @@ use std::{
     process::{Child, ChildStdin, Command, Stdio},
     sync::mpsc::{self, Receiver, RecvTimeoutError},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use crate::directory::{EntryKind, RawEntry};
@@ -503,6 +503,116 @@ pub(crate) fn askpass_environment(context: &RemoteContext) -> io::Result<Vec<(St
         ),
         (CREDENTIAL_ENV.to_owned(), context.credential.id.to_string()),
     ])
+}
+
+/// Run a fixed remote command over the same authenticated, non-interactive
+/// SSH transport as the file browser. Readers are drained concurrently so
+/// neither output pipe can block the child; a stalled command is terminated.
+pub(crate) fn run_remote_command(
+    context: &RemoteContext,
+    remote_command: &str,
+    timeout: Duration,
+    max_output: usize,
+) -> io::Result<std::process::Output> {
+    let mut args = shared_ssh_args(context, false)?;
+    args.push(destination(&context.credential));
+    args.push(remote_command.to_owned());
+    let mut command = Command::new(ssh_program());
+    command.args(args).envs(askpass_environment(context)?);
+    capture_command(command, timeout, max_output)
+}
+
+/// Capture a local command with a hard deadline and bounded stdout/stderr.
+/// Callers supply executable and arguments separately; no shell is involved.
+pub(crate) fn capture_command(
+    mut command: Command,
+    timeout: Duration,
+    max_output: usize,
+) -> io::Result<std::process::Output> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        command.creation_flags(0x0800_0000);
+    }
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = command.spawn()?;
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| io::Error::other("无法捕获命令输出"))?;
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| io::Error::other("无法捕获命令错误输出"))?;
+    let stdout_reader = thread::Builder::new()
+        .name("rustshell-command-stdout".to_owned())
+        .spawn(move || read_bounded(stdout, max_output))?;
+    let stderr_reader = match thread::Builder::new()
+        .name("rustshell-command-stderr".to_owned())
+        .spawn(move || read_bounded(stderr, max_output))
+    {
+        Ok(reader) => reader,
+        Err(error) => {
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = stdout_reader.join();
+            return Err(error);
+        }
+    };
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {
+                let now = Instant::now();
+                if now >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    let _ = stdout_reader.join();
+                    let _ = stderr_reader.join();
+                    return Err(io::Error::new(io::ErrorKind::TimedOut, "命令执行超时"));
+                }
+                thread::sleep(
+                    Duration::from_millis(10).min(deadline.saturating_duration_since(now)),
+                );
+            }
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = stdout_reader.join();
+                let _ = stderr_reader.join();
+                return Err(error);
+            }
+        }
+    };
+    let join = |reader: thread::JoinHandle<io::Result<Vec<u8>>>| {
+        reader
+            .join()
+            .map_err(|_| io::Error::other("读取命令输出时线程异常退出"))?
+    };
+    Ok(std::process::Output {
+        status,
+        stdout: join(stdout_reader)?,
+        stderr: join(stderr_reader)?,
+    })
+}
+
+fn read_bounded(mut reader: impl Read, limit: usize) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    let mut buffer = [0u8; 8192];
+    loop {
+        let count = reader.read(&mut buffer)?;
+        if count == 0 {
+            return Ok(bytes);
+        }
+        if bytes.len().saturating_add(count) > limit {
+            return Err(io::Error::other("命令输出超过大小上限"));
+        }
+        bytes.extend_from_slice(&buffer[..count]);
+    }
 }
 
 pub(crate) struct RemoteListing {
@@ -1167,5 +1277,42 @@ mod tests {
         bytes.truncate(bytes.len() - 1);
         let mut truncated = Cursor::new(&bytes);
         assert!(truncated.attributes().is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn bounded_command_capture_reads_both_pipes_and_rejects_errors() {
+        let mut command = Command::new("cmd.exe");
+        command.args(["/C", "echo stdout-value & echo stderr-value 1>&2"]);
+        let output = capture_command(command, Duration::from_secs(5), 4096).unwrap();
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            "stdout-value"
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stderr).trim(),
+            "stderr-value"
+        );
+
+        let mut command = Command::new("cmd.exe");
+        command.args(["/C", "echo 1234567890"]);
+        assert!(capture_command(command, Duration::from_secs(5), 4).is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn bounded_command_capture_terminates_a_stalled_process() {
+        let mut command = Command::new("powershell.exe");
+        command.args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Start-Sleep -Seconds 15",
+        ]);
+        let started = Instant::now();
+        let error = capture_command(command, Duration::from_millis(350), 4096).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert!(started.elapsed() < Duration::from_secs(8));
     }
 }

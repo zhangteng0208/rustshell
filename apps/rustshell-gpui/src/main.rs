@@ -4,10 +4,12 @@ mod commands;
 mod cursor;
 mod design;
 mod directory;
+mod docker;
 mod panes;
 mod remote;
 mod ssh;
 mod starship;
+mod terminal_input;
 mod terminal_view;
 mod text_input;
 mod updater;
@@ -34,19 +36,21 @@ use rustshell_settings::{
 };
 use rustshell_term_core::Terminal;
 
-use crate::commands::CommandPanel;
+use crate::commands::{CommandPanel, printable_command_text};
 use crate::cursor::CursorBlinkState;
 use crate::design::{
     CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CHROME_GLYPH_SIZE, CONTROL_OUTLINE, FONT_DISPLAY,
     HAIRLINE_ON_DARK, ON_PRIMARY, ON_PRIMARY_MUTE, chrome_close_glyph, chrome_control,
 };
 use crate::directory::DirectoryMenu;
+use crate::docker::DockerPanel;
 use crate::panes::{
     Axis, KEYBOARD_RESIZE_STEP, PaneId, PaneShortcut, SplitId, Workspace, pane_shortcut,
 };
 use crate::remote::RemoteContext;
 use crate::ssh::{SshKeyAction, SshPanel};
 use crate::starship::{ProbeOutcome, StarshipManager};
+use crate::terminal_input::{TerminalCaret, TerminalIme};
 use crate::terminal_view::{
     GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_pane_grid,
     packed_color, paste_bytes, shape_frame,
@@ -78,6 +82,9 @@ impl gpui::AssetSource for EmbeddedAssets {
             )))),
             "icons/config.svg" => Ok(Some(Cow::Borrowed(include_bytes!(
                 "../../../assets/icons/config.svg"
+            )))),
+            "icons/folder.svg" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../../../assets/icons/folder.svg"
             )))),
             "icons/update.svg" => Ok(Some(Cow::Borrowed(include_bytes!(
                 "../../../assets/icons/update.svg"
@@ -293,6 +300,18 @@ impl TitlebarHint {
                 "管理已保存的服务器，或点击一条连接在右侧窗格登录".to_owned()
             } else {
                 "添加密码或密钥连接；登录后文件目录会显示远程文件".to_owned()
+            },
+            shortcut: None,
+        }
+    }
+
+    fn docker_menu(open: bool) -> Self {
+        Self {
+            title: "Docker 镜像".to_owned(),
+            detail: if open {
+                "收起当前终端的镜像列表；点击其他位置或按 Esc 也可以关闭".to_owned()
+            } else {
+                "查看当前终端主机的镜像：本地窗格读取本机，SSH 窗格读取服务器".to_owned()
             },
             shortcut: None,
         }
@@ -829,6 +848,8 @@ struct Root {
     command_panel: CommandPanel,
     directory_menu: DirectoryMenu,
     ssh_panel: SshPanel,
+    docker_panel: DockerPanel,
+    terminal_ime: TerminalIme,
 }
 
 impl Root {
@@ -874,6 +895,7 @@ impl Root {
         let config_watcher = ConfigWatcher::new(startup.config_path.clone(), startup.config_bytes);
         let command_panel = CommandPanel::new(&startup.config_path);
         let ssh_panel = SshPanel::new(&startup.config_path);
+        let docker_panel = DockerPanel::new();
         let root = Self {
             settings: startup.settings,
             settings_path: startup.config_path,
@@ -898,6 +920,8 @@ impl Root {
             command_panel,
             directory_menu: DirectoryMenu::new(),
             ssh_panel,
+            docker_panel,
+            terminal_ime: TerminalIme::default(),
         };
         if has_live_event_stream {
             let task = cx.spawn(async move |this, cx| {
@@ -928,6 +952,9 @@ impl Root {
                     let terminal_visible = true;
                     let window_active = native_window_is_active(root.window_hwnd);
                     let mut changed = false;
+                    if !window_active {
+                        changed |= root.cancel_terminal_composition("window_inactive");
+                    }
                     for pane in &mut root.panes {
                         changed |= pane.cursor_blink.refresh(
                             blink_enabled,
@@ -961,6 +988,9 @@ impl Root {
                         cx.notify();
                     }
                     if root.poll_directory_menu() {
+                        cx.notify();
+                    }
+                    if root.poll_docker_menu() {
                         cx.notify();
                     }
                 });
@@ -1111,12 +1141,14 @@ impl Root {
     }
 
     fn focus_pane(&mut self, pane: PaneId) -> bool {
+        self.cancel_terminal_composition("pane_focus");
         let changed = self.workspace.focus(pane);
         if let Some(view) = self.panes.iter_mut().find(|view| view.id == pane) {
             view.cursor_blink.wake();
         }
         if changed {
             self.close_directory_menu();
+            self.close_docker_panel();
             eprintln!(
                 "[rustshell:gpui:event] pane_focus pane={pane} total={}",
                 self.panes.len()
@@ -1196,6 +1228,7 @@ impl Root {
     ) {
         self.close_directory_menu();
         self.close_ssh_panel();
+        self.close_docker_panel();
         match command {
             PaneShortcut::New(axis) => {
                 if self.split_active(axis) {
@@ -1523,6 +1556,7 @@ impl Root {
     fn open_config_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.close_directory_menu();
         self.close_ssh_panel();
+        self.close_docker_panel();
         self.command_panel.leave_editor();
         #[cfg(target_os = "windows")]
         let launched = std::process::Command::new("notepad.exe")
@@ -1552,6 +1586,7 @@ impl Root {
     }
 
     fn minimize_from_titlebar(&mut self, window: &mut Window) {
+        self.cancel_terminal_composition("minimize");
         eprintln!("[rustshell:gpui:event] window control=minimize");
         window.minimize_window();
     }
@@ -1600,6 +1635,7 @@ impl Root {
     }
 
     fn paste_clipboard(&mut self, cx: &mut Context<Self>) {
+        self.cancel_terminal_composition("paste");
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
             return;
         };
@@ -1629,6 +1665,7 @@ impl Root {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
+        self.cancel_terminal_composition("key");
         let key = keystroke.key.to_ascii_lowercase();
         let character = keystroke.key_char.clone();
         let ctrl = keystroke.modifiers.control;
@@ -1638,6 +1675,16 @@ impl Root {
             SshKeyAction::Handled => return true,
             SshKeyAction::Input => return false,
             SshKeyAction::Continue => {}
+        }
+        if self.docker_panel.is_open()
+            && key == "escape"
+            && !ctrl
+            && !alt
+            && !keystroke.modifiers.platform
+        {
+            self.close_docker_panel();
+            cx.notify();
+            return true;
         }
         if is_settings_chord(
             &keystroke.key,
@@ -1705,6 +1752,16 @@ impl Root {
             cx.notify();
             return true;
         }
+        // Plain text belongs to the native character/IME pipeline. Returning
+        // false lets TranslateMessage deliver WM_CHAR or start composition;
+        // EntityInputHandler writes only the committed text to the PTY.
+        if !ctrl
+            && !alt
+            && !keystroke.modifiers.platform
+            && printable_command_text(&key, character.as_deref()).is_some()
+        {
+            return false;
+        }
         let chord = KeyChord {
             key,
             key_char: character,
@@ -1727,6 +1784,7 @@ impl Root {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.cancel_terminal_composition("mouse");
         // Clicks that bubble to the terminal/titlebar leave the library
         // composer. The drawer's own controls stop propagation first.
         if self.directory_menu.has_context_menu() {
@@ -1734,6 +1792,7 @@ impl Root {
         }
         self.close_directory_menu();
         self.close_ssh_panel();
+        self.close_docker_panel();
         self.command_panel.leave_editor();
         if event.button == MouseButton::Right && self.settings.terminal.right_click_paste {
             self.focus_handle.focus(window);
@@ -1854,6 +1913,9 @@ impl Root {
             || self
                 .ssh_panel
                 .contains_point(x, y, f32::from(viewport.width), content_height)
+            || self
+                .docker_panel
+                .contains_point(x, y, f32::from(viewport.width), content_height)
         {
             return;
         }
@@ -1932,7 +1994,20 @@ impl Render for Root {
             let pane_height = placement.rect.height * content_height;
             let geometry = self.resize_pane(index, pane_width, pane_height, cx);
             let pane = &self.panes[index];
+            let active = pane.id == self.workspace.active();
             let snapshot = pane.terminal.snapshot();
+            if active && pane.exit_status.is_none() {
+                let caret = snapshot.cursor.as_ref().map(|cursor| TerminalCaret {
+                    x: left + geometry.padding + cursor.column as f32 * geometry.cell_width,
+                    y: TITLE_BAR_HEIGHT
+                        + config_banner_height
+                        + top
+                        + geometry.padding
+                        + cursor.row as f32 * geometry.line_height,
+                    height: geometry.line_height,
+                });
+                self.terminal_ime.set_caret(caret);
+            }
             let shaped = shape_frame(&snapshot, &theme);
             let mut screen = div()
                 .flex()
@@ -1978,7 +2053,6 @@ impl Render for Root {
                 }
                 screen = screen.child(line);
             }
-            let active = pane.id == self.workspace.active();
             let cursor_layer: Option<AnyElement> = snapshot
                 .cursor
                 .as_ref()
@@ -2020,6 +2094,30 @@ impl Render for Root {
                         }
                     }
                 });
+            let composition_layer: Option<AnyElement> =
+                snapshot.cursor.as_ref().and_then(|cursor| {
+                    let preview = self.terminal_ime.composition_for_pane(pane.id)?;
+                    let x = geometry.padding + cursor.column as f32 * geometry.cell_width;
+                    let y = geometry.padding + cursor.row as f32 * geometry.line_height;
+                    Some(
+                        div()
+                            .absolute()
+                            .left(px(x))
+                            .top(px(y))
+                            .h(px(geometry.line_height))
+                            .flex()
+                            .items_center()
+                            .bg(rgb(packed_color(theme.background)))
+                            .text_color(rgb(packed_color(theme.foreground)))
+                            .font_family(family.clone())
+                            .text_size(px(size))
+                            .line_height(px(geometry.line_height))
+                            .whitespace_nowrap()
+                            .underline()
+                            .child(preview.to_owned())
+                            .into_any_element(),
+                    )
+                });
             let pane_element = div()
                 .id(("terminal-pane", pane.id as usize))
                 .absolute()
@@ -2033,6 +2131,7 @@ impl Render for Root {
                     | u32::from(background.b)))
                 .child(screen)
                 .children(cursor_layer)
+                .children(composition_layer)
                 .when(self.workspace.zoomed() == Some(pane.id), |element| {
                     element.border_1().border_color(rgb(CANVAS_COOL))
                 })
@@ -2400,10 +2499,18 @@ impl Render for Root {
         let directory_context = self.directory_menu.render_context(width, cx);
         let ssh_trigger = self.ssh_panel.render_trigger(cx);
         let ssh_menu = self.ssh_panel.render_panel(width, content_height, cx);
+        let docker_trigger = self.docker_panel.render_trigger(cx);
+        let docker_menu = self.docker_panel.render_panel(width, content_height, cx);
         workspace = workspace.child(directory_trigger);
         workspace = workspace.child(ssh_trigger);
+        if let Some(docker_trigger) = docker_trigger {
+            workspace = workspace.child(docker_trigger);
+        }
         if let Some(ssh_menu) = ssh_menu {
             workspace = workspace.child(ssh_menu);
+        }
+        if let Some(docker_menu) = docker_menu {
+            workspace = workspace.child(docker_menu);
         }
         if let Some(directory_menu) = directory_menu {
             workspace = workspace.child(directory_menu);
@@ -2536,6 +2643,26 @@ mod tests {
         assert_eq!(source.matches("<circle ").count(), 3);
         assert!(!source.contains("<text"));
         assert!(EmbeddedAssets.load("icons/missing.svg").unwrap().is_none());
+    }
+
+    #[test]
+    fn folder_icon_is_an_embedded_outline_glyph() {
+        let path = "icons/folder.svg";
+        let embedded = EmbeddedAssets.load(path).unwrap().unwrap();
+        let source = std::str::from_utf8(&embedded).unwrap();
+        assert_eq!(
+            embedded.as_ref(),
+            include_bytes!("../../../assets/icons/folder.svg").as_slice()
+        );
+        assert!(source.contains("viewBox=\"0 0 24 24\""));
+        assert!(source.contains("fill=\"none\""));
+        assert!(source.contains("stroke=\"#ffffff\""));
+        assert!(source.contains("stroke-width=\"1.8\""));
+        assert!(source.contains("stroke-linecap=\"round\""));
+        assert!(source.contains("stroke-linejoin=\"round\""));
+        assert_eq!(source.matches("<path ").count(), 1);
+        assert!(!source.contains("<text"));
+        assert!(!source.contains("<image"));
     }
 
     #[test]

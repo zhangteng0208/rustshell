@@ -30,7 +30,7 @@ use crate::{
     remote::{self, RemoteContext},
 };
 
-const MENU_TOP: f32 = TOGGLE_TOP + (CHROME_CONTROL_SIZE + 8.0) * 3.0;
+const MENU_TOP: f32 = TOGGLE_TOP + (CHROME_CONTROL_SIZE + 8.0) * 4.0;
 const MENU_WIDTH: f32 = 372.0;
 const MENU_MAX_HEIGHT: f32 = 452.0;
 const MENU_ERROR_HEIGHT: f32 = 204.0;
@@ -1477,7 +1477,7 @@ fn fit_name(name: &str, max_units: usize) -> String {
 }
 
 /// Keep the beginning and (more importantly) the tail of a long path.
-fn fit_middle(path: &str, max_units: usize) -> String {
+pub(crate) fn fit_middle(path: &str, max_units: usize) -> String {
     if text_units(path) <= max_units {
         return path.to_owned();
     }

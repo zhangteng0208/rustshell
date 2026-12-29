@@ -193,36 +193,65 @@ pub(crate) fn chrome_ssh_glyph() -> gpui::Div {
         )
 }
 
-/// Filled folder silhouette used by the directory-tree trigger and rows.
-/// The colour is parameterised so the same silhouette can be white in chrome
-/// and orange for the tree's current-directory anchor.
-pub(crate) fn chrome_folder_glyph(color: u32) -> gpui::Div {
+/// Monochrome container-whale mark for the Docker trigger and image rows.
+/// The cargo boxes and hull are vectors, matching the nearby SSH glyph.
+pub(crate) fn chrome_docker_glyph(color: u32) -> gpui::Div {
     use gpui::{div, prelude::*, px, rgb};
 
+    let block = |left: f32, top: f32| {
+        div()
+            .absolute()
+            .left(px(left))
+            .top(px(top))
+            .w(px(3.0))
+            .h(px(2.6))
+            .rounded(px(0.4))
+            .bg(rgb(color))
+    };
     div()
         .relative()
-        .w(px(16.0))
-        .h(px(13.0))
+        .w(px(18.0))
+        .h(px(15.0))
+        .child(block(11.1, 0.8))
+        .child(block(3.1, 4.4))
+        .child(block(7.1, 4.4))
+        .child(block(11.1, 4.4))
+        .child(block(3.1, 7.7))
+        .child(block(7.1, 7.7))
+        .child(block(11.1, 7.7))
         .child(
             div()
                 .absolute()
-                .top(px(0.0))
-                .left(px(1.0))
-                .w(px(7.0))
+                .left(px(0.6))
+                .top(px(10.8))
+                .w(px(16.5))
+                .h(px(3.8))
+                .rounded(px(1.9))
+                .bg(rgb(color)),
+        )
+        .child(
+            div()
+                .absolute()
+                .left(px(15.6))
+                .top(px(7.8))
+                .w(px(2.0))
                 .h(px(4.0))
-                .rounded_t(px(1.5))
+                .rounded(px(1.0))
                 .bg(rgb(color)),
         )
-        .child(
-            div()
-                .absolute()
-                .top(px(2.5))
-                .left(px(0.0))
-                .w(px(16.0))
-                .h(px(10.5))
-                .rounded(px(1.5))
-                .bg(rgb(color)),
-        )
+}
+
+/// Thin outlined folder shared by the directory trigger, tree rows, and
+/// directory actions. Its rounded stroke matches the settings and update
+/// icons; the colour stays parameterised for white or orange treatment.
+pub(crate) fn chrome_folder_glyph(color: u32) -> impl gpui::IntoElement {
+    use gpui::{prelude::*, px, rgb, svg};
+
+    svg()
+        .path("icons/folder.svg")
+        .w(px(18.0))
+        .h(px(18.0))
+        .text_color(rgb(color))
 }
 
 /// White plus drawn with the same thin, hard-edged strokes as the native

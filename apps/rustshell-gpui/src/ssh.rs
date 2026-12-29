@@ -22,7 +22,7 @@ use crate::{
     remote::{self, SshCredential},
 };
 
-const SSH_TOP: f32 = TOGGLE_TOP + (CHROME_CONTROL_SIZE + 8.0) * 3.0;
+const SSH_TOP: f32 = TOGGLE_TOP + (CHROME_CONTROL_SIZE + 8.0) * 4.0;
 const PANEL_WIDTH: f32 = 396.0;
 const PANEL_MAX_HEIGHT: f32 = 548.0;
 const PANEL_BOTTOM_GAP: f32 = 16.0;
@@ -1528,10 +1528,12 @@ fn render_footer_button(
 
 impl Root {
     pub(crate) fn toggle_ssh_panel(&mut self, cx: &mut Context<Self>) {
+        self.cancel_terminal_composition("ssh_menu");
         if self.ssh_panel.close() {
             eprintln!("[rustshell:gpui:event] ssh_menu toggled open=false");
         } else {
             self.close_directory_menu();
+            self.close_docker_panel();
             self.command_panel.leave_editor();
             self.ssh_panel.open();
             eprintln!("[rustshell:gpui:event] ssh_menu toggled open=true");
@@ -1546,6 +1548,7 @@ impl Root {
     }
 
     pub(crate) fn start_new_ssh_form(&mut self, cx: &mut Context<Self>) {
+        self.cancel_terminal_composition("ssh_form");
         self.ssh_panel.start_new();
         cx.notify();
     }
@@ -1591,6 +1594,7 @@ impl Root {
         cx: &mut Context<Self>,
     ) {
         let (width, height) = self.ssh_panel.metrics(viewport_width, content_height);
+        self.cancel_terminal_composition("ssh_form");
         if self
             .ssh_panel
             .show_paste_menu(field, cursor_x, cursor_y, width, height, viewport_width)
@@ -1777,7 +1781,9 @@ impl EntityInputHandler for Root {
         _window: &mut Window,
         _cx: &mut Context<Self>,
     ) -> Option<String> {
-        let form = self.ssh_panel.form.as_ref()?;
+        let Some(form) = self.ssh_panel.form.as_ref() else {
+            return self.terminal_ime.text_for_range(range, adjusted_range);
+        };
         let units: Vec<u16> = form.value(form.focus).encode_utf16().collect();
         if range.start > range.end || range.end > units.len() {
             return None;
@@ -1792,8 +1798,18 @@ impl EntityInputHandler for Root {
         _window: &mut Window,
         _cx: &mut Context<Self>,
     ) -> Option<UTF16Selection> {
-        let form = self.ssh_panel.form.as_ref()?;
-        let end = form.value(form.focus).encode_utf16().count();
+        if let Some(form) = self.ssh_panel.form.as_ref() {
+            let end = form.value(form.focus).encode_utf16().count();
+            return Some(UTF16Selection {
+                range: end..end,
+                reversed: false,
+            });
+        }
+        self.active_pane().pty.as_ref()?;
+        let end = self
+            .terminal_ime
+            .marked_range_utf16()
+            .map_or(0, |range| range.end);
         Some(UTF16Selection {
             range: end..end,
             reversed: false,
@@ -1805,13 +1821,21 @@ impl EntityInputHandler for Root {
         _window: &mut Window,
         _cx: &mut Context<Self>,
     ) -> Option<Range<usize>> {
-        self.ssh_panel.form.as_ref()?.composition_range_utf16()
+        if let Some(form) = self.ssh_panel.form.as_ref() {
+            form.composition_range_utf16()
+        } else {
+            self.terminal_ime.marked_range_utf16()
+        }
     }
 
     fn unmark_text(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(form) = self.ssh_panel.form.as_mut()
-            && form.composition.take().is_some()
-        {
+        if self.ssh_panel.form.is_some() {
+            if let Some(form) = self.ssh_panel.form.as_mut()
+                && form.composition.take().is_some()
+            {
+                cx.notify();
+            }
+        } else if self.cancel_terminal_composition("unmark") {
             cx.notify();
         }
     }
@@ -1824,6 +1848,24 @@ impl EntityInputHandler for Root {
         cx: &mut Context<Self>,
     ) {
         let Some(form) = self.ssh_panel.form.as_mut() else {
+            let pane = self.workspace.active();
+            let (text, from_composition) = self.terminal_ime.finish(pane, text);
+            if text.is_empty() {
+                if from_composition {
+                    eprintln!(
+                        "[rustshell:gpui:event] terminal_ime cancelled pane={pane} reason=empty_commit"
+                    );
+                }
+                cx.notify();
+                return;
+            }
+            let chars = text.chars().count();
+            let bytes = text.len();
+            let written = self.write_pty(text.as_bytes());
+            eprintln!(
+                "[rustshell:gpui:event] terminal_text committed pane={pane} chars={chars} bytes={bytes} from_composition={from_composition} written={written}"
+            );
+            cx.notify();
             return;
         };
         let field = form.focus;
@@ -1857,6 +1899,18 @@ impl EntityInputHandler for Root {
         cx: &mut Context<Self>,
     ) {
         let Some(form) = self.ssh_panel.form.as_mut() else {
+            let pane = self.workspace.active();
+            if let Some(chars) = self.terminal_ime.set_composition(pane, new_text) {
+                eprintln!(
+                    "[rustshell:gpui:event] terminal_ime composition pane={pane} chars={chars} utf16={}",
+                    new_text.encode_utf16().count()
+                );
+            } else {
+                eprintln!(
+                    "[rustshell:gpui:event] terminal_ime cancelled pane={pane} reason=empty_preedit"
+                );
+            }
+            cx.notify();
             return;
         };
         let field = form.focus;
@@ -1881,29 +1935,38 @@ impl EntityInputHandler for Root {
         window: &mut Window,
         _cx: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
-        let form = self.ssh_panel.form.as_ref()?;
-        let row = match form.focus {
-            SshField::Name => 0.0,
-            SshField::Host | SshField::Port => 1.0,
-            SshField::Username => 2.0,
-            SshField::Password | SshField::KeyPath => 4.0,
-            SshField::Passphrase => 5.0,
-        };
-        let viewport_width = f32::from(window.viewport_size().width);
-        let panel_left = viewport_width - TOGGLE_RIGHT - PANEL_WIDTH;
-        let prefix = form
-            .value(form.focus)
-            .encode_utf16()
-            .take(range_utf16.start)
-            .count()
-            .min(44) as f32;
-        let x = element_bounds.left() + px(panel_left + 24.0 + prefix * 6.8);
-        let y = element_bounds.top()
-            + px(self.chrome_height() + SSH_TOP + 62.0 + 12.0 + row * 61.0 + 18.0);
-        Some(Bounds::from_corners(
-            point(x, y),
-            point(x + px(1.0), y + px(16.0)),
-        ))
+        if let Some(form) = self.ssh_panel.form.as_ref() {
+            let row = match form.focus {
+                SshField::Name => 0.0,
+                SshField::Host | SshField::Port => 1.0,
+                SshField::Username => 2.0,
+                SshField::Password | SshField::KeyPath => 4.0,
+                SshField::Passphrase => 5.0,
+            };
+            let viewport_width = f32::from(window.viewport_size().width);
+            let panel_left = viewport_width - TOGGLE_RIGHT - PANEL_WIDTH;
+            let prefix = form
+                .value(form.focus)
+                .encode_utf16()
+                .take(range_utf16.start)
+                .count()
+                .min(44) as f32;
+            let x = element_bounds.left() + px(panel_left + 24.0 + prefix * 6.8);
+            let y = element_bounds.top()
+                + px(self.chrome_height() + SSH_TOP + 62.0 + 12.0 + row * 61.0 + 18.0);
+            Some(Bounds::from_corners(
+                point(x, y),
+                point(x + px(1.0), y + px(16.0)),
+            ))
+        } else {
+            let caret = self.terminal_ime.caret()?;
+            let x = element_bounds.left() + px(caret.x);
+            let y = element_bounds.top() + px(caret.y);
+            Some(Bounds::from_corners(
+                point(x, y),
+                point(x + px(1.0), y + px(caret.height)),
+            ))
+        }
     }
 
     fn character_index_for_point(
