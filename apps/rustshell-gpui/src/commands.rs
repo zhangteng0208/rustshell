@@ -24,7 +24,7 @@ use crate::{
         NIGHT_CONTROL_ACTIVE, ON_PRIMARY, TEXT_MUTED_ON_DARK, chrome_close_glyph, chrome_control,
         chrome_delete_glyph, chrome_plus_glyph, chrome_terminal_glyph,
     },
-    paste_bytes,
+    paste_bytes, session_sidebar_width,
 };
 
 /// The full drawer width at ordinary window sizes.
@@ -169,9 +169,14 @@ impl CommandPanel {
         }
     }
 
-    pub(crate) fn sidebar_width(&self, viewport_width: f32) -> f32 {
+    pub(crate) fn sidebar_width(&self, viewport_width: f32, session_sidebar_open: bool) -> f32 {
         if self.open {
-            COMMAND_SIDEBAR_WIDTH.min((viewport_width - MIN_WORKSPACE_WIDTH).max(0.0))
+            COMMAND_SIDEBAR_WIDTH.min(
+                (viewport_width
+                    - session_sidebar_width(viewport_width, session_sidebar_open)
+                    - MIN_WORKSPACE_WIDTH)
+                    .max(0.0),
+            )
         } else {
             0.0
         }
@@ -564,9 +569,14 @@ impl CommandPanel {
 
     /// Draw the entire right-hand column. Terminal rows are resized by Root
     /// from the reduced workspace width, never hidden beneath this drawer.
-    pub(crate) fn render_sidebar(&self, viewport_width: f32, cx: &mut Context<Root>) -> AnyElement {
+    pub(crate) fn render_sidebar(
+        &self,
+        viewport_width: f32,
+        session_sidebar_open: bool,
+        cx: &mut Context<Root>,
+    ) -> AnyElement {
         let count = self.library.commands().len();
-        let width = self.sidebar_width(viewport_width);
+        let width = self.sidebar_width(viewport_width, session_sidebar_open);
         let header = div()
             .flex()
             .flex_row()
@@ -1036,7 +1046,12 @@ pub(crate) fn printable_command_text(key: &str, character: Option<&str>) -> Opti
 
 impl Root {
     pub(crate) fn workspace_width(&self, viewport_width: f32) -> f32 {
-        (viewport_width - self.command_panel.sidebar_width(viewport_width)).max(1.0)
+        (viewport_width
+            - session_sidebar_width(viewport_width, self.session_sidebar_open)
+            - self
+                .command_panel
+                .sidebar_width(viewport_width, self.session_sidebar_open))
+        .max(1.0)
     }
 
     pub(crate) fn poll_directory_menu(&mut self) -> bool {
@@ -1309,8 +1324,9 @@ impl Root {
         };
         let chars = command.chars().count();
         let index = self.active_index();
-        let pane_id = self.panes[index].id;
-        let bracketed = self.panes[index].terminal.bracketed_paste();
+        let tab = self.tabs.active();
+        let pane_id = tab.panes[index].id;
+        let bracketed = tab.panes[index].terminal.bracketed_paste();
         let input = paste_bytes(&command, bracketed);
         let written = self.write_pty(&input);
         if written {
@@ -1318,7 +1334,7 @@ impl Root {
                 .set_feedback("已填入 · 按 Enter 执行", false);
         } else {
             self.command_panel.set_feedback(
-                if self.panes[index].exit_status.is_some() {
+                if self.tabs.active().panes[index].exit_status.is_some() {
                     "当前终端已结束 · 未填入"
                 } else {
                     "未填入 · 当前终端未接受输入"
@@ -1447,6 +1463,24 @@ mod tests {
         let path = directory.path().join("commands.json");
         let library = CommandLibrary::load(&path).unwrap();
         CommandPanel::with_library(library, path, None)
+    }
+
+    #[test]
+    fn drawer_shrinks_around_the_session_rail_without_hiding_the_terminal() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut panel = panel_at(&directory);
+        assert_eq!(panel.sidebar_width(1120.0, true), 0.0);
+        assert!(panel.toggle());
+        assert_eq!(panel.sidebar_width(1120.0, true), COMMAND_SIDEBAR_WIDTH);
+        assert_eq!(panel.sidebar_width(600.0, true), 168.0);
+        assert_eq!(panel.sidebar_width(464.0, true), 32.0);
+        assert_eq!(panel.sidebar_width(400.0, true), 0.0);
+        // Hiding the session rail returns its space to the drawer first, then
+        // to the terminal, without closing the drawer or its draft.
+        assert_eq!(panel.sidebar_width(1120.0, false), COMMAND_SIDEBAR_WIDTH);
+        assert_eq!(panel.sidebar_width(600.0, false), COMMAND_SIDEBAR_WIDTH);
+        assert_eq!(panel.sidebar_width(464.0, false), 224.0);
+        assert_eq!(panel.sidebar_width(400.0, false), 160.0);
     }
 
     #[test]

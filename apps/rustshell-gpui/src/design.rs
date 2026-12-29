@@ -23,8 +23,8 @@ pub const TEXT_MUTED_ON_DARK: u32 = 0xb8b8c4;
 pub const FONT_DISPLAY: &str = "Inter";
 pub const FONT_MONO: &str = "JetBrains Mono";
 
-/// Edge length of every circular action in the top-right chrome: settings,
-/// update, the command-library toggle and the three window buttons.
+/// Edge length of every circular chrome action: the session-sidebar toggle
+/// and the top-right settings, update, command-library and window controls.
 pub const CHROME_CONTROL_SIZE: f32 = 34.0;
 /// Shared glyph box for the vector icons inside those controls.
 pub const CHROME_GLYPH_SIZE: f32 = 16.0;
@@ -76,6 +76,33 @@ pub(crate) fn chrome_close_glyph() -> gpui::Div {
         .font_weight(gpui::FontWeight::NORMAL)
         .text_color(rgb(ON_PRIMARY))
         .child("×")
+}
+
+/// Monochrome sidebar outline for the title-bar toggle. The filled left rail
+/// shows an expanded sidebar; an unfilled rail shows it is collapsed.
+pub(crate) fn chrome_sidebar_glyph(open: bool) -> gpui::Div {
+    use gpui::{div, prelude::*, px, rgb};
+
+    div()
+        .relative()
+        .w(px(16.0))
+        .h(px(14.0))
+        .rounded(px(2.0))
+        .border_1()
+        .border_color(rgb(ON_PRIMARY))
+        .child(
+            div()
+                .absolute()
+                .top(px(2.0))
+                .left(px(2.0))
+                .w(px(4.0))
+                .h(px(8.0))
+                .rounded(px(1.0))
+                .when(open, |rail| rail.bg(rgb(ON_PRIMARY)))
+                .when(!open, |rail| {
+                    rail.border_1().border_color(rgb(CONTROL_OUTLINE))
+                }),
+        )
 }
 
 /// The white terminal-prompt mark that identifies the collapsed command

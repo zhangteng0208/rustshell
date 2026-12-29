@@ -69,149 +69,6 @@ impl SshField {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn key_mode_moves_focus_into_visible_fields_and_tab_wraps() {
-        let mut form = SshForm::new();
-        assert_eq!(form.focus, SshField::Host);
-        form.focus = SshField::Password;
-        form.set_key_mode(true);
-        assert_eq!(form.focus, SshField::KeyPath);
-        form.next_field(false);
-        assert_eq!(form.focus, SshField::Passphrase);
-        form.next_field(false);
-        assert_eq!(form.focus, SshField::Name);
-        form.next_field(true);
-        assert_eq!(form.focus, SshField::Passphrase);
-        form.set_key_mode(false);
-        assert_eq!(form.focus, SshField::Password);
-    }
-
-    #[test]
-    fn form_rejects_control_text_without_changing_entered_value() {
-        let mut form = SshForm::new();
-        form.focus = SshField::Name;
-        assert!(form.append("本地"));
-        assert!(!form.append("line\r\nbreak"));
-        assert!(!form.append(""));
-        assert_eq!(form.value(SshField::Name), "本地");
-        assert!(form.backspace());
-        assert_eq!(form.value(SshField::Name), "本");
-        assert!(form.backspace());
-        assert_eq!(form.value(SshField::Name), "");
-        assert!(!form.backspace());
-    }
-
-    #[test]
-    fn composition_previews_and_commits_unicode_without_leaking_pending_input() {
-        let mut form = SshForm::new();
-        form.focus = SshField::Name;
-        assert!(form.append("现有"));
-        assert!(form.set_composition("sheng'chan"));
-        assert_eq!(form.value(SshField::Name), "现有sheng'chan");
-        assert_eq!(form.composition_range_utf16(), Some(2..12));
-
-        assert!(form.set_composition("生产"));
-        assert_eq!(form.value(SshField::Name), "现有生产");
-        assert_eq!(form.composition_range_utf16(), Some(2..4));
-        assert_eq!(form.commit_composition("生产"), Ok(2));
-        assert_eq!(form.value(SshField::Name), "现有生产");
-        assert_eq!(form.composition_range_utf16(), None);
-
-        assert!(form.set_composition("huan"));
-        assert_eq!(form.commit_composition(""), Ok(0));
-        assert_eq!(form.value(SshField::Name), "现有生产");
-
-        assert!(form.set_composition("ce'shi"));
-        form.discard_composition();
-        assert_eq!(form.value(SshField::Name), "现有生产");
-
-        assert!(form.set_composition("ce'shi"));
-        form.set_key_mode(true);
-        assert_eq!(form.value(SshField::Name), "现有生产");
-        assert_eq!(form.composition_range_utf16(), None);
-    }
-
-    #[test]
-    fn composition_never_publishes_invalid_text_or_exceeds_field_limit() {
-        let mut form = SshForm::new();
-        form.focus = SshField::Name;
-        assert!(form.append("ab"));
-        assert!(!form.set_composition("bad\nime"));
-        assert_eq!(form.value(SshField::Name), "ab");
-        let excess = "字".repeat(SshField::Name.max_chars());
-        assert!(!form.set_composition(&excess));
-        assert_eq!(form.value(SshField::Name), "ab");
-        assert_eq!(form.composition_range_utf16(), None);
-        assert!(form.commit_composition("字").is_ok());
-        assert_eq!(form.value(SshField::Name), "ab字");
-        assert!(form.commit_composition("\r\n").is_err());
-        assert_eq!(form.value(SshField::Name), "ab字");
-    }
-
-    #[test]
-    fn paste_accepts_trailing_line_endings_and_preserves_spaces() {
-        let mut form = SshForm::new();
-        form.focus = SshField::Name;
-        assert_eq!(form.paste("生产服务器\r\n"), Ok(5));
-        assert_eq!(form.value(SshField::Name), "生产服务器");
-
-        form.focus = SshField::Password;
-        let password = " p@ss word!# ";
-        assert_eq!(form.paste(&format!("{password}\r\n")), Ok(password.len()));
-        assert_eq!(form.value(SshField::Password), password);
-    }
-
-    #[test]
-    fn paste_rejects_empty_multiline_and_oversized_text_without_changes() {
-        let mut form = SshForm::new();
-        form.paste("example.com").unwrap();
-        let original = form.value(SshField::Host).to_owned();
-        for invalid in [
-            "",
-            "\r\n",
-            "example.com\nother",
-            "example.com\t",
-            "bad\0host",
-        ] {
-            assert!(form.paste(invalid).is_err());
-            assert_eq!(form.value(SshField::Host), original);
-        }
-        assert!(form.paste(&"a".repeat(SshField::Host.max_chars())).is_err());
-        assert_eq!(form.value(SshField::Host), original);
-        form.focus = SshField::Port;
-        assert_eq!(form.paste("22\r\n"), Ok(2));
-        assert!(form.paste("222").is_err());
-        assert_eq!(form.value(SshField::Port), "2222");
-    }
-
-    #[test]
-    fn paste_menu_follows_the_field_and_stays_inside_the_panel() {
-        let mut panel = SshPanel::new(Path::new("unused.toml"));
-        assert!(!panel.show_paste_menu(SshField::Host, 850.0, 390.0, 396.0, 548.0, 1136.0));
-
-        panel.start_new();
-        assert!(panel.show_paste_menu(SshField::Password, 100.0, -500.0, 396.0, 548.0, 1136.0));
-        let menu = panel.paste_menu.as_ref().unwrap();
-        assert_eq!((menu.x, menu.y), (8.0, 8.0));
-        assert_eq!(panel.form.as_ref().unwrap().focus, SshField::Password);
-
-        assert!(panel.show_paste_menu(SshField::Host, 5000.0, 5000.0, 396.0, 548.0, 1136.0));
-        let menu = panel.paste_menu.as_ref().unwrap();
-        assert_eq!((menu.x, menu.y), (256.0, 504.0));
-        assert_eq!(panel.form.as_ref().unwrap().focus, SshField::Host);
-
-        assert!(panel.dismiss_paste_menu());
-        assert!(!panel.dismiss_paste_menu());
-        assert!(panel.show_paste_menu(SshField::KeyPath, 850.0, 390.0, 396.0, 548.0, 1136.0));
-        panel.cancel_form();
-        assert!(panel.paste_menu.is_none());
-    }
-}
-
 #[derive(Debug)]
 struct SshComposition {
     field: SshField,
@@ -1630,7 +1487,7 @@ impl Root {
             cx.notify();
             return;
         };
-        match self.spawn_ssh_pane(credential.clone()) {
+        match self.spawn_ssh_pane(credential.clone(), cx) {
             Ok(pane) => {
                 self.close_ssh_panel();
                 eprintln!(
@@ -1661,7 +1518,7 @@ impl Root {
             credential.id,
             credential.auth_label()
         );
-        match self.spawn_ssh_pane(credential.clone()) {
+        match self.spawn_ssh_pane(credential.clone(), cx) {
             Ok(pane) => {
                 self.close_ssh_panel();
                 eprintln!(
@@ -1848,7 +1705,7 @@ impl EntityInputHandler for Root {
         cx: &mut Context<Self>,
     ) {
         let Some(form) = self.ssh_panel.form.as_mut() else {
-            let pane = self.workspace.active();
+            let pane = self.tabs.active().workspace.active();
             let (text, from_composition) = self.terminal_ime.finish(pane, text);
             if text.is_empty() {
                 if from_composition {
@@ -1899,7 +1756,7 @@ impl EntityInputHandler for Root {
         cx: &mut Context<Self>,
     ) {
         let Some(form) = self.ssh_panel.form.as_mut() else {
-            let pane = self.workspace.active();
+            let pane = self.tabs.active().workspace.active();
             if let Some(chars) = self.terminal_ime.set_composition(pane, new_text) {
                 eprintln!(
                     "[rustshell:gpui:event] terminal_ime composition pane={pane} chars={chars} utf16={}",
@@ -1976,5 +1833,148 @@ impl EntityInputHandler for Root {
         _cx: &mut Context<Self>,
     ) -> Option<usize> {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn key_mode_moves_focus_into_visible_fields_and_tab_wraps() {
+        let mut form = SshForm::new();
+        assert_eq!(form.focus, SshField::Host);
+        form.focus = SshField::Password;
+        form.set_key_mode(true);
+        assert_eq!(form.focus, SshField::KeyPath);
+        form.next_field(false);
+        assert_eq!(form.focus, SshField::Passphrase);
+        form.next_field(false);
+        assert_eq!(form.focus, SshField::Name);
+        form.next_field(true);
+        assert_eq!(form.focus, SshField::Passphrase);
+        form.set_key_mode(false);
+        assert_eq!(form.focus, SshField::Password);
+    }
+
+    #[test]
+    fn form_rejects_control_text_without_changing_entered_value() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert!(form.append("本地"));
+        assert!(!form.append("line\r\nbreak"));
+        assert!(!form.append(""));
+        assert_eq!(form.value(SshField::Name), "本地");
+        assert!(form.backspace());
+        assert_eq!(form.value(SshField::Name), "本");
+        assert!(form.backspace());
+        assert_eq!(form.value(SshField::Name), "");
+        assert!(!form.backspace());
+    }
+
+    #[test]
+    fn composition_previews_and_commits_unicode_without_leaking_pending_input() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert!(form.append("现有"));
+        assert!(form.set_composition("sheng'chan"));
+        assert_eq!(form.value(SshField::Name), "现有sheng'chan");
+        assert_eq!(form.composition_range_utf16(), Some(2..12));
+
+        assert!(form.set_composition("生产"));
+        assert_eq!(form.value(SshField::Name), "现有生产");
+        assert_eq!(form.composition_range_utf16(), Some(2..4));
+        assert_eq!(form.commit_composition("生产"), Ok(2));
+        assert_eq!(form.value(SshField::Name), "现有生产");
+        assert_eq!(form.composition_range_utf16(), None);
+
+        assert!(form.set_composition("huan"));
+        assert_eq!(form.commit_composition(""), Ok(0));
+        assert_eq!(form.value(SshField::Name), "现有生产");
+
+        assert!(form.set_composition("ce'shi"));
+        form.discard_composition();
+        assert_eq!(form.value(SshField::Name), "现有生产");
+
+        assert!(form.set_composition("ce'shi"));
+        form.set_key_mode(true);
+        assert_eq!(form.value(SshField::Name), "现有生产");
+        assert_eq!(form.composition_range_utf16(), None);
+    }
+
+    #[test]
+    fn composition_never_publishes_invalid_text_or_exceeds_field_limit() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert!(form.append("ab"));
+        assert!(!form.set_composition("bad\nime"));
+        assert_eq!(form.value(SshField::Name), "ab");
+        let excess = "字".repeat(SshField::Name.max_chars());
+        assert!(!form.set_composition(&excess));
+        assert_eq!(form.value(SshField::Name), "ab");
+        assert_eq!(form.composition_range_utf16(), None);
+        assert!(form.commit_composition("字").is_ok());
+        assert_eq!(form.value(SshField::Name), "ab字");
+        assert!(form.commit_composition("\r\n").is_err());
+        assert_eq!(form.value(SshField::Name), "ab字");
+    }
+
+    #[test]
+    fn paste_accepts_trailing_line_endings_and_preserves_spaces() {
+        let mut form = SshForm::new();
+        form.focus = SshField::Name;
+        assert_eq!(form.paste("生产服务器\r\n"), Ok(5));
+        assert_eq!(form.value(SshField::Name), "生产服务器");
+
+        form.focus = SshField::Password;
+        let password = " p@ss word!# ";
+        assert_eq!(form.paste(&format!("{password}\r\n")), Ok(password.len()));
+        assert_eq!(form.value(SshField::Password), password);
+    }
+
+    #[test]
+    fn paste_rejects_empty_multiline_and_oversized_text_without_changes() {
+        let mut form = SshForm::new();
+        form.paste("example.com").unwrap();
+        let original = form.value(SshField::Host).to_owned();
+        for invalid in [
+            "",
+            "\r\n",
+            "example.com\nother",
+            "example.com\t",
+            "bad\0host",
+        ] {
+            assert!(form.paste(invalid).is_err());
+            assert_eq!(form.value(SshField::Host), original);
+        }
+        assert!(form.paste(&"a".repeat(SshField::Host.max_chars())).is_err());
+        assert_eq!(form.value(SshField::Host), original);
+        form.focus = SshField::Port;
+        assert_eq!(form.paste("22\r\n"), Ok(2));
+        assert!(form.paste("222").is_err());
+        assert_eq!(form.value(SshField::Port), "2222");
+    }
+
+    #[test]
+    fn paste_menu_follows_the_field_and_stays_inside_the_panel() {
+        let mut panel = SshPanel::new(Path::new("unused.toml"));
+        assert!(!panel.show_paste_menu(SshField::Host, 850.0, 390.0, 396.0, 548.0, 1136.0));
+
+        panel.start_new();
+        assert!(panel.show_paste_menu(SshField::Password, 100.0, -500.0, 396.0, 548.0, 1136.0));
+        let menu = panel.paste_menu.as_ref().unwrap();
+        assert_eq!((menu.x, menu.y), (8.0, 8.0));
+        assert_eq!(panel.form.as_ref().unwrap().focus, SshField::Password);
+
+        assert!(panel.show_paste_menu(SshField::Host, 5000.0, 5000.0, 396.0, 548.0, 1136.0));
+        let menu = panel.paste_menu.as_ref().unwrap();
+        assert_eq!((menu.x, menu.y), (256.0, 504.0));
+        assert_eq!(panel.form.as_ref().unwrap().focus, SshField::Host);
+
+        assert!(panel.dismiss_paste_menu());
+        assert!(!panel.dismiss_paste_menu());
+        assert!(panel.show_paste_menu(SshField::KeyPath, 850.0, 390.0, 396.0, 548.0, 1136.0));
+        panel.cancel_form();
+        assert!(panel.paste_menu.is_none());
     }
 }

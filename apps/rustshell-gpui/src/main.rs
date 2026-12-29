@@ -9,6 +9,7 @@ mod panes;
 mod remote;
 mod ssh;
 mod starship;
+mod tabs;
 mod terminal_input;
 mod terminal_view;
 mod text_input;
@@ -25,8 +26,8 @@ use anyhow::{Context as _, Result, bail};
 use gpui::{
     AnyElement, AnyView, App, AppContext as _, Application, Bounds, ClipboardItem, Context,
     FocusHandle, FontWeight, Keystroke, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    ObjectFit, Render, ScrollDelta, ScrollWheelEvent, Subscription, TitlebarOptions, Window,
-    WindowBounds, WindowOptions, div, img, prelude::*, px, rgb, svg,
+    ObjectFit, Render, ScrollDelta, ScrollHandle, ScrollWheelEvent, Subscription, TitlebarOptions,
+    Window, WindowBounds, WindowOptions, div, img, prelude::*, px, rgb, svg,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use rustshell_pty_windows::{PtyConfig, PtyEvent, PtySession};
@@ -39,8 +40,9 @@ use rustshell_term_core::Terminal;
 use crate::commands::{CommandPanel, printable_command_text};
 use crate::cursor::CursorBlinkState;
 use crate::design::{
-    CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CHROME_GLYPH_SIZE, CONTROL_OUTLINE, FONT_DISPLAY,
-    HAIRLINE_ON_DARK, ON_PRIMARY, ON_PRIMARY_MUTE, chrome_close_glyph, chrome_control,
+    CANVAS_COOL, CANVAS_NIGHT, CANVAS_NIGHT_SOFT, CHROME_GLYPH_SIZE, COMMAND_SURFACE_HOVER,
+    CONTROL_OUTLINE, FONT_DISPLAY, FONT_MONO, HAIRLINE_ON_DARK, ON_PRIMARY, ON_PRIMARY_MUTE,
+    TEXT_MUTED_ON_DARK, chrome_close_glyph, chrome_control, chrome_sidebar_glyph,
 };
 use crate::directory::DirectoryMenu;
 use crate::docker::DockerPanel;
@@ -50,6 +52,7 @@ use crate::panes::{
 use crate::remote::RemoteContext;
 use crate::ssh::{SshKeyAction, SshPanel};
 use crate::starship::{ProbeOutcome, StarshipManager};
+use crate::tabs::TabSet;
 use crate::terminal_input::{TerminalCaret, TerminalIme};
 use crate::terminal_view::{
     GridGeometry, KeyChord, TITLE_BAR_HEIGHT, WheelAccumulator, encode_key, fit_pane_grid,
@@ -69,6 +72,25 @@ const STARTUP_ROWS: usize = 24;
 const BRAND_WORDMARK_HEIGHT: f32 = 27.0;
 const BRAND_SUBTITLE_HEIGHT: f32 = 11.0;
 const BRAND_LOGO_HEIGHT: f32 = BRAND_WORDMARK_HEIGHT + BRAND_SUBTITLE_HEIGHT;
+/// Width of the session rail below the title bar. At narrow window sizes it
+/// yields space before the terminal itself is compressed past its usable size.
+pub(crate) const TAB_SIDEBAR_WIDTH: f32 = 192.0;
+const TAB_SIDEBAR_MIN_WORKSPACE: f32 = 240.0;
+
+pub(crate) fn tab_sidebar_width(viewport_width: f32) -> f32 {
+    let available = (viewport_width - TAB_SIDEBAR_MIN_WORKSPACE).max(0.0);
+    TAB_SIDEBAR_WIDTH.min(available)
+}
+
+/// Space reserved for the session rail. Collapsing it releases the full rail
+/// width to the terminal and to an open command drawer.
+pub(crate) fn session_sidebar_width(viewport_width: f32, open: bool) -> f32 {
+    if open {
+        tab_sidebar_width(viewport_width)
+    } else {
+        0.0
+    }
+}
 
 /// The titlebar mark travels inside the executable so it is available from any
 /// working directory and in a standalone release download.
@@ -300,6 +322,23 @@ impl TitlebarHint {
                 "管理已保存的服务器，或点击一条连接在右侧窗格登录".to_owned()
             } else {
                 "添加密码或密钥连接；登录后文件目录会显示远程文件".to_owned()
+            },
+            shortcut: None,
+        }
+    }
+
+    fn session_sidebar(open: bool) -> Self {
+        Self {
+            title: if open {
+                "收起会话侧栏"
+            } else {
+                "展开会话侧栏"
+            }
+            .to_owned(),
+            detail: if open {
+                "隐藏会话列表，让终端使用更多空间；会话会继续在后台运行".to_owned()
+            } else {
+                "显示会话列表；点击会话即可切换，终端内容保持原样".to_owned()
             },
             shortcut: None,
         }
@@ -824,6 +863,26 @@ struct PaneDrag {
     last_position: f32,
 }
 
+/// A tab is one terminal workspace: local splits stay here, while an SSH
+/// connection always opens in a fresh tab with its own pane.
+struct TerminalTab {
+    id: u64,
+    title: String,
+    workspace: Workspace,
+    panes: Vec<PaneView>,
+}
+
+impl TerminalTab {
+    fn active_pane(&self) -> &PaneView {
+        let active = self
+            .panes
+            .iter()
+            .position(|pane| pane.id == self.workspace.active())
+            .unwrap_or(0);
+        &self.panes[active]
+    }
+}
+
 struct Root {
     settings: Settings,
     settings_path: PathBuf,
@@ -834,8 +893,12 @@ struct Root {
     config_notice_until: Option<Instant>,
     profile_override: Option<String>,
     profile: Profile,
-    workspace: Workspace,
-    panes: Vec<PaneView>,
+    tabs: TabSet<TerminalTab>,
+    next_tab_id: u64,
+    next_local_shell: u32,
+    tab_scroll: ScrollHandle,
+    session_sidebar_open: bool,
+    pty_drain_active: bool,
     pane_drag: Option<PaneDrag>,
     focus_handle: FocusHandle,
     key_interceptor: Option<Subscription>,
@@ -888,6 +951,12 @@ impl Root {
             true,
         );
         let has_live_event_stream = first_pane.events.is_some();
+        let tabs = TabSet::new(TerminalTab {
+            id: 1,
+            title: "Shell 1".to_owned(),
+            workspace,
+            panes: vec![first_pane],
+        });
         let title = format!("{} — RustShell GPUI", startup.profile.name);
         window.set_window_title(&title);
         let focus_handle = cx.focus_handle();
@@ -906,8 +975,12 @@ impl Root {
             config_notice_until: None,
             profile_override: startup.profile_override,
             profile: startup.profile,
-            workspace,
-            panes: vec![first_pane],
+            tabs,
+            next_tab_id: 2,
+            next_local_shell: 2,
+            tab_scroll: ScrollHandle::new(),
+            session_sidebar_open: true,
+            pty_drain_active: false,
             pane_drag: None,
             focus_handle,
             key_interceptor: None,
@@ -923,24 +996,9 @@ impl Root {
             docker_panel,
             terminal_ime: TerminalIme::default(),
         };
+        let mut root = root;
         if has_live_event_stream {
-            let task = cx.spawn(async move |this, cx| {
-                loop {
-                    cx.background_executor()
-                        .timer(Duration::from_millis(8))
-                        .await;
-                    let keep_going = this.update(cx, |root, cx| {
-                        if root.drain_pty() {
-                            cx.notify();
-                        }
-                        root.panes.iter().any(|pane| pane.events.is_some())
-                    });
-                    if !matches!(keep_going, Ok(true)) {
-                        break;
-                    }
-                }
-            });
-            task.detach();
+            root.ensure_pty_drain(cx);
         }
         let caret_timer = cx.spawn(async move |this, cx| {
             loop {
@@ -955,12 +1013,14 @@ impl Root {
                     if !window_active {
                         changed |= root.cancel_terminal_composition("window_inactive");
                     }
-                    for pane in &mut root.panes {
-                        changed |= pane.cursor_blink.refresh(
-                            blink_enabled,
-                            terminal_visible,
-                            window_active,
-                        );
+                    for tab in root.tabs.iter_mut() {
+                        for pane in &mut tab.panes {
+                            changed |= pane.cursor_blink.refresh(
+                                blink_enabled,
+                                terminal_visible,
+                                window_active,
+                            );
+                        }
                     }
                     if changed {
                         cx.notify();
@@ -1003,11 +1063,59 @@ impl Root {
         root
     }
 
+    fn ensure_pty_drain(&mut self, cx: &mut Context<Self>) {
+        let live = self
+            .tabs
+            .iter()
+            .any(|tab| tab.panes.iter().any(|pane| pane.events.is_some()));
+        if self.pty_drain_active || !live {
+            return;
+        }
+        self.pty_drain_active = true;
+        let task = cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_millis(8))
+                    .await;
+                let keep_going = this.update(cx, |root, cx| {
+                    if root.drain_pty() {
+                        cx.notify();
+                    }
+                    let live = root
+                        .tabs
+                        .iter()
+                        .any(|tab| tab.panes.iter().any(|pane| pane.events.is_some()));
+                    if !live {
+                        root.pty_drain_active = false;
+                    }
+                    live
+                });
+                if !matches!(keep_going, Ok(true)) {
+                    break;
+                }
+            }
+        });
+        task.detach();
+    }
+
+    fn toggle_session_sidebar(&mut self, cx: &mut Context<Self>) {
+        self.cancel_terminal_composition("session_sidebar");
+        self.session_sidebar_open = !self.session_sidebar_open;
+        self.pane_drag = None;
+        eprintln!(
+            "[rustshell:gpui:event] session_sidebar toggled open={} tabs={} active={}",
+            self.session_sidebar_open,
+            self.tabs.len(),
+            self.tabs.active().id
+        );
+        cx.notify();
+    }
+
     /// Move all currently available ConPTY events into the VT engine. The
     /// receiver is nonblocking; no I/O worker ever enters the UI thread.
     fn drain_pty(&mut self) -> bool {
         let mut any_changed = false;
-        for pane in &mut self.panes {
+        for pane in self.tabs.iter_mut().flat_map(|tab| tab.panes.iter_mut()) {
             let mut changed = false;
             let mut closed = None;
             if let Some(events) = &pane.events {
@@ -1047,19 +1155,21 @@ impl Root {
     }
 
     fn active_index(&self) -> usize {
-        self.panes
+        self.tabs
+            .active()
+            .panes
             .iter()
-            .position(|pane| pane.id == self.workspace.active())
+            .position(|pane| pane.id == self.tabs.active().workspace.active())
             .unwrap_or(0)
     }
 
     fn active_pane(&self) -> &PaneView {
-        &self.panes[self.active_index()]
+        self.tabs.active().active_pane()
     }
 
     fn write_pty(&mut self, bytes: &[u8]) -> bool {
         let index = self.active_index();
-        let pane = &mut self.panes[index];
+        let pane = &mut self.tabs.active_mut().panes[index];
         if pane.exit_status.is_some() || bytes.is_empty() {
             return false;
         }
@@ -1100,9 +1210,11 @@ impl Root {
     ) -> GridGeometry {
         let (cell_width, line_height, padding) = self.font_metrics(cx);
         let geometry = fit_pane_grid(width, height, cell_width, line_height, padding);
-        let legacy_layout =
-            index == 0 && self.panes.len() == 1 && self.workspace.zoomed().is_none();
-        let pane = &mut self.panes[index];
+        let legacy_layout = self.tabs.len() == 1
+            && index == 0
+            && self.tabs.active().panes.len() == 1
+            && self.tabs.active().workspace.zoomed().is_none();
+        let pane = &mut self.tabs.active_mut().panes[index];
         if geometry.columns != pane.geometry_columns || geometry.rows != pane.geometry_rows {
             pane.terminal.resize(geometry.columns, geometry.rows);
             pane.geometry_columns = geometry.columns;
@@ -1132,7 +1244,7 @@ impl Root {
             .theme
             .to_terminal_theme()
             .expect("validated settings theme");
-        for pane in &mut self.panes {
+        for pane in self.tabs.iter_mut().flat_map(|tab| tab.panes.iter_mut()) {
             pane.terminal.set_theme(theme.clone());
             pane.terminal
                 .set_scrollback(self.settings.terminal.scrollback);
@@ -1142,36 +1254,41 @@ impl Root {
 
     fn focus_pane(&mut self, pane: PaneId) -> bool {
         self.cancel_terminal_composition("pane_focus");
-        let changed = self.workspace.focus(pane);
-        if let Some(view) = self.panes.iter_mut().find(|view| view.id == pane) {
-            view.cursor_blink.wake();
-        }
+        let changed = {
+            let tab = self.tabs.active_mut();
+            let changed = tab.workspace.focus(pane);
+            if let Some(view) = tab.panes.iter_mut().find(|view| view.id == pane) {
+                view.cursor_blink.wake();
+            }
+            changed
+        };
         if changed {
             self.close_directory_menu();
             self.close_docker_panel();
             eprintln!(
                 "[rustshell:gpui:event] pane_focus pane={pane} total={}",
-                self.panes.len()
+                self.tabs.active().panes.len()
             );
         }
         changed
     }
 
     fn split_active(&mut self, axis: Axis) -> bool {
-        let Some(new_id) = self.workspace.split_active(axis) else {
+        let Some(new_id) = self.tabs.active_mut().workspace.split_active(axis) else {
             eprintln!(
                 "[rustshell:gpui:event] pane_split_refused axis={} panes={}",
                 axis.label(),
-                self.panes.len()
+                self.tabs.active().panes.len()
             );
             return false;
         };
         let pane = PaneView::spawn(new_id, &self.profile, &self.settings, &self.starship, false);
-        self.panes.push(pane);
+        let tab = self.tabs.active_mut();
+        tab.panes.push(pane);
         eprintln!(
             "[rustshell:gpui:event] pane_split axis={} pane={new_id} total={}",
             axis.label(),
-            self.panes.len()
+            tab.panes.len()
         );
         true
     }
@@ -1179,42 +1296,146 @@ impl Root {
     fn spawn_ssh_pane(
         &mut self,
         credential: remote::SshCredential,
+        cx: &mut Context<Self>,
     ) -> std::result::Result<PaneId, String> {
+        let tab_title = if credential.name.trim().is_empty() {
+            credential.endpoint()
+        } else {
+            credential.name.trim().to_owned()
+        };
         let context = RemoteContext::new(
             credential,
             remote::credential_store_path(&self.settings_path),
         );
-        let Some(new_id) = self.workspace.split_active(Axis::Horizontal) else {
-            return Err("窗格已达上限（8）".to_owned());
-        };
-        match PaneView::spawn_ssh(new_id, context, &self.settings) {
+        let workspace = Workspace::new();
+        let pane_id = workspace.active();
+        match PaneView::spawn_ssh(pane_id, context, &self.settings) {
             Ok(pane) => {
-                self.panes.push(pane);
+                let id = self.allocate_tab_id();
+                self.cancel_terminal_composition("tab_open_ssh");
+                self.close_directory_menu();
+                self.close_docker_panel();
+                self.pane_drag = None;
+                self.command_panel.leave_editor();
+                self.tabs.push_active(TerminalTab {
+                    id,
+                    title: tab_title,
+                    workspace,
+                    panes: vec![pane],
+                });
+                self.tab_scroll.scroll_to_item(self.tabs.active_index());
+                self.ensure_pty_drain(cx);
                 eprintln!(
-                    "[rustshell:gpui:event] pane_split kind=ssh pane={new_id} total={}",
-                    self.panes.len()
+                    "[rustshell:gpui:event] tab_opened kind=ssh tab={id} pane={pane_id} tabs={}",
+                    self.tabs.len()
                 );
-                Ok(new_id)
+                Ok(pane_id)
             }
-            Err(error) => {
-                let _ = self.workspace.close_active();
-                Err(error)
-            }
+            Err(error) => Err(error),
         }
     }
 
+    fn allocate_tab_id(&mut self) -> u64 {
+        let id = self.next_tab_id;
+        self.next_tab_id = self.next_tab_id.wrapping_add(1);
+        id
+    }
+
+    fn open_local_tab(&mut self, cx: &mut Context<Self>) -> bool {
+        let workspace = Workspace::new();
+        let pane = PaneView::spawn(
+            workspace.active(),
+            &self.profile,
+            &self.settings,
+            &self.starship,
+            false,
+        );
+        let id = self.allocate_tab_id();
+        let title = format!("Shell {}", self.next_local_shell);
+        self.next_local_shell = self.next_local_shell.wrapping_add(1);
+        self.cancel_terminal_composition("tab_open_shell");
+        self.close_directory_menu();
+        self.close_docker_panel();
+        self.close_ssh_panel();
+        self.command_panel.leave_editor();
+        self.pane_drag = None;
+        self.tabs.push_active(TerminalTab {
+            id,
+            title,
+            workspace,
+            panes: vec![pane],
+        });
+        self.tab_scroll.scroll_to_item(self.tabs.active_index());
+        self.ensure_pty_drain(cx);
+        eprintln!(
+            "[rustshell:gpui:event] tab_opened kind=shell tab={id} pane=1 tabs={}",
+            self.tabs.len()
+        );
+        true
+    }
+
+    fn activate_tab(&mut self, index: usize) -> bool {
+        if !self.tabs.activate(index) {
+            return false;
+        }
+        self.cancel_terminal_composition("tab_switch");
+        self.close_directory_menu();
+        self.close_docker_panel();
+        self.close_ssh_panel();
+        self.command_panel.leave_editor();
+        self.pane_drag = None;
+        self.tab_scroll.scroll_to_item(self.tabs.active_index());
+        eprintln!(
+            "[rustshell:gpui:event] tab_activated tab={} index={} tabs={}",
+            self.tabs.active().id,
+            self.tabs.active_index(),
+            self.tabs.len()
+        );
+        true
+    }
+
+    fn close_tab(&mut self, index: usize) -> bool {
+        if self.tabs.len() <= 1 {
+            eprintln!("[rustshell:gpui:event] tab_close_refused last=true");
+            return false;
+        }
+        let was_active = index == self.tabs.active_index();
+        let Some(closed) = self.tabs.close(index) else {
+            return false;
+        };
+        if was_active {
+            self.cancel_terminal_composition("tab_close");
+            self.close_directory_menu();
+            self.close_docker_panel();
+            self.close_ssh_panel();
+            self.command_panel.leave_editor();
+            self.pane_drag = None;
+        }
+        self.tab_scroll.scroll_to_item(self.tabs.active_index());
+        eprintln!(
+            "[rustshell:gpui:event] tab_closed tab={} title={} remaining={} active={}",
+            closed.id,
+            closed.title,
+            self.tabs.len(),
+            self.tabs.active().id
+        );
+        true
+    }
+
     fn close_active_pane(&mut self, cx: &mut Context<Self>) -> bool {
-        let Some(closed) = self.workspace.close_active() else {
+        let Some(closed) = self.tabs.active_mut().workspace.close_active() else {
             eprintln!("[rustshell:gpui:event] pane_close_refused last=true");
             return false;
         };
-        self.panes.retain(|pane| pane.id != closed);
+        let tab = self.tabs.active_mut();
+        tab.panes.retain(|pane| pane.id != closed);
         self.pane_drag = None;
-        self.focus_pane(self.workspace.active());
+        let remaining = tab.panes.len();
+        let active = tab.workspace.active();
+        self.focus_pane(active);
         eprintln!(
             "[rustshell:gpui:event] pane_closed pane={closed} remaining={} active={}",
-            self.panes.len(),
-            self.workspace.active()
+            remaining, active
         );
         cx.notify();
         true
@@ -1236,7 +1457,7 @@ impl Root {
                 }
             }
             PaneShortcut::Focus(direction) => {
-                if let Some(pane) = self.workspace.focus_direction(direction) {
+                if let Some(pane) = self.tabs.active_mut().workspace.focus_direction(direction) {
                     self.focus_pane(pane);
                     eprintln!(
                         "[rustshell:gpui:event] pane_focus_requested direction={} pane={pane}",
@@ -1252,6 +1473,8 @@ impl Root {
             }
             PaneShortcut::Resize(direction) => {
                 if let Some((split, ratio)) = self
+                    .tabs
+                    .active_mut()
                     .workspace
                     .resize_active(direction, KEYBOARD_RESIZE_STEP)
                 {
@@ -1263,23 +1486,24 @@ impl Root {
                 }
             }
             PaneShortcut::ToggleZoom => {
-                if let Some(zoomed) = self.workspace.toggle_zoom() {
-                    self.focus_pane(self.workspace.active());
-                    eprintln!(
-                        "[rustshell:gpui:event] pane_zoom zoomed={zoomed} pane={} total={}",
-                        self.workspace.active(),
-                        self.panes.len()
-                    );
-                    cx.notify();
-                }
+                let Some(zoomed) = self.tabs.active_mut().workspace.toggle_zoom() else {
+                    return;
+                };
+                let active = self.tabs.active().workspace.active();
+                self.focus_pane(active);
+                let total = self.tabs.active().panes.len();
+                eprintln!(
+                    "[rustshell:gpui:event] pane_zoom zoomed={zoomed} pane={active} total={total}"
+                );
+                cx.notify();
             }
             PaneShortcut::Equalize => {
-                let count = self.workspace.equalize();
+                let count = self.tabs.active_mut().workspace.equalize();
                 eprintln!("[rustshell:gpui:event] pane_equalize splits={count}");
                 cx.notify();
             }
             PaneShortcut::Close => {
-                if self.panes.len() > 1 {
+                if self.tabs.active().panes.len() > 1 {
                     self.close_active_pane(cx);
                 } else {
                     self.close_from_titlebar(window);
@@ -1746,7 +1970,7 @@ impl Root {
         if shift && !ctrl && !alt && (key == "pageup" || key == "pagedown") {
             let direction = if key == "pageup" { 1 } else { -1 };
             let active = self.active_index();
-            let pane = &mut self.panes[active];
+            let pane = &mut self.tabs.active_mut().panes[active];
             let rows = pane.geometry_rows.max(1) as i32;
             pane.terminal.scroll_display(direction * rows);
             cx.notify();
@@ -1801,27 +2025,38 @@ impl Root {
             self.focus_handle.focus(window);
             self.pane_drag = None;
             let viewport = window.viewport_size();
-            let width = self.workspace_width(f32::from(viewport.width));
+            let viewport_width = f32::from(viewport.width);
+            let width = self.workspace_width(viewport_width);
             let content_height = (f32::from(viewport.height) - self.chrome_height()).max(1.0);
-            let x = f32::from(event.position.x);
+            let x = f32::from(event.position.x)
+                - session_sidebar_width(viewport_width, self.session_sidebar_open);
             let y = f32::from(event.position.y) - self.chrome_height();
             if y >= 0.0 && y <= content_height && x >= 0.0 && x <= width {
                 let nx = x / width;
                 let ny = y / content_height;
-                if let Some(handle) = self.workspace.split_handles().into_iter().find(|handle| {
-                    let cross = if handle.axis == Axis::Horizontal {
-                        ny
-                    } else {
-                        nx
-                    };
-                    let on_cross = cross >= handle.cross_start
-                        && cross <= handle.cross_start + handle.cross_extent;
-                    on_cross
-                        && match handle.axis {
-                            Axis::Horizontal => (x - handle.boundary * width).abs() <= 5.0,
-                            Axis::Vertical => (y - handle.boundary * content_height).abs() <= 5.0,
-                        }
-                }) {
+                if let Some(handle) = self
+                    .tabs
+                    .active()
+                    .workspace
+                    .split_handles()
+                    .into_iter()
+                    .find(|handle| {
+                        let cross = if handle.axis == Axis::Horizontal {
+                            ny
+                        } else {
+                            nx
+                        };
+                        let on_cross = cross >= handle.cross_start
+                            && cross <= handle.cross_start + handle.cross_extent;
+                        on_cross
+                            && match handle.axis {
+                                Axis::Horizontal => (x - handle.boundary * width).abs() <= 5.0,
+                                Axis::Vertical => {
+                                    (y - handle.boundary * content_height).abs() <= 5.0
+                                }
+                            }
+                    })
+                {
                     let position = if handle.axis == Axis::Horizontal {
                         x
                     } else {
@@ -1839,7 +2074,7 @@ impl Root {
                     );
                     return;
                 }
-                if let Some(pane) = self.workspace.pane_at(nx, ny) {
+                if let Some(pane) = self.tabs.active().workspace.pane_at(nx, ny) {
                     self.focus_pane(pane);
                 }
             }
@@ -1869,6 +2104,7 @@ impl Root {
         .max(1.0);
         let position = if drag.axis == Axis::Horizontal {
             f32::from(event.position.x)
+                - session_sidebar_width(f32::from(viewport.width), self.session_sidebar_open)
         } else {
             f32::from(event.position.y)
         };
@@ -1876,8 +2112,10 @@ impl Root {
         drag.last_position = position;
         self.pane_drag = Some(drag);
         if delta != 0.0
-            && let Some(ratio) = self.workspace.split_ratio(drag.split)
+            && let Some(ratio) = self.tabs.active().workspace.split_ratio(drag.split)
             && let Some(ratio) = self
+                .tabs
+                .active_mut()
                 .workspace
                 .set_split_ratio(drag.split, ratio + delta / axis_length)
         {
@@ -1891,7 +2129,12 @@ impl Root {
 
     fn on_mouse_up(&mut self, _event: &MouseUpEvent, cx: &mut Context<Self>) {
         if let Some(drag) = self.pane_drag.take() {
-            let ratio = self.workspace.split_ratio(drag.split).unwrap_or(0.0);
+            let ratio = self
+                .tabs
+                .active()
+                .workspace
+                .split_ratio(drag.split)
+                .unwrap_or(0.0);
             eprintln!(
                 "[rustshell:gpui:event] pane_drag_end split={} ratio={ratio:.4}",
                 drag.split
@@ -1921,19 +2164,24 @@ impl Root {
         }
         // The drawer scrolls itself. Never turn its wheel events into hidden
         // terminal scrollback movement underneath the right-hand column.
-        if x >= width || y < 0.0 || y > content_height {
+        let x = x - session_sidebar_width(f32::from(viewport.width), self.session_sidebar_open);
+        if x < 0.0 || x >= width || y < 0.0 || y > content_height {
             return;
         }
         let target = self
+            .tabs
+            .active()
             .workspace
             .pane_at(x / width, y / content_height)
-            .unwrap_or_else(|| self.workspace.active());
+            .unwrap_or_else(|| self.tabs.active().workspace.active());
         let target_index = self
+            .tabs
+            .active()
             .panes
             .iter()
             .position(|pane| pane.id == target)
             .unwrap_or(0);
-        let pane = &mut self.panes[target_index];
+        let pane = &mut self.tabs.active_mut().panes[target_index];
         let lines = match event.delta {
             ScrollDelta::Lines(delta) => delta.y.trunc() as i32,
             ScrollDelta::Pixels(delta) => pane.wheel.push_pixels(f32::from(delta.y), line_height),
@@ -1977,15 +2225,22 @@ impl Render for Root {
         };
         let config_banner_height = if banner.is_some() { 34.0 } else { 0.0 };
         let content_height = (height - TITLE_BAR_HEIGHT - config_banner_height).max(1.0);
+        let terminal_left = session_sidebar_width(width, self.session_sidebar_open);
         // The floating library drawer is part of the layout, not an overlay
         // hiding live terminal columns. Panes, dividers and pointer hit tests
         // all use the same reduced workspace width while it is open.
         let workspace_width = self.workspace_width(width);
         let command_sidebar_open = self.command_panel.is_open();
-        let placements = self.workspace.pane_rects();
+        let placements = self.tabs.active().workspace.pane_rects();
         let mut pane_elements: Vec<AnyElement> = Vec::with_capacity(placements.len());
         for placement in placements {
-            let Some(index) = self.panes.iter().position(|pane| pane.id == placement.id) else {
+            let Some(index) = self
+                .tabs
+                .active()
+                .panes
+                .iter()
+                .position(|pane| pane.id == placement.id)
+            else {
                 continue;
             };
             let left = placement.rect.x * workspace_width;
@@ -1993,12 +2248,16 @@ impl Render for Root {
             let pane_width = placement.rect.width * workspace_width;
             let pane_height = placement.rect.height * content_height;
             let geometry = self.resize_pane(index, pane_width, pane_height, cx);
-            let pane = &self.panes[index];
-            let active = pane.id == self.workspace.active();
+            let tab = self.tabs.active();
+            let pane = &tab.panes[index];
+            let active = pane.id == tab.workspace.active();
             let snapshot = pane.terminal.snapshot();
             if active && pane.exit_status.is_none() {
                 let caret = snapshot.cursor.as_ref().map(|cursor| TerminalCaret {
-                    x: left + geometry.padding + cursor.column as f32 * geometry.cell_width,
+                    x: terminal_left
+                        + left
+                        + geometry.padding
+                        + cursor.column as f32 * geometry.cell_width,
                     y: TITLE_BAR_HEIGHT
                         + config_banner_height
                         + top
@@ -2132,11 +2391,11 @@ impl Render for Root {
                 .child(screen)
                 .children(cursor_layer)
                 .children(composition_layer)
-                .when(self.workspace.zoomed() == Some(pane.id), |element| {
+                .when(tab.workspace.zoomed() == Some(pane.id), |element| {
                     element.border_1().border_color(rgb(CANVAS_COOL))
                 })
                 .when(
-                    self.panes.len() > 1 && active && self.workspace.zoomed().is_none(),
+                    tab.panes.len() > 1 && active && tab.workspace.zoomed().is_none(),
                     |element| element.border_1().border_color(rgb(CONTROL_OUTLINE)),
                 )
                 .into_any_element();
@@ -2220,6 +2479,22 @@ impl Render for Root {
                             .child(self.profile.name.to_ascii_uppercase()),
                     ),
             );
+        let sidebar_hint = TitlebarHint::session_sidebar(self.session_sidebar_open);
+        let sidebar_toggle = chrome_control("session-sidebar-toggle")
+            .child(chrome_sidebar_glyph(self.session_sidebar_open))
+            .tooltip(move |_, cx| TitlebarHintView::into_any_view(sidebar_hint.clone(), cx))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(
+                    |root: &mut Root,
+                     _: &MouseDownEvent,
+                     _: &mut Window,
+                     cx: &mut Context<Self>| {
+                        cx.stop_propagation();
+                        root.toggle_session_sidebar(cx);
+                    },
+                ),
+            );
         // The drag surface and every button are ordinary GPUI client elements.
         // A title-bar press explicitly hands the gesture to the OS move loop;
         // button clicks never depend on native hit-test state.
@@ -2232,6 +2507,7 @@ impl Render for Root {
             .h_full()
             .pl(px(30.0))
             .pr(px(24.0))
+            .gap(px(16.0))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(
@@ -2243,7 +2519,8 @@ impl Render for Root {
                     },
                 ),
             )
-            .child(brand);
+            .child(brand)
+            .child(sidebar_toggle);
         // Every top-right action — settings, update, the window buttons here
         // and the command library floating below — uses the same circular
         // outline control from `design::chrome_control`. Labels live in the
@@ -2433,7 +2710,255 @@ impl Render for Root {
             config_banner =
                 config_banner.child(div().overflow_hidden().whitespace_nowrap().child(notice));
         }
+        let tab_count = self.tabs.len();
+        let active_tab = self.tabs.active_index();
+        let mut tab_strip = div()
+            .id("terminal-tabs")
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h(px(0.0))
+            .w_full()
+            .gap(px(6.0))
+            .px(px(12.0))
+            .pb(px(14.0))
+            .overflow_y_scroll()
+            .track_scroll(&self.tab_scroll);
+        for (index, tab) in self.tabs.iter().enumerate() {
+            let tab_id = tab.id;
+            let title = tab.title.clone();
+            let selected = index == active_tab;
+            let mut item = div()
+                .id(("terminal-tab", tab_id as usize))
+                .flex()
+                .flex_row()
+                .items_center()
+                .flex_none()
+                .w_full()
+                .h(px(36.0))
+                .gap(px(6.0))
+                .px(px(10.0))
+                .rounded(px(6.0))
+                .border_1()
+                .cursor_pointer()
+                .bg(rgb(if selected {
+                    CANVAS_NIGHT_SOFT
+                } else {
+                    CANVAS_NIGHT
+                }))
+                .border_color(rgb(if selected {
+                    ON_PRIMARY
+                } else {
+                    HAIRLINE_ON_DARK
+                }))
+                .hover(move |style| {
+                    style
+                        .bg(rgb(CANVAS_NIGHT_SOFT))
+                        .border_color(rgb(if selected {
+                            CANVAS_COOL
+                        } else {
+                            CONTROL_OUTLINE
+                        }))
+                })
+                .active(move |style| {
+                    style
+                        .bg(rgb(COMMAND_SURFACE_HOVER))
+                        .border_color(rgb(if selected { ON_PRIMARY } else { CANVAS_COOL }))
+                })
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(
+                        move |root: &mut Root,
+                              _: &MouseDownEvent,
+                              _: &mut Window,
+                              cx: &mut Context<Self>| {
+                            cx.stop_propagation();
+                            if root.activate_tab(index) {
+                                cx.notify();
+                            }
+                        },
+                    ),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .w(px(6.0))
+                        .h(px(6.0))
+                        .rounded(px(3.0))
+                        .bg(rgb(if selected {
+                            ON_PRIMARY
+                        } else {
+                            CONTROL_OUTLINE
+                        })),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w(px(0.0))
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .font_family(FONT_DISPLAY)
+                        .text_size(px(12.0))
+                        .line_height(px(16.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(rgb(if selected {
+                            ON_PRIMARY
+                        } else {
+                            TEXT_MUTED_ON_DARK
+                        }))
+                        .child(title.to_uppercase()),
+                );
+            if tab_count > 1 {
+                item = item.child(
+                    div()
+                        .id(("terminal-tab-close", tab_id as usize))
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .justify_center()
+                        .w(px(22.0))
+                        .h(px(22.0))
+                        .rounded(px(4.0))
+                        .cursor_pointer()
+                        .font_family(FONT_DISPLAY)
+                        .text_size(px(15.0))
+                        .line_height(px(18.0))
+                        .text_color(rgb(TEXT_MUTED_ON_DARK))
+                        .hover(|style| style.bg(rgb(CANVAS_COOL)).text_color(rgb(CANVAS_NIGHT)))
+                        .active(|style| style.bg(rgb(ON_PRIMARY)).text_color(rgb(CANVAS_NIGHT)))
+                        .child("×")
+                        .on_mouse_down(
+                            MouseButton::Left,
+                            cx.listener(
+                                move |root: &mut Root,
+                                      _: &MouseDownEvent,
+                                      _: &mut Window,
+                                      cx: &mut Context<Self>| {
+                                    cx.stop_propagation();
+                                    if root.close_tab(index) {
+                                        cx.notify();
+                                    }
+                                },
+                            ),
+                        ),
+                );
+            }
+            tab_strip = tab_strip.child(item);
+        }
+        let add_tab = div()
+            .id("terminal-tab-add")
+            .flex()
+            .items_center()
+            .justify_center()
+            .w_full()
+            .h(px(34.0))
+            .rounded(px(999.0))
+            .border_1()
+            .border_color(rgb(ON_PRIMARY))
+            .bg(rgb(CANVAS_NIGHT))
+            .cursor_pointer()
+            .font_family(FONT_DISPLAY)
+            .text_size(px(12.0))
+            .line_height(px(16.0))
+            .font_weight(FontWeight::BOLD)
+            .text_color(rgb(ON_PRIMARY))
+            .hover(|style| {
+                style
+                    .bg(rgb(COMMAND_SURFACE_HOVER))
+                    .border_color(rgb(CANVAS_COOL))
+            })
+            .active(|style| {
+                style
+                    .bg(rgb(ON_PRIMARY))
+                    .border_color(rgb(ON_PRIMARY))
+                    .text_color(rgb(CANVAS_NIGHT))
+            })
+            .child("+  NEW SESSION")
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(
+                    |root: &mut Root,
+                     _: &MouseDownEvent,
+                     _: &mut Window,
+                     cx: &mut Context<Self>| {
+                        cx.stop_propagation();
+                        if root.open_local_tab(cx) {
+                            cx.notify();
+                        }
+                    },
+                ),
+            );
+        let tab_sidebar = div()
+            .id("session-sidebar")
+            .flex()
+            .flex_col()
+            .flex_none()
+            .w(px(terminal_left))
+            .h(px(content_height))
+            .overflow_hidden()
+            .bg(rgb(CANVAS_NIGHT))
+            .border_r_1()
+            .border_color(rgb(HAIRLINE_ON_DARK))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .flex_none()
+                    .w_full()
+                    .px(px(12.0))
+                    .pt(px(14.0))
+                    .pb(px(10.0))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(1.0))
+                            .font_family(FONT_DISPLAY)
+                            .whitespace_nowrap()
+                            .child(
+                                div()
+                                    .text_size(px(9.0))
+                                    .line_height(px(11.0))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(rgb(TEXT_MUTED_ON_DARK))
+                                    .child("WORKSPACE"),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(15.0))
+                                    .line_height(px(19.0))
+                                    .font_weight(FontWeight::EXTRA_BOLD)
+                                    .text_color(rgb(ON_PRIMARY))
+                                    .child("SESSIONS"),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .flex_none()
+                            .font_family(FONT_MONO)
+                            .text_size(px(9.0))
+                            .line_height(px(14.0))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(TEXT_MUTED_ON_DARK))
+                            .child(format!("{tab_count:02} OPEN")),
+                    ),
+            )
+            .child(div().w_full().flex_none().px(px(12.0)).child(add_tab))
+            .child(
+                div()
+                    .w_full()
+                    .flex_none()
+                    .px(px(12.0))
+                    .pt(px(12.0))
+                    .pb(px(8.0))
+                    .child(div().w_full().h(px(1.0)).bg(rgb(HAIRLINE_ON_DARK))),
+            )
+            .child(tab_strip);
         let divider_elements: Vec<AnyElement> = self
+            .tabs
+            .active()
             .workspace
             .split_handles()
             .into_iter()
@@ -2500,9 +3025,16 @@ impl Render for Root {
             .w_full()
             .h(px(content_height))
             .overflow_hidden()
+            .when(self.session_sidebar_open, |workspace| {
+                workspace.child(tab_sidebar)
+            })
             .child(terminal_area);
         if command_sidebar_open {
-            workspace = workspace.child(self.command_panel.render_sidebar(width, cx));
+            workspace = workspace.child(self.command_panel.render_sidebar(
+                width,
+                self.session_sidebar_open,
+                cx,
+            ));
         }
         workspace = workspace.child(command_trigger);
         let directory_menu = self.directory_menu.render_menu(width, content_height, cx);
@@ -2594,8 +3126,29 @@ mod tests {
 
     use super::{
         BRAND_LOGO_HEIGHT, BRAND_SUBTITLE_HEIGHT, BRAND_WORDMARK_HEIGHT, EmbeddedAssets,
-        TITLE_BAR_HEIGHT, TitlebarHint, UpdateStatus, UpdateUi, is_settings_chord, updater,
+        TITLE_BAR_HEIGHT, TitlebarHint, UpdateStatus, UpdateUi, is_settings_chord,
+        session_sidebar_width, tab_sidebar_width, updater,
     };
+
+    #[test]
+    fn session_sidebar_takes_space_before_the_terminal_on_narrow_windows() {
+        assert_eq!(tab_sidebar_width(1120.0), 192.0);
+        assert_eq!(tab_sidebar_width(464.0), 192.0);
+        assert_eq!(tab_sidebar_width(424.0), 184.0);
+        assert_eq!(tab_sidebar_width(400.0), 160.0);
+        assert_eq!(tab_sidebar_width(240.0), 0.0);
+        assert_eq!(tab_sidebar_width(100.0), 0.0);
+    }
+
+    #[test]
+    fn collapsing_the_session_sidebar_releases_all_of_its_width() {
+        assert_eq!(session_sidebar_width(1120.0, true), 192.0);
+        assert_eq!(session_sidebar_width(1120.0, false), 0.0);
+        assert_eq!(session_sidebar_width(400.0, true), 160.0);
+        assert_eq!(session_sidebar_width(400.0, false), 0.0);
+        assert_eq!(session_sidebar_width(240.0, true), 0.0);
+        assert_eq!(session_sidebar_width(240.0, false), 0.0);
+    }
 
     #[test]
     fn titlebar_logo_is_embedded_as_a_square_brand_mark() {
